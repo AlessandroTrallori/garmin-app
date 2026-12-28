@@ -16,4 +16,4 @@ Scaricati durante l'uso, non inclusi qui:
 - mappe © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), schema [OpenMapTiles](https://openmaptiles.org/), servite da [OpenFreeMap](https://openfreemap.org/);
 - quote da [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 
-I crediti delle mappe devono restare visibili nell'app.
+I crediti delle mappe devono restare visibili nell'app e nelle immagini.

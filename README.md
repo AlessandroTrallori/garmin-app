@@ -1,6 +1,12 @@
 # I miei allenamenti
 
+**Italiano** · [English](README.en.md)
+
 Un'app personale e gratuita per guardare i propri allenamenti e il proprio recupero, partendo dai dati di Garmin Connect. Gira sul tuo computer, per una persona sola: niente abbonamenti, niente account da creare, niente funzioni social.
+
+![Rivivi: il volo sopra un'uscita, con passo, battito e quota che scorrono](immagini/rivivi.webp)
+
+*Rivivi un'uscita in volo sulla mappa 3D. Tutte le immagini di questa pagina usano dati inventati.*
 
 > **Progetto indipendente.** Non è fatto, approvato o sostenuto da Garmin. Garmin e Garmin Connect sono marchi dei rispettivi proprietari.
 >
@@ -15,6 +21,17 @@ Un'app personale e gratuita per guardare i propri allenamenti e il proprio recup
 - **Mappa:** i luoghi già percorsi, segmenti personali e proposte di percorsi nuovi.
 
 Ogni indice ha nell'app la sua formula, i dati usati e i limiti. Se un dato manca, l'app lo dice e non lo inventa.
+
+## Com'è fatta
+
+| | |
+|---|---|
+| ![Il corpo 3D con i muscoli più usati](immagini/corpo.gif) | ![La settimana preparata dal coach](immagini/coach.jpg) |
+| **Muscoli:** quali lavorano di più, stimati dai tuoi allenamenti | **Coach:** la settimana, seduta per seduta |
+| ![La mappa con tutti i percorsi](immagini/mappa.jpg) | ![La scheda di un'attività](immagini/attivita.jpg) |
+| **Mappa:** tutte le uscite insieme e i percorsi ripetuti | **Attività:** percorso colorato per passo, battito, quota o potenza |
+| ![Base, fatica ed equilibrio nel tempo](immagini/forma.jpg) | ![Gli orari del sonno e degli allenamenti](immagini/salute.jpg) |
+| **Forma:** base, fatica ed equilibrio, con formule e limiti | **Salute:** sonno, abitudini e poche azioni alla volta |
 
 ## Installazione su Mac
 

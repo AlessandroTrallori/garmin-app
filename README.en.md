@@ -1,0 +1,90 @@
+# I miei allenamenti ("My workouts")
+
+[Italiano](README.md) · **English**
+
+A free, personal app to explore your own training and recovery, using your Garmin Connect data. It runs on your computer, for one person: no subscription, no account to create, no social features.
+
+**The app itself is in Italian only.** These instructions are in English to help you install it and try it.
+
+![Rivivi: a flight over an activity, with live pace, heart rate and elevation](immagini/rivivi.webp)
+
+*Replay an activity as a flight over a 3D map. Every image on this page uses made-up data.*
+
+> **Independent project.** Not made, endorsed or supported by Garmin. Garmin and Garmin Connect are trademarks of their respective owners.
+>
+> **Not medical advice.** The coach and the health section give general, rule-based suggestions. They do not diagnose anything and do not replace a doctor or a coach. If you have pain, feel unwell or are in doubt, stop and ask a doctor.
+
+## What it does
+
+- **Today and Coach (Oggi, Coach):** what to do today, and a weekly plan based on what you actually do.
+- **Activities (Attività):** filters, map, charts, splits, and a head-to-head between two activities.
+- **Progress (Progressi):** summaries, records, heart rate zones, training load (CTL, ATL, TSB), race predictions, efficiency.
+- **Body and health (Corpo e salute):** sleep, HRV, resting heart rate, habits, and an estimate of your most used muscles.
+- **Map (Mappa):** everywhere you have been, personal segments, and suggestions for new routes.
+
+Every index comes with its formula, the data it uses and its limits. When a value is missing, the app says so instead of making one up.
+
+| | |
+|---|---|
+| ![3D body with the most used muscles](immagini/corpo.gif) | ![The week prepared by the coach](immagini/coach.jpg) |
+| **Muscles:** which ones work the most, estimated from your training | **Coach:** your week, session by session |
+| ![Map with all routes](immagini/mappa.jpg) | ![An activity page](immagini/attivita.jpg) |
+| **Map:** all your activities together, and repeated routes | **Activity:** route coloured by pace, heart rate, elevation or power |
+| ![Fitness, fatigue and balance over time](immagini/forma.jpg) | ![Sleep and training times](immagini/salute.jpg) |
+| **Form:** fitness, fatigue and balance, with formulas and limits | **Health:** sleep, habits, and a few actions at a time |
+
+## Install on a Mac
+
+1. Install [Python 3.12 or newer](https://www.python.org/downloads/).
+2. On the [project page](https://github.com/AlessandroTrallori/garmin-app) press **Code**, then **Download ZIP**, and open the downloaded file.
+3. Double-click `Avvia.command`. If macOS blocks it, open System Settings, Privacy & Security, and allow it.
+4. The first start takes a few minutes. The app then opens in your browser at `http://127.0.0.1:8765`.
+
+It has not been tested on Linux or Windows. With Python installed, from the app folder:
+
+```
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt     (Windows: .venv\Scripts\python)
+.venv/bin/python server.py --apri
+```
+
+## Your Garmin key
+
+You need **your own** free key: create it on Garmin Connect's [key page](https://connect.garmin.com/app/settings/personalApiToken) and paste it into the app on first start.
+
+- It is personal. **Do not share or publish it**: Garmin's terms forbid it.
+- The Personal API is for personal, non-commercial use. Read [Garmin's FAQ](https://developer.garmin.com/gc-developer-program/personal/personal-faq/) and the terms shown when you create the key.
+- Everyone must run their own copy with their own key. Do not host it on a server for other people.
+- The key expires after one year at most, and the app will then ask for a new one.
+
+## Where your data stays
+
+The key is stored in `.env` and your workouts in the `dati/` folder, both on your computer. Git ignores them: do not add them by hand.
+
+The app only contacts:
+
+- **Garmin**, to download your data;
+- **OpenFreeMap** and **Terrain Tiles on Amazon**, to draw maps and look for routes. Like any website, they receive your network address and which map tiles are needed, so they can tell the area. They do not receive your tracks.
+
+## Limits
+
+- Garmin does not provide everything it shows in its own app, and the data depends on your watch.
+- Predictions, load, muscles and route suggestions are estimates. Suggested routes have not been checked on the ground: review them before you go.
+- This is a personal project, with no warranty and no promise of support.
+
+## Try it without Garmin
+
+With made-up data, in a separate folder:
+
+```
+GARMIN_APP_DATI=/tmp/demo .venv/bin/python strumenti/demo.py
+GARMIN_APP_DATI=/tmp/demo .venv/bin/python server.py --apri
+```
+
+If you want to change the code, its structure and rules are described in [CONTRATTO.md](CONTRATTO.md) (in Italian). Tests: `python -m pip install pytest`, then `python -m pytest test`.
+
+## License
+
+© 2026 Prince. The code is released under the [MIT license](LICENSE): you may use, change and redistribute it as long as you keep the copyright notice. The license covers the code, not access to data: the Personal API is subject to Garmin's terms.
+
+Libraries, font, body model and maps have their own licenses: see [COMPONENTI.md](COMPONENTI.md). Maps in the images: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, OpenMapTiles, OpenFreeMap; elevation from [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
