@@ -24,11 +24,13 @@ from flask import Blueprint, Response, abort, jsonify, request
 import analisi
 import archivio
 import esplora
+import lingua
 import strade
 from analisi import _s, numero
 from api_analisi import Storico, _corpo, elenco_percorsi, storico
 from archivio import ErroreApp
 from esplora import ATTIVITA, DIFFICOLTA, MOTIVI, TERRENI
+from lingua import tr
 
 api = Blueprint("esplora", __name__)
 
@@ -174,7 +176,7 @@ def _avvia(attivita: str, filtri: dict, partenza: dict | None) -> bool:
     with _lucchetto:
         if _lavoro["attiva"]:
             return _lavoro["chiave"] == chiave
-        _lavoro.update(attiva=True, chiave=chiave, attivita=attivita, fase="Leggo le tue uscite", fatto=0, totale=0, errore=None)
+        _lavoro.update(attiva=True, chiave=chiave, attivita=attivita, fase=tr("Leggo le tue uscite"), fatto=0, totale=0, errore=None)
     threading.Thread(target=_esegui, args=(attivita, filtri, partenza), daemon=True, name="esplora").start()
     return True
 
@@ -187,7 +189,7 @@ def _esegui(attivita: str, filtri: dict, partenza: dict | None) -> None:
         errore = str(e)
     except Exception:
         logging.exception("Ricerca di percorsi interrotta")
-        errore = "La ricerca si è interrotta. I dettagli sono nella finestra del Terminale."
+        errore = tr("La ricerca si è interrotta. I dettagli sono nella finestra del Terminale.")
     with _lucchetto:
         _lavoro.update(attiva=False, errore=errore)
 
@@ -228,14 +230,14 @@ def _cerca(attivita: str, filtri: dict, partenza: dict | None) -> None:
     s = storico(attesa=20)
     dove = partenza or _partenza_abituale(s, attivita)
     if dove is None:
-        raise ErroreApp("Non so ancora da dove partire: scegli un punto sulla mappa, oppure scarica un'uscita con il GPS.")
+        raise ErroreApp(tr("Non so ancora da dove partire: scegli un punto sulla mappa, oppure scarica un'uscita con il GPS."))
     metro, ab = _metro(s, attivita, 1.0)
     tipica = ab["distanza_m"]["tipica"] if ab["distanza_m"] else metro.profilo["distanza"]
     _, centro, massimo = esplora.bersaglio(filtri, metro, tipica, ab["salita_m_km"])
     lungo = max(centro * 1.35, massimo if any(filtri.get(k) is not None for k in ("distanza_max", "durata_max")) else 0)
     raggio = min(metro.profilo["raggio"], max(3000, lungo * 0.3 + 600))
     rete, quote = strade.zona(dove["lng"], dove["lat"], raggio, metro.profilo["bici"], _avanti)
-    _avanti("Confronto le strade con le tue uscite", 0, 0)
+    _avanti(tr("Confronto le strade con le tue uscite"), 0, 0)
     metro.correzione, quante_quote = _correzione([u for g in _uscite(s).values() for u in g if math.dist(strade.unita(*u["partenza"][::-1]), strade.unita(dove["lng"], dove["lat"])) < raggio], quote)
     usati = esplora.usi(rete, _passaggi(s))
     with _db() as db:
@@ -243,7 +245,7 @@ def _cerca(attivita: str, filtri: dict, partenza: dict | None) -> None:
         viste = db.execute("SELECT impronta, voto, motivo, esclusa, svolta_id FROM proposte WHERE attivita = ? ORDER BY id DESC LIMIT 60", (attivita,)).fetchall()
     ric = esplora.Ricerca(rete, quote, attivita, usati, (dove["lng"], dove["lat"]), vietate, filtri.get("terreno"))
     if ric.inizio is None:
-        raise ErroreApp("Vicino a questo punto non trovo strade adatte. Scegli un'altra partenza, o togli una zona esclusa.")
+        raise ErroreApp(tr("Vicino a questo punto non trovo strade adatte. Scegli un'altra partenza, o togli una zona esclusa."))
     evitare = []
     for i, r in enumerate(viste):
         forma = frozenset(map(tuple, archivio.spacchetta(r["impronta"])))
@@ -258,7 +260,7 @@ def _cerca(attivita: str, filtri: dict, partenza: dict | None) -> None:
     basi = [b for b in _basi(s, attivita) if math.dist(strade.unita(*b["linea"][0]), (x, y)) * ric.u < 1500]
     lotto = hashlib.sha1(f"{archivio.adesso()}{random.random()}".encode()).hexdigest()[:12]
     scelte, info = esplora.cerca(ric, metro, filtri, tipica, ab["salita_m_km"], pesi, basi, evitare, random.Random(lotto),
-                                 avanti=lambda n, t: _avanti("Provo percorsi diversi", n, t), settori=settori)
+                                 avanti=lambda n, t: _avanti(tr("Provo percorsi diversi"), n, t), settori=settori)
     x0, y0 = rete.nodi[ric.inizio]
     dati = {
         "filtri": filtri, "partenza": {**dove, "nome": _luogo(rete, x0, y0, ric.u)}, "partenza_scelta": partenza is not None, "esplorato": intorno,
@@ -306,7 +308,7 @@ def _salvabile(p: dict, tipica: float, origine: str) -> dict:
     fuori = ("tratti", "punti", "impronta", "profilo", "luoghi", "bici")
     passo = max(1, len(p["profilo"] or []) // 240)
     return {**{k: v for k, v in p.items() if k not in fuori}, "linea": linea, "quote": quote, "luoghi": luoghi, "profilo": (p["profilo"] or [])[::passo] or None,
-            "caratteri": esplora.caratteri(p, tipica), "stima_durata": origine}
+            "caratteri": esplora.caratteri(p, tipica), "stima_durata": origine, "lingua": lingua.attuale()}
 
 
 # --- Risposte -----------------------------------------------------------------------------------
@@ -315,13 +317,15 @@ def _pubblica(r: sqlite3.Row) -> dict:
     p = archivio.spacchetta(r["dati"])
     for k in ("caratteri", "quote", "voto"):
         p.pop(k, None)
+    scritta = p.pop("lingua", "it")
+    p.update({k: lingua.rileggi(p[k], scritta) for k in ("titolo", "descrizione", "perche") if p.get(k)})
     return {"id": r["id"], "attivita": r["attivita"], "creata_il": r["creata_il"], **p, "preferita": bool(r["preferita"]), "giudizio": r["voto"], "motivo": r["motivo"],
             "svolta_id": r["svolta_id"]}
 
 
 def _scelta_attivita(v: object) -> str:
     if v not in ATTIVITA:
-        raise ErroreApp("Attività non valida.")
+        raise ErroreApp(tr("Attività non valida."))
     return v
 
 
@@ -331,20 +335,20 @@ def _filtri(grezzi: object) -> dict:
         if grezzi.get(k) not in (None, ""):
             v = numero(grezzi[k])
             if v is None or not 0 <= v <= 10_000:
-                raise ErroreApp("Un filtro non è un numero valido.")
+                raise ErroreApp(tr("Un filtro non è un numero valido."))
             esito[k] = v
     for k in ("distanza", "dislivello", "durata"):
         if esito.get(f"{k}_min", 0) > esito.get(f"{k}_max", math.inf):
-            raise ErroreApp(f"Nei filtri il minimo di {k} supera il massimo.")
+            raise ErroreApp(tr("Nei filtri il minimo di {} supera il massimo.", k))
     difficolta = grezzi.get("difficolta") or []
     if not isinstance(difficolta, list) or set(difficolta) - DIFFICOLTA.keys():
-        raise ErroreApp("Difficoltà non valida.")
+        raise ErroreApp(tr("Difficoltà non valida."))
     if difficolta:
         esito["difficolta"] = sorted(difficolta)
     for k, ammessi in (("terreno", TERRENI), ("forma", ("anello", "linea"))):
         if grezzi.get(k):
             if grezzi[k] not in ammessi:
-                raise ErroreApp("Filtro non valido.")
+                raise ErroreApp(tr("Filtro non valido."))
             esito[k] = grezzi[k]
     return esito
 
@@ -354,7 +358,7 @@ def _punto(v: object) -> dict | None:
         return None
     lng, lat = (numero(v.get(k)) if isinstance(v, dict) else None for k in ("lng", "lat"))
     if lng is None or lat is None or not (-180 <= lng <= 180 and -80 <= lat <= 80):
-        raise ErroreApp("Punto sulla mappa non valido.")
+        raise ErroreApp(tr("Punto sulla mappa non valido."))
     return {"lng": round(lng, 5), "lat": round(lat, 5)}
 
 
@@ -407,7 +411,7 @@ def lavoro():
 def cerca():
     corpo = _corpo()
     if not _avvia(_scelta_attivita(corpo.get("attivita")), _filtri(corpo.get("filtri")), _punto(corpo.get("partenza"))):
-        raise ErroreApp("Sto già cercando altri percorsi: aspetta che finisca.")
+        raise ErroreApp(tr("Sto già cercando altri percorsi: aspetta che finisca."))
     return jsonify(ok=True)
 
 
@@ -426,11 +430,11 @@ def giudica(codice: int):
         esclusa = int(bool(corpo["esclusa"]))
     if "giudizio" in corpo:
         if corpo["giudizio"] not in (-1, 0, 1):
-            raise ErroreApp("Giudizio non valido.")
+            raise ErroreApp(tr("Giudizio non valido."))
         voto, motivo = corpo["giudizio"], None
     if corpo.get("motivo") is not None:
         if corpo["motivo"] not in MOTIVI:
-            raise ErroreApp("Motivo non valido.")
+            raise ErroreApp(tr("Motivo non valido."))
         voto, motivo = -1, corpo["motivo"]
     with _db() as db:
         db.execute("UPDATE proposte SET preferita = ?, voto = ?, motivo = ?, esclusa = ?, giudicata_il = ? WHERE id = ?", (preferita, voto, motivo, esclusa, archivio.adesso(), codice))
@@ -451,7 +455,7 @@ def aggiungi_zona():
     corpo = _corpo()
     p, raggio = _punto(corpo), numero(corpo.get("raggio_m"))
     if p is None or raggio is None or not 100 <= raggio <= 5000:
-        raise ErroreApp("La zona da evitare deve avere un raggio tra 100 m e 5 km.")
+        raise ErroreApp(tr("La zona da evitare deve avere un raggio tra 100 m e 5 km."))
     with _db() as db:
         codice = db.execute("INSERT INTO zone (lng, lat, raggio_m) VALUES (?, ?, ?)", (p["lng"], p["lat"], raggio)).lastrowid
     return jsonify(id=codice, **p, raggio_m=raggio)
@@ -494,7 +498,7 @@ def strade_note():
     with _db() as db:
         r = db.execute("SELECT dati FROM lotti WHERE attivita = ? ORDER BY creato_il DESC, rowid DESC LIMIT 1", (attivita,)).fetchone()
     if r is None:
-        raise ErroreApp("Prima serve una ricerca: poi qui vedi le strade della zona.")
+        raise ErroreApp(tr("Prima serve una ricerca: poi qui vedi le strade della zona."))
     dati, bici = json.loads(r["dati"]), ATTIVITA[attivita]["bici"]
     dove, raggio = dati["partenza"], dati["esplorato"]["raggio_m"]
     rete, _ = strade.zona(dove["lng"], dove["lat"], raggio, bici)
@@ -514,7 +518,8 @@ def gpx(codice: int):
     punti = list(zip(p["linea"], p["quote"]))
     if rovescio:
         punti.reverse()
-    nome = escape(p["titolo"] + (" (verso opposto)" if rovescio else ""))
+    p["titolo"] = lingua.rileggi(p["titolo"], p.get("lingua", "it"))
+    nome = escape(p["titolo"] + (tr(" (verso opposto)") if rovescio else ""))
     righe = "\n".join(f'      <trkpt lat="{lat}" lon="{lng}">' + (f"<ele>{q}</ele>" if q is not None else "") + "</trkpt>" for (lng, lat), q in punti)
     testo = f"""<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="I miei allenamenti" xmlns="http://www.topografix.com/GPX/1/1">

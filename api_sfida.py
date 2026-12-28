@@ -11,6 +11,7 @@ import archivio
 import sfida
 from api_analisi import Storico, _pubblica, elenco_percorsi, storico
 from archivio import ErroreApp
+from lingua import tr
 
 api = Blueprint("sfida", __name__)
 
@@ -45,7 +46,7 @@ def confronto(a: int, b: int):
     s = storico()
     ra, rb = s.per_id.get(a) or abort(404), s.per_id.get(b) or abort(404)
     if a == b:
-        raise ErroreApp("Per la sfida servono due uscite diverse.")
+        raise ErroreApp(tr("Per la sfida servono due uscite diverse."))
 
     conta = request.args.get("soste") == "si"
 
@@ -95,12 +96,12 @@ def _avversari(s: Storico, codice: int) -> list[dict]:
             scelti.append(x)
 
     rapida = min(uguali, key=lambda x: x["tempo_s"], default=None)
-    segna(rapida, "migliore" if rapida and r["durata_s"] and rapida["tempo_s"] < r["durata_s"] else "migliore tra le altre")
+    segna(rapida, "migliore" if rapida and r["durata_s"] and rapida["tempo_s"] < r["durata_s"] else tr("migliore tra le altre"))
     segna(next((x for x in uguali if x["data"] < r["inizio"]), None), "precedente")
     if r["durata_s"]:
-        segna(min((x for x in uguali if not x["etichetta"]), key=lambda x: abs(x["tempo_s"] - r["durata_s"]), default=None), "tempo più vicino")
+        segna(min((x for x in uguali if not x["etichetta"]), key=lambda x: abs(x["tempo_s"] - r["durata_s"]), default=None), tr("tempo più vicino"))
     for x in trovati:
-        segna(x, "stesso percorso" if x["quota_comune"] >= UGUALE else "tratto in comune")
+        segna(x, tr("stesso percorso") if x["quota_comune"] >= UGUALE else tr("tratto in comune"))
     return scelti
 
 

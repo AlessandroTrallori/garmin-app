@@ -5,8 +5,9 @@ import {
 } from "../comune.js";
 import { racconta } from "./diario.js";
 import { NOTA_MAPPA, comandiMappa, distanza, fonti, guida, indiceDi, percorsoLuminoso, rampa, svolta } from "../mappe.js";
+import { LOCALE, tr } from "../lingua.js";
 
-export const titolo = "Attività";
+export const titolo = tr("Attività");
 export const monta = (el, { params, segnale }) => (params[0] ? dettaglio(el, params[0], segnale) : elenco(el, segnale));
 
 const maiuscola = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -18,15 +19,15 @@ const unDecimale = (m) => numero(m / 1000, m < 99_950 ? 1 : 0);
 const FILTRI = "attivita.filtri", POSIZIONE = "attivita.posizione", BLOCCO = 50;
 const INIZIALI = { testo: "", sport: "", periodo: "", da: "", a: "", ordine: "recenti", record: false };
 const ORDINI = {
-  recenti: ["Più recenti", (r) => comeData(r.inizio).getTime()], lunghe: ["Più lunghe", (r) => r.distanza_m], durature: ["Più tempo", (r) => r.durata_s],
-  veloci: ["Più veloci", (r) => r.velocita_ms], salita: ["Più dislivello", (r) => r.dislivello_m], carico: ["Più carico", (r) => r.carico],
+  recenti: [tr("Più recenti"), (r) => comeData(r.inizio).getTime()], lunghe: [tr("Più lunghe"), (r) => r.distanza_m], durature: [tr("Più tempo"), (r) => r.durata_s],
+  veloci: [tr("Più veloci"), (r) => r.velocita_ms], salita: [tr("Più dislivello"), (r) => r.dislivello_m], carico: [tr("Più carico"), (r) => r.carico],
 };
 const semplice = (s) => (s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 async function elenco(el, segnale) {
   const { attivita } = await api("attivita", { segnale });
   if (!attivita.length) {
-    el.append(h("h1", "Attività"), vuoto("Ancora nessuna attività", "Premi Aggiorna in alto a destra per scaricarle da Garmin."));
+    el.append(h("h1", tr("Attività")), vuoto(tr("Ancora nessuna attività"), tr("Premi Aggiorna in alto a destra per scaricarle da Garmin.")));
     return null;
   }
   for (const r of attivita) r.cerca = semplice(`${r.nome} ${r.tipo} ${SPORT[r.sport]} ${data(r.inizio, { day: "numeric", month: "long", year: "numeric" })}`);
@@ -43,18 +44,18 @@ async function elenco(el, segnale) {
   const tendina = (nome, voci, chiave) => h("select.campo", { "aria-label": nome, onchange: (e) => cambia({ [chiave]: e.target.value }) },
     voci.map(([v, t]) => h("option", { value: v, selected: f[chiave] === v }, t)));
   const cifra = (nome, chiave, segnaposto) => h("input.campo.cifra", { type: "number", min: 0, step: "any", inputmode: "decimal", placeholder: segnaposto, "aria-label": nome, value: f[chiave], oninput: (e) => cambia({ [chiave]: e.target.value }) });
-  const azzera = h("button.bottone", { type: "button", onclick: () => { cambia({ ...INIZIALI, ordine: f.ordine }); disegnaFiltri(); } }, "Azzera i filtri");
+  const azzera = h("button.bottone", { type: "button", onclick: () => { cambia({ ...INIZIALI, ordine: f.ordine }); disegnaFiltri(); } }, tr("Azzera i filtri"));
   let aperti = !!(f.da || f.a || f.record || f.ordine !== INIZIALI.ordine); // un filtro attivo non resta nascosto
-  const altri = h("button.bottone", { type: "button", "aria-expanded": String(aperti), onclick: () => { aperti = !aperti; altri.setAttribute("aria-expanded", String(aperti)); barra.querySelector(".altri-filtri").hidden = !aperti; } }, "Altri filtri");
+  const altri = h("button.bottone", { type: "button", "aria-expanded": String(aperti), onclick: () => { aperti = !aperti; altri.setAttribute("aria-expanded", String(aperti)); barra.querySelector(".altri-filtri").hidden = !aperti; } }, tr("Altri filtri"));
   function disegnaFiltri() {
     azzera.hidden = !filtrato();
     barra.replaceChildren(
-      h("input.campo.cerca", { type: "search", placeholder: "Cerca per nome o data", "aria-label": "Cerca per nome o data", value: f.testo, oninput: (e) => cambia({ testo: e.target.value }) }),
-      sportPresenti.length > 1 ? scelte([["", "Tutti"], ...sportPresenti.map((s) => [s, SPORT[s]])], f.sport, (sport) => cambia({ sport }), "Sport") : "",
-      tendina("Periodo", [["", "Da sempre"], ["30", "Ultimi 30 giorni"], ["90", "Ultimi 90 giorni"], ["365", "Ultimi 12 mesi"], ...anni.map((x) => [`a${x}`, `Anno ${x}`])], "periodo"),
-      altri, h("div.altri-filtri", { hidden: !aperti }, h("span.intervallo", "Da", cifra("Distanza minima in chilometri", "da", "0"), "a", cifra("Distanza massima in chilometri", "a", "∞"), "km"),
-      h("button.bottone.solo-record", { type: "button", "aria-pressed": String(f.record), onclick: (e) => { cambia({ record: !f.record }); e.currentTarget.setAttribute("aria-pressed", String(f.record)); } }, h("i.stella"), "Con un record"),
-      tendina("Ordine", Object.entries(ORDINI).map(([k, [t]]) => [k, t]), "ordine")), azzera);
+      h("input.campo.cerca", { type: "search", placeholder: tr("Cerca per nome o data"), "aria-label": tr("Cerca per nome o data"), value: f.testo, oninput: (e) => cambia({ testo: e.target.value }) }),
+      sportPresenti.length > 1 ? scelte([["", tr("Tutti")], ...sportPresenti.map((s) => [s, SPORT[s]])], f.sport, (sport) => cambia({ sport }), tr("Sport")) : "",
+      tendina(tr("Periodo"), [["", tr("Da sempre")], ["30", tr("Ultimi 30 giorni")], ["90", tr("Ultimi 90 giorni")], ["365", tr("Ultimi 12 mesi")], ...anni.map((x) => [`a${x}`, tr`Anno ${x}`])], "periodo"),
+      altri, h("div.altri-filtri", { hidden: !aperti }, h("span.intervallo", tr("Da"), cifra(tr("Distanza minima in chilometri"), "da", "0"), tr("a"), cifra(tr("Distanza massima in chilometri"), "a", "∞"), tr("km")),
+      h("button.bottone.solo-record", { type: "button", "aria-pressed": String(f.record), onclick: (e) => { cambia({ record: !f.record }); e.currentTarget.setAttribute("aria-pressed", String(f.record)); } }, h("i.stella"), tr("Con un record")),
+      tendina(tr("Ordine"), Object.entries(ORDINI).map(([k, [t]]) => [k, t]), "ordine")), azzera);
   }
 
   let voci = [], disegnate = 0, sezione = null, tetto = 1;
@@ -69,8 +70,8 @@ async function elenco(el, segnale) {
   }
   const somma = (righe, campo) => righe.reduce((s, r) => s + (r[campo] ?? 0), 0);
   const totali = (righe) => [
-    numerino(numero(righe.length), righe.length === 1 ? "uscita" : "uscite"), somma(righe, "distanza_m") > 0 && numerino(numero(somma(righe, "distanza_m") / 1000), "km"),
-    numerino(numero(somma(righe, "durata_s") / 3600, righe.length < 40 ? 1 : 0), "ore"), somma(righe, "dislivello_m") > 0 && numerino(numero(somma(righe, "dislivello_m")), "m di salita"),
+    numerino(numero(righe.length), righe.length === 1 ? tr("uscita") : tr("uscite")), somma(righe, "distanza_m") > 0 && numerino(numero(somma(righe, "distanza_m") / 1000), "km"),
+    numerino(numero(somma(righe, "durata_s") / 3600, righe.length < 40 ? 1 : 0), tr("ore")), somma(righe, "dislivello_m") > 0 && numerino(numero(somma(righe, "dislivello_m")), tr("m di salita")),
   ];
 
   function mostra(quante = BLOCCO) {
@@ -84,7 +85,7 @@ async function elenco(el, segnale) {
     tetto = [...giorni.values()].sort((x, y) => x - y)[Math.floor(giorni.size * 0.97)] || 1;
     disegnate = 0; sezione = null;
     lista.replaceChildren();
-    if (!voci.length) lista.append(vuoto("Nessuna attività con questi filtri", "Prova ad allargare il periodo o la distanza."));
+    if (!voci.length) lista.append(vuoto(tr("Nessuna attività con questi filtri"), tr("Prova ad allargare il periodo o la distanza.")));
     aggiungi(quante);
   }
   function aggiungi(quante) {
@@ -102,7 +103,7 @@ async function elenco(el, segnale) {
   }
 
   disegnaFiltri();
-  el.append(h("div.testa-elenco", h("h1", "Attività"), sommario), barra, lista, sentinella);
+  el.append(h("div.testa-elenco", h("h1", tr("Attività")), sommario), barra, lista, sentinella);
   mostra(posizione?.n ?? BLOCCO);
   if (posizione) window.scrollTo(0, posizione.y);
   const osserva = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting) && disegnate < voci.length) { aggiungi(BLOCCO); osserva.unobserve(sentinella); osserva.observe(sentinella); } }, { rootMargin: "1400px" });
@@ -129,11 +130,11 @@ function riga(r, posto) {
   const colore = coloreSport(r.sport), passo = ritmo(r.velocita_ms, r.sport);
   return h("a.riga", { href: `#/attivita/${r.id}`, style: { "--colore": colore } },
     h("span.forma", r.miniatura?.length ? miniatura(r.miniatura, colore, 72) : h("i.senza-traccia"), posto && h("b.posto", posto)),
-    h("span.chi", h("strong", r.nome ?? SPORT[r.sport], r.record && h("span.segno-record", h("i.stella"), "Record")),
+    h("span.chi", h("strong", r.nome ?? SPORT[r.sport], r.record && h("span.segno-record", h("i.stella"), tr("Record"))),
       h("span.tenue.piccolo", `${maiuscola(data(r.inizio, { weekday: "short", day: "numeric", month: "short", ...(posto ? { year: "numeric" } : {}) }))}, ${ora(r.inizio)}`)),
     h("span.dati", r.distanza_m ? numerino(unDecimale(r.distanza_m), "km", ".grande") : numerino(numero(r.durata_s / 60), "min", ".grande"),
       r.distanza_m ? numerino(tempo(r.durata_s)) : h("span.dato.salta-stretto"), r.distanza_m && r.velocita_ms ? numerino(passo.valore, passo.unita) : h("span.dato.salta-stretto"),
-      r.fc_media ? numerino(numero(r.fc_media), "bpm") : h("span.dato.salta-stretto"), r.dislivello_m ? numerino(numero(r.dislivello_m), "m su", ".salita") : h("span.dato.salta-stretto")));
+      r.fc_media ? numerino(numero(r.fc_media), "bpm") : h("span.dato.salta-stretto"), r.dislivello_m ? numerino(numero(r.dislivello_m), tr("m su"), ".salita") : h("span.dato.salta-stretto")));
 }
 
 // ============================================================ Dettaglio
@@ -159,20 +160,20 @@ const LISCIO = 20;
 function preparaSerie(a, F, t) {
   const c = coloreSport(a.sport), serie = [], pieno = (k) => F[k]?.some((v) => v != null);
   const interi = (v) => numero(v);
-  if (pieno("quota")) serie.push({ k: "quota", nome: "Quota", unita: "m", v: F.quota, scrivi: interi, colore: token("testo-2"), area: true, minimo: 30, sintesi: (v) => `da ${numero(Math.min(...v))} a ${numero(Math.max(...v))} m` });
+  if (pieno("quota")) serie.push({ k: "quota", nome: tr("Quota"), unita: "m", v: F.quota, scrivi: interi, colore: token("testo-2"), area: true, minimo: 30, sintesi: (v) => tr`da ${numero(Math.min(...v))} a ${numero(Math.max(...v))} m` });
   if (pieno("velocita")) {
     const v = liscia(F.velocita, t, LISCIO), base = a.sport === "nuoto" ? 100 : 1000;
-    const media = a.velocita_ms ? `media ${ritmoTesto(a.velocita_ms, a.sport)}` : "";
-    const nota = `media mobile di ${LISCIO} s`;
+    const media = a.velocita_ms ? tr`media ${ritmoTesto(a.velocita_ms, a.sport)}` : "";
+    const nota = tr`media mobile di ${LISCIO} s`;
     if (aPasso(a.sport)) {
       const fermo = a.sport === "nuoto" ? 0.2 : 0.6;
-      serie.push({ k: "ritmo", nome: "Passo", unita: base === 100 ? "/100 m" : "/km", v: v.map((x) => (x > fermo ? base / x : null)), forza: v, scrivi: tempo, colore: c, inverso: true, minimo: 40, sintesi: () => `${media}, ${nota}` });
-    } else serie.push({ k: "ritmo", nome: "Velocità", unita: "km/h", v: v.map((x) => (x == null ? null : x * 3.6)), scrivi: (x) => numero(x, 1), colore: c, minimo: 6, sintesi: () => `${media}, ${nota}` });
+      serie.push({ k: "ritmo", nome: tr("Passo"), unita: base === 100 ? "/100 m" : "/km", v: v.map((x) => (x > fermo ? base / x : null)), forza: v, scrivi: tempo, colore: c, inverso: true, minimo: 40, sintesi: () => `${media}, ${nota}` });
+    } else serie.push({ k: "ritmo", nome: tr("Velocità"), unita: tr("km/h"), v: v.map((x) => (x == null ? null : x * 3.6)), scrivi: (x) => numero(x, 1), colore: c, minimo: 6, sintesi: () => `${media}, ${nota}` });
   }
-  const media = (campo, k, unita) => (v) => `media ${numero(a[campo] ?? mediaPesata(F[k], t, 0, t.length - 1))}, massimo ${numero(Math.max(...v))} ${unita}`;
-  if (pieno("fc")) serie.push({ k: "fc", nome: "Frequenza cardiaca", breve: "FC", unita: "bpm", v: F.fc, scrivi: interi, colore: c, minimo: 30, sintesi: media("fc_media", "fc", "bpm") });
-  if (pieno("cadenza")) serie.push({ k: "cadenza", nome: "Cadenza", unita: a.sport === "bici" ? "rpm" : "passi/min", v: liscia(F.cadenza, t, 10), scrivi: interi, colore: c, minimo: 20, sintesi: () => `media ${numero(a.cadenza ?? mediaPesata(F.cadenza, t, 0, t.length - 1))}, media mobile di 10 s` });
-  if (pieno("potenza")) serie.push({ k: "potenza", nome: "Potenza", unita: "W", v: liscia(F.potenza, t, LISCIO), scrivi: interi, colore: c, minimo: 60, sintesi: () => `media ${numero(a.potenza_w ?? mediaPesata(F.potenza, t, 0, t.length - 1))} W, media mobile di ${LISCIO} s` });
+  const media = (campo, k, unita) => (v) => tr`media ${numero(a[campo] ?? mediaPesata(F[k], t, 0, t.length - 1))}, massimo ${numero(Math.max(...v))} ${unita}`;
+  if (pieno("fc")) serie.push({ k: "fc", nome: tr("Frequenza cardiaca"), breve: tr("FC"), unita: tr("bpm"), v: F.fc, scrivi: interi, colore: c, minimo: 30, sintesi: media("fc_media", "fc", "bpm") });
+  if (pieno("cadenza")) serie.push({ k: "cadenza", nome: tr("Cadenza"), unita: a.sport === "bici" ? tr("rpm") : tr("passi/min"), v: liscia(F.cadenza, t, 10), scrivi: interi, colore: c, minimo: 20, sintesi: () => tr`media ${numero(a.cadenza ?? mediaPesata(F.cadenza, t, 0, t.length - 1))}, media mobile di 10 s` });
+  if (pieno("potenza")) serie.push({ k: "potenza", nome: tr("Potenza"), unita: "W", v: liscia(F.potenza, t, LISCIO), scrivi: interi, colore: c, minimo: 60, sintesi: () => tr`media ${numero(a.potenza_w ?? mediaPesata(F.potenza, t, 0, t.length - 1))} W, media mobile di ${LISCIO} s` });
   return serie;
 }
 function mediaPesata(v, t, a, b) {
@@ -188,7 +189,7 @@ function salitaTra(q, a, b) { // conta solo i saliscendi oltre 2 m, per non somm
 
 async function dettaglio(el, id, segnale) {
   const a = await api(`attivita/${encodeURIComponent(id)}`, { segnale });
-  document.title = `${a.nome ?? SPORT[a.sport]} · I miei allenamenti`;
+  document.title = tr`${a.nome ?? SPORT[a.sport]} · I miei allenamenti`;
   const colore = coloreSport(a.sport), F = a.flussi ?? {}, t = F.t ?? [];
   const conTraccia = t.length > 2, gps = conTraccia && (F.lat?.filter((v) => v != null).length ?? 0) > 2;
   const dist = conTraccia && F.dist?.some((v) => v > 0) ? riempi(F.dist) : null;
@@ -199,16 +200,16 @@ async function dettaglio(el, id, segnale) {
   const avversario = gps ? api(`sfida/avversari/${a.id}`, { segnale }).then((r) => r.avversari[0] ?? null).catch(() => null) : Promise.resolve(null);
 
   const collega = (nome, dove, classe) => (dove ? h(`a.bottone.${classe}`, { href: `#/attivita/${dove}` }, nome) : "");
-  const navigazione = h("nav.passaggi", { "aria-label": "Altre attività" }, h("a.bottone", { href: "#/attivita" }, "Tutte le attività"), h("span.spazio"),
-    collega("Precedente", a.precedente, "vicina"), collega("Successiva", a.successiva, "vicina"));
+  const navigazione = h("nav.passaggi", { "aria-label": tr("Altre attività") }, h("a.bottone", { href: "#/attivita" }, tr("Tutte le attività")), h("span.spazio"),
+    collega(tr("Precedente"), a.precedente, "vicina"), collega(tr("Successiva"), a.successiva, "vicina"));
   const quando = `${maiuscola(data(a.inizio, { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}, ${ora(a.inizio)}`;
-  const intestazione = h("div.chi-e", h("h1", a.nome ?? SPORT[a.sport]), h("p", etichettaSport(a.sport), h("span", [quando, a.luogo].filter(Boolean).join(", ")), a.record && h("span.segno-record", h("i.stella"), "Record")), comeAndata(a, segnale));
+  const intestazione = h("div.chi-e", h("h1", a.nome ?? SPORT[a.sport]), h("p", etichettaSport(a.sport), h("span", [quando, a.luogo].filter(Boolean).join(", ")), a.record && h("span.segno-record", h("i.stella"), tr("Record"))), comeAndata(a, segnale));
 
   const passo = ritmo(a.velocita_ms, a.sport);
   const cifre = [
-    a.distanza_m && numeroEroe(numero(a.distanza_m / 1000, 2), "km", "Distanza"), numeroEroe(tempo(a.durata_s), "", "Tempo"),
-    a.distanza_m && a.velocita_ms && numeroEroe(passo.valore, passo.unita, aPasso(a.sport) ? "Passo medio" : "Velocità media"), a.fc_media && numeroEroe(numero(a.fc_media), "bpm", "FC media"),
-    a.dislivello_m && numeroEroe(numero(a.dislivello_m), "m", "Dislivello"), a.potenza_w && numeroEroe(numero(a.potenza_w), "W", "Potenza media"), a.carico && numeroEroe(numero(a.carico), "", "Carico", "carico"),
+    a.distanza_m && numeroEroe(numero(a.distanza_m / 1000, 2), "km", tr("Distanza")), numeroEroe(tempo(a.durata_s), "", tr("Tempo")),
+    a.distanza_m && a.velocita_ms && numeroEroe(passo.valore, passo.unita, aPasso(a.sport) ? tr("Passo medio") : tr("Velocità media")), a.fc_media && numeroEroe(numero(a.fc_media), "bpm", tr("FC media")),
+    a.dislivello_m && numeroEroe(numero(a.dislivello_m), "m", tr("Dislivello")), a.potenza_w && numeroEroe(numero(a.potenza_w), "W", tr("Potenza media")), a.carico && numeroEroe(numero(a.carico), "", tr("Carico"), "carico"),
   ].filter(Boolean);
 
   // Cursore e tratto passano da qui: mappa, grafici e parziali restano sempre d'accordo.
@@ -226,7 +227,7 @@ async function dettaglio(el, id, segnale) {
     const tela = h("div.tela"), comandi = h("div.angolo"), legenda = h("div.legenda");
     palco.append(tela, h("div.velo"), navigazione, h("div.piede", intestazione, comandi), h("div.fonti-riga", fonti()));
     el.append(palco, h("div.cifre", cifre));
-    const colori = serie.filter((s) => ["ritmo", "fc", "quota", "potenza"].includes(s.k)).map((s) => [s.k, { ritmo: s.nome, fc: "FC", quota: "Quota", potenza: "Potenza" }[s.k]]);
+    const colori = serie.filter((s) => ["ritmo", "fc", "quota", "potenza"].includes(s.k)).map((s) => [s.k, { ritmo: s.nome, fc: tr("FC"), quota: tr("Quota"), potenza: tr("Potenza") }[s.k]]);
     const scala = rampa(colore);
     const colora = (k) => {
       const s = serie.find((x) => x.k === k);
@@ -245,11 +246,11 @@ async function dettaglio(el, id, segnale) {
       p.entra();
       if (p.mappa) palco.append(comandiMappa(p.mappa));
       else palco.classList.add("senza-webgl");
-      const riviviTasto = h("button.bottone.primario.rivivi", { type: "button", onclick: () => rivivi({ a, el, palco, tela, percorso, serie, t, dist }) }, h("i.triangolo"), "Rivivi");
+      const riviviTasto = h("button.bottone.primario.rivivi", { type: "button", onclick: () => rivivi({ a, el, palco, tela, percorso, serie, t, dist }) }, h("i.triangolo"), tr("Rivivi"));
       const voli = h("div.voli", riviviTasto);
-      comandi.append(colori.length > 1 ? scelte(colori, primo, colora, "Colora il percorso per") : "", legenda, voli);
+      comandi.append(colori.length > 1 ? scelte(colori, primo, colora, tr("Colora il percorso per")) : "", legenda, voli);
       avversario.then((x) => { if (x && !segnale.aborted) voli.prepend(tastoSfida(a, x, ".sfida")); });
-    }).catch((errore) => { if (!segnale.aborted) { console.warn(errore); tela.append(h("p.tenue.nota-tela", "La mappa non si è aperta. Il resto della pagina funziona.")); } });
+    }).catch((errore) => { if (!segnale.aborted) { console.warn(errore); tela.append(h("p.tenue.nota-tela", tr("La mappa non si è aperta. Il resto della pagina funziona."))); } });
     smonta.push(() => percorso?.libera(), () => palco.fine?.());
   } else {
     el.append(h("div.palco.senza", navigazione, fondale(serie.find((s) => s.k === "fc"), t, colore), h("div.piede", intestazione), h("div.cifre", cifre)));
@@ -258,8 +259,8 @@ async function dettaglio(el, id, segnale) {
   const corpo = h("div.corpo");
   el.append(corpo);
   if (!conTraccia) corpo.append(h("p.avviso-traccia", a.distanza_m
-    ? "Di questa attività ci sono solo i totali: la traccia non è ancora stata scaricata, oppure Garmin non ce l'ha. Premi Aggiorna in alto per riprovare."
-    : "Di questa attività Garmin ha registrato solo i totali."));
+    ? tr("Di questa attività ci sono solo i totali: la traccia non è ancora stata scaricata, oppure Garmin non ce l'ha. Premi Aggiorna in alto per riprovare.")
+    : tr("Di questa attività Garmin ha registrato solo i totali.")));
 
   if (serie.length) {
     pannello = grafici({ a, serie, t, dist, F, segnale, legami, gps });
@@ -285,7 +286,7 @@ async function dettaglio(el, id, segnale) {
   if (a.percorso) stessoPercorso(confronto, a, segnale, avversario); else if (!gps) stessoSport(confronto, a, segnale);
   if (gps) {
     const visti = F.lat.flatMap((v, i) => (v != null && F.lng[i] != null ? [[F.lng[i], v]] : [])), salto = Math.max(...visti.slice(1).map((p, i) => distanza(visti[i], p)));
-    corpo.append(h("p.tenue.piccolo.nota-mappa", salto > 300 && "Dove il GPS non ha registrato, la mappa unisce i punti con una linea dritta. ", NOTA_MAPPA));
+    corpo.append(h("p.tenue.piccolo.nota-mappa", salto > 300 && tr("Dove il GPS non ha registrato, la mappa unisce i punti con una linea dritta. "), NOTA_MAPPA));
   }
   return () => smonta.forEach((f) => f());
 }
@@ -336,10 +337,10 @@ function grafici({ a, serie, t, dist, F, segnale, legami, gps }) {
   const tela = h("div", { style: { height: `${altezza}px` } });
   const linea = h("i.cursore-x", { hidden: true }), punti = serie.map((s) => h("i.punto", { hidden: true, style: { background: s.colore } }));
   const fascia = h("i.fascia", { hidden: true }), fumetto = h("div.fumetto", { hidden: true, role: "status" });
-  const strato = h("div.strato", { tabindex: 0, role: "application", "aria-label": "Grafici dell'attività. Frecce per scorrere, Maiusc e frecce per scegliere un tratto, Esc per toglierlo.", style: { left: `${SX}px`, right: `${DX}px` } }, fascia, linea, punti, fumetto);
+  const strato = h("div.strato", { tabindex: 0, role: "application", "aria-label": tr("Grafici dell'attività. Frecce per scorrere, Maiusc e frecce per scegliere un tratto, Esc per toglierlo."), style: { left: `${SX}px`, right: `${DX}px` } }, fascia, linea, punti, fumetto);
   const pila = h("div.pila", tela, serie.map((s, j) => h("p.nome-serie", { style: { top: `${cima(j) - TESTA + 4}px` } }, h("strong", s.nome), h("span", s.sintesi(s.v.filter((v) => v != null))))), strato);
   const riepilogo = h("div.riepilogo-tratto");
-  const dito = h("button.bottone.solo-dito", { type: "button", "aria-pressed": "false", onclick: () => { scegliTratto = !scegliTratto; dito.setAttribute("aria-pressed", String(scegliTratto)); } }, "Scegli un tratto");
+  const dito = h("button.bottone.solo-dito", { type: "button", "aria-pressed": "false", onclick: () => { scegliTratto = !scegliTratto; dito.setAttribute("aria-pressed", String(scegliTratto)); } }, tr("Scegli un tratto"));
 
   for (const s of serie) {
     let min = s.inverso || s.k === "ritmo" ? quantile(s.v, 0.003) : Math.min(...s.v.filter((v) => v != null)), max = s.inverso || s.k === "ritmo" ? quantile(s.v, s.inverso ? 0.98 : 1) : Math.max(...s.v.filter((v) => v != null));
@@ -399,16 +400,16 @@ function grafici({ a, serie, t, dist, F, segnale, legami, gps }) {
       const [x, y] = tratto.map((i) => Math.min(largo(), Math.max(0, aPx(X[i]))));
       fascia.style.left = `${x}px`; fascia.style.width = `${Math.max(1, y - x)}px`;
     }
-    riepilogo.replaceChildren(...(tratto ? medieTratto(...tratto) : [h("p.tenue", h("span.con-mouse", "Trascina sui grafici per misurare un tratto."), h("span.con-dito", "Premi «Scegli un tratto» e trascina sui grafici."))]));
+    riepilogo.replaceChildren(...(tratto ? medieTratto(...tratto) : [h("p.tenue", h("span.con-mouse", tr("Trascina sui grafici per misurare un tratto.")), h("span.con-dito", tr("Premi «Scegli un tratto» e trascina sui grafici.")))]));
   }
   function medieTratto(x, y) {
     const s = t[y] - t[x], m = dist && dist[y] - dist[x], r = m > 0 && s > 0 ? ritmo(m / s, a.sport) : null;
     const uno = (v, unita, nome) => v != null && Number.isFinite(v) && h("span.valore-tratto", h("strong", numero(v), h("small", unita)), nome);
     return [
-      h("div.valori", h("span.valore-tratto", h("strong", dist ? numero(m / 1000, 2) : tempo(s), dist && h("small", "km")), dist ? `da ${numero(dist[x] / 1000, 2)} a ${numero(dist[y] / 1000, 2)}` : "durata"),
-        dist && h("span.valore-tratto", h("strong", tempo(s)), "tempo"), r && h("span.valore-tratto", h("strong", r.valore, h("small", r.unita)), aPasso(a.sport) ? "passo medio" : "velocità media"),
-        F.fc && uno(mediaPesata(F.fc, t, x, y), "bpm", "FC media"), F.quota && uno(salitaTra(F.quota, x, y), "m", "salita"), F.potenza && uno(mediaPesata(F.potenza, t, x, y), "W", "potenza media"), F.cadenza && uno(mediaPesata(F.cadenza, t, x, y), a.sport === "bici" ? "rpm" : "passi/min", "cadenza media")),
-      h("div.azioni", gps && m >= (a.sport === "bici" ? 400 : 200) && h("a.bottone", { href: `#/segmenti/nuovo/${a.id}/${Math.round(dist[x])}/${Math.round(dist[y])}` }, "Crea segmento"), h("button.bottone", { type: "button", onclick: () => { vista = vista ? null : [X[x], X[y]]; disegna(); } }, vista ? "Vedi tutto" : "Ingrandisci"), h("button.bottone", { type: "button", onclick: () => { vista = null; legami.tratto(null); disegna(); } }, "Togli")),
+      h("div.valori", h("span.valore-tratto", h("strong", dist ? numero(m / 1000, 2) : tempo(s), dist && h("small", tr("km"))), dist ? tr`da ${numero(dist[x] / 1000, 2)} a ${numero(dist[y] / 1000, 2)}` : tr("durata")),
+        dist && h("span.valore-tratto", h("strong", tempo(s)), tr("tempo")), r && h("span.valore-tratto", h("strong", r.valore, h("small", r.unita)), aPasso(a.sport) ? tr("passo medio") : tr("velocità media")),
+        F.fc && uno(mediaPesata(F.fc, t, x, y), "bpm", tr("FC media")), F.quota && uno(salitaTra(F.quota, x, y), "m", tr("salita")), F.potenza && uno(mediaPesata(F.potenza, t, x, y), "W", tr("potenza media")), F.cadenza && uno(mediaPesata(F.cadenza, t, x, y), a.sport === "bici" ? tr("rpm") : tr("passi/min"), tr("cadenza media"))),
+      h("div.azioni", gps && m >= (a.sport === "bici" ? 400 : 200) && h("a.bottone", { href: `#/segmenti/nuovo/${a.id}/${Math.round(dist[x])}/${Math.round(dist[y])}` }, tr("Crea segmento")), h("button.bottone", { type: "button", onclick: () => { vista = vista ? null : [X[x], X[y]]; disegna(); } }, vista ? tr("Vedi tutto") : tr("Ingrandisci")), h("button.bottone", { type: "button", onclick: () => { vista = null; legami.tratto(null); disegna(); } }, tr("Togli"))),
     ];
   }
 
@@ -448,8 +449,8 @@ function grafici({ a, serie, t, dist, F, segnale, legami, gps }) {
   const osserva = new ResizeObserver(() => (strato.isConnected ? mostraTratto() : osserva.disconnect()));
   osserva.observe(strato);
 
-  const el = h("section.scheda.grafici", h("header", h("h2", "Come è andata"), dito,
-    dist && scelte([["distanza", "Distanza"], ["tempo", "Tempo"]], asse, (v) => { asse = v; X = v === "distanza" ? dist : t; vista = null; disegna(); }, "Asse orizzontale")), riepilogo, pila);
+  const el = h("section.scheda.grafici", h("header", h("h2", tr("Come è andata")), dito,
+    dist && scelte([["distanza", tr("Distanza")], ["tempo", tr("Tempo")]], asse, (v) => { asse = v; X = v === "distanza" ? dist : t; vista = null; disegna(); }, tr("Asse orizzontale"))), riepilogo, pila);
   mostraTratto();
   return { el, cursore, tratto(x, y) { tratto = x == null ? null : [x, y]; mostraTratto(); } };
 }
@@ -474,7 +475,7 @@ function parziali(a, t, dist, scegli, legami) {
     return { ...r, etichetta: intero ? numero(Math.round(metri / 1000)) : numero(metri / 1000, 1), posti: dist && [indiceVicino(dist, da), indiceVicino(dist, metri)] };
   });
   const giri = (a.giri ?? []).map((g) => ({ ...g, etichetta: numero(g.n), posti: t.length && g.inizio_s != null ? [indiceVicino(t, g.inizio_s), indiceVicino(t, g.inizio_s + g.tempo_s)] : null }));
-  const viste = [chilometri.length > 1 && ["km", passoKm === 1 ? "Chilometri" : `Ogni ${passoKm} km`, chilometri], giri.length > 1 && ["giri", "Giri", giri]].filter(Boolean);
+  const viste = [chilometri.length > 1 && ["km", passoKm === 1 ? tr("Chilometri") : tr`Ogni ${passoKm} km`, chilometri], giri.length > 1 && ["giri", tr("Giri"), giri]].filter(Boolean);
   if (!viste.length) return null;
 
   const corpo = h("div.parziali");
@@ -484,25 +485,25 @@ function parziali(a, t, dist, scegli, legami) {
     const scarto = (r) => (r.distanza_m > 0 ? r.distanza_m / r.tempo_s / media - 1 : 0), pieni = righe.filter((r) => r.distanza_m > 200);
     const massimo = Math.max(0.03, ...pieni.map((r) => Math.abs(scarto(r)))), migliore = pieni.length > 2 ? pieni.reduce((m, r) => (scarto(r) > scarto(m) ? r : m)) : null;
     const conSalita = righe.some((r) => r.dislivello_m != null), conFc = righe.some((r) => r.fc_media), conDistanza = nome === "giri" && conMetri.length;
-    corpo.replaceChildren(h("div.intesta", h("span", nome === "giri" ? "Giro" : "km"), h("span", conMetri.length ? (aPasso(a.sport) ? "Passo" : "Velocità") : "Tempo"),
-      h("span.asse", h("span", "più lento"), h("span", `media ${ritmoTesto(media, a.sport)}`), h("span", "più veloce")), h("span", conFc ? "FC" : ""), h("span.fine", conDistanza ? "Distanza" : conSalita ? "Salita" : "")),
+    corpo.replaceChildren(h("div.intesta", h("span", nome === "giri" ? tr("Giro") : tr("km")), h("span", conMetri.length ? (aPasso(a.sport) ? tr("Passo") : tr("Velocità")) : tr("Tempo")),
+      h("span.asse", h("span", tr("più lento")), h("span", tr`media ${ritmoTesto(media, a.sport)}`), h("span", tr("più veloce"))), h("span", conFc ? tr("FC") : ""), h("span.fine", conDistanza ? tr("Distanza") : conSalita ? tr("Salita") : "")),
       ...righe.map((r) => {
         const s = scarto(r), quota = Math.min(1, Math.abs(s) / massimo) * 50, v = ritmo(r.distanza_m / r.tempo_s, a.sport);
         const barra = h("span.barra", h("i", { style: { width: `${quota}%`, [s >= 0 ? "left" : "right"]: "50%", background: s >= 0 ? "var(--colore)" : "var(--testo-3)" }, class: s >= 0 ? "veloce" : "lento" }));
-        return h(r.posti ? "button.parziale" : "div.parziale", r.posti && { type: "button", "data-da": r.posti[0], "data-a": r.posti[1], title: `${km(r.distanza_m)} in ${tempo(r.tempo_s)}, ${ritmoTesto(r.distanza_m / r.tempo_s, a.sport)}`,
+        return h(r.posti ? "button.parziale" : "div.parziale", r.posti && { type: "button", "data-da": r.posti[0], "data-a": r.posti[1], title: tr`${km(r.distanza_m)} in ${tempo(r.tempo_s)}, ${ritmoTesto(r.distanza_m / r.tempo_s, a.sport)}`,
           onclick: (e) => (e.currentTarget.classList.contains("scelta") ? scegli(null) : scegli(...r.posti)), onmouseenter: () => legami.cursore(r.posti[1]), onmouseleave: () => legami.cursore(null) },
-          h("span.tenue", r.etichetta), h("strong", r.distanza_m > 0 ? v.valore : tempo(r.tempo_s), r === migliore && h("i.stella", { title: "Il più veloce", role: "img", "aria-label": "Il più veloce" })), barra, h("span", r.fc_media ? numero(r.fc_media) : conFc ? ASSENTE : ""),
+          h("span.tenue", r.etichetta), h("strong", r.distanza_m > 0 ? v.valore : tempo(r.tempo_s), r === migliore && h("i.stella", { title: tr("Il più veloce"), role: "img", "aria-label": tr("Il più veloce") })), barra, h("span", r.fc_media ? numero(r.fc_media) : conFc ? ASSENTE : ""),
           h("span.fine.tenue", conDistanza ? km(r.distanza_m) : conSalita ? conUnita(r.dislivello_m, "m") : ""));
       }));
   };
   disegna(viste[0][0]);
-  return h("section.scheda", h("header", h("h2", "Parziali"), viste.length > 1 ? scelte(viste.map(([k, n]) => [k, n]), viste[0][0], disegna, "Tipo di parziali") : ""), corpo);
+  return h("section.scheda", h("header", h("h2", tr("Parziali")), viste.length > 1 ? scelte(viste.map(([k, n]) => [k, n]), viste[0][0], disegna, tr("Tipo di parziali")) : ""), corpo);
 }
 
 function zone(lista) {
   const totale = lista.reduce((s, z) => s + z.secondi, 0), massimo = Math.max(...lista.map((z) => z.secondi));
-  return h("section.scheda", h("header", h("h2", "Zone di frequenza"), perche("zone")), h("div.zone", [...lista].reverse().map((z) =>
-    h("div.zona", h("span", h("strong", `Z${z.zona}`), h("small", z.a ? `${numero(z.da)}–${numero(z.a)}` : `da ${numero(z.da)}`)),
+  return h("section.scheda", h("header", h("h2", tr("Zone di frequenza")), perche("zone")), h("div.zone", [...lista].reverse().map((z) =>
+    h("div.zona", h("span", h("strong", `Z${z.zona}`), h("small", z.a ? `${numero(z.da)}–${numero(z.a)}` : tr`da ${numero(z.da)}`)),
       h("span.binario", h("i", { style: { width: `${(100 * z.secondi) / massimo}%`, background: `var(--z${z.zona})` } })), h("span", h("strong", tempo(z.secondi)), h("small", `${numero((100 * z.secondi) / totale)}%`))))));
 }
 
@@ -514,21 +515,21 @@ function migliori(a, t, dist, scegli) {
     for (let j = 0; j < dist.length; j++) { while (dist[j] - dist[i + 1] >= metri) i++; if (dist[j] - dist[i] >= metri && t[j] - t[i] < minimo) { minimo = t[j] - t[i]; meglio = [i, j]; } }
     return meglio;
   };
-  return h("section.scheda", h("header", h("h2", "Migliori tempi in questa uscita"), perche("record")), h("div.migliori", a.migliori.map((m) => {
+  return h("section.scheda", h("header", h("h2", tr("Migliori tempi in questa uscita")), perche("record")), h("div.migliori", a.migliori.map((m) => {
     const posti = dove(m.distanza_m);
-    return h("button.migliore", { type: "button", disabled: !posti, "data-da": posti?.[0], "data-a": posti?.[1], title: posti ? "Mostra dove" : null, onclick: (e) => (e.currentTarget.classList.contains("scelta") ? scegli(null) : scegli(...posti)) },
-      h("span.tenue", m.etichetta), h("strong", tempo(m.tempo_s)), h("span.piccolo", ritmoTesto(m.distanza_m / m.tempo_s, a.sport)), m.posizione === 1 ? h("span.segno-record", h("i.stella"), "Record") : m.posizione ? h("span.tenue.piccolo", `${m.posizione}º di sempre`) : h("span"));
+    return h("button.migliore", { type: "button", disabled: !posti, "data-da": posti?.[0], "data-a": posti?.[1], title: posti ? tr("Mostra dove") : null, onclick: (e) => (e.currentTarget.classList.contains("scelta") ? scegli(null) : scegli(...posti)) },
+      h("span.tenue", m.etichetta), h("strong", tempo(m.tempo_s)), h("span.piccolo", ritmoTesto(m.distanza_m / m.tempo_s, a.sport)), m.posizione === 1 ? h("span.segno-record", h("i.stella"), tr("Record")) : m.posizione ? h("span.tenue.piccolo", tr`${m.posizione}º di sempre`) : h("span"));
   })));
 }
 
 function altriNumeri(a) {
   const gradi = a.temperatura_min != null && (a.temperatura_max == null || Math.round(a.temperatura_min) === Math.round(a.temperatura_max) ? [numero(a.temperatura_min), "°C"] : [`${numero(a.temperatura_min)}–${numero(a.temperatura_max)}`, "°C"]);
   const voci = [
-    a.fc_max && ["FC massima", numero(a.fc_max), "bpm"], a.cadenza && ["Cadenza media", numero(a.cadenza), a.sport === "bici" ? "rpm" : "passi/min"], a.potenza_norm_w && ["Potenza normalizzata", numero(a.potenza_norm_w), "W"],
-    a.calorie && ["Calorie", numero(a.calorie), "kcal"], a.tempo_movimento_s && Math.abs(a.tempo_movimento_s - a.durata_s) > 5 && ["In movimento", tempo(a.tempo_movimento_s)], a.quota_max_m != null && ["Quota massima", numero(a.quota_max_m), "m"],
-    a.effetto_aerobico != null && ["Effetto aerobico", numero(a.effetto_aerobico, 1), "su 5"], a.effetto_anaerobico != null && ["Effetto anaerobico", numero(a.effetto_anaerobico, 1), "su 5"], a.vo2max && ["VO₂ max stimato", numero(a.vo2max)], gradi && ["Temperatura", ...gradi],
+    a.fc_max && [tr("FC massima"), numero(a.fc_max), "bpm"], a.cadenza && [tr("Cadenza media"), numero(a.cadenza), a.sport === "bici" ? tr("rpm") : tr("passi/min")], a.potenza_norm_w && [tr("Potenza normalizzata"), numero(a.potenza_norm_w), "W"],
+    a.calorie && [tr("Calorie"), numero(a.calorie), "kcal"], a.tempo_movimento_s && Math.abs(a.tempo_movimento_s - a.durata_s) > 5 && [tr("In movimento"), tempo(a.tempo_movimento_s)], a.quota_max_m != null && [tr("Quota massima"), numero(a.quota_max_m), "m"],
+    a.effetto_aerobico != null && [tr("Effetto aerobico"), numero(a.effetto_aerobico, 1), tr("su 5")], a.effetto_anaerobico != null && [tr("Effetto anaerobico"), numero(a.effetto_anaerobico, 1), tr("su 5")], a.vo2max && [tr("VO₂ max stimato"), numero(a.vo2max)], gradi && [tr("Temperatura"), ...gradi],
   ].filter(Boolean);
-  return voci.length ? h("section.scheda", h("header", h("h2", "Altri numeri")), h("div.altri", voci.map(([n, v, unita]) => misura(n, v, { unita })))) : null;
+  return voci.length ? h("section.scheda", h("header", h("h2", tr("Altri numeri"))), h("div.altri", voci.map(([n, v, unita]) => misura(n, v, { unita })))) : null;
 }
 
 // --- Confronti --------------------------------------------------------------
@@ -538,8 +539,8 @@ function graficoUscite(dove, uscite, attuale, { tipo, valore, scrivi, inverso, c
   const passo = inverso ? [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find((p) => (max - min + 2 * aria) / p <= 4) : [600, 900, 1200, 1800, 3600, 7200].find((p) => max / p <= 4);
   const g = grafico(dove, {
     ...baseGrafico(), grid: { left: 54, right: 16, top: 16, bottom: 28, outerBoundsMode: "none" },
-    tooltip: { ...baseGrafico().tooltip, trigger: "item", formatter: ({ dataIndex: i }) => `${scrivi(valori[i])}\n${data(uscite[i].data ?? uscite[i].inizio)}${uscite[i].fc_media ? `\nFC ${numero(uscite[i].fc_media)} bpm` : ""}` },
-    xAxis: tipo === "bar" ? asseX({ type: "category", data: uscite.map((u) => data(u.inizio, { day: "numeric", month: "short" })) }) : asseX({ type: "time", axisLabel: { color: token("testo-2"), hideOverlap: true, formatter: (v) => new Date(v).toLocaleDateString("it-IT", Math.abs(comeData(uscite.at(-1).data) - comeData(uscite[0].data)) < 180 * 864e5 ? { day: "numeric", month: "short" } : { month: "short", year: "2-digit" }) } }),
+    tooltip: { ...baseGrafico().tooltip, trigger: "item", formatter: ({ dataIndex: i }) => `${scrivi(valori[i])}\n${data(uscite[i].data ?? uscite[i].inizio)}${uscite[i].fc_media ? tr`\nFC ${numero(uscite[i].fc_media)} bpm` : ""}` },
+    xAxis: tipo === "bar" ? asseX({ type: "category", data: uscite.map((u) => data(u.inizio, { day: "numeric", month: "short" })) }) : asseX({ type: "time", axisLabel: { color: token("testo-2"), hideOverlap: true, formatter: (v) => new Date(v).toLocaleDateString(LOCALE, Math.abs(comeData(uscite.at(-1).data) - comeData(uscite[0].data)) < 180 * 864e5 ? { day: "numeric", month: "short" } : { month: "short", year: "2-digit" }) } }),
     yAxis: asseY({ type: "value", inverse: inverso, min: inverso ? Math.floor((min - aria) / passo) * passo : 0, max: inverso ? Math.ceil((max + aria) / passo) * passo : Math.ceil((max * 1.05) / passo) * passo, interval: passo, axisLabel: { color: token("testo-2"), formatter: scrivi } }),
     series: [{
       type: tipo, data: uscite.map((u, i) => ({ value: tipo === "bar" ? valori[i] : [comeData(u.data).getTime(), valori[i]], itemStyle: { color: String(u.id) === String(attuale) ? token("accento") : colore, borderColor: token("piano"), borderWidth: tipo === "bar" ? 0 : 2, borderRadius: tipo === "bar" ? [4, 4, 0, 0] : 0, opacity: tipo === "bar" && String(u.id) !== String(attuale) ? 0.5 : 1 }, symbolSize: String(u.id) === String(attuale) ? 16 : 10 })),
@@ -555,12 +556,12 @@ async function stessoPercorso(scheda, a, segnale, avversario) {
   const uscite = trovato?.uscite.filter((u) => u.tempo_s > 0).sort((x, y) => (x.data < y.data ? -1 : 1)) ?? [];
   if (uscite.length < 2) return;
   const veloci = [...uscite].sort((x, y) => x.tempo_s - y.tempo_s), questa = uscite.find((u) => String(u.id) === String(a.id)), posto = veloci.indexOf(questa) + 1, migliore = veloci[0];
-  const frase = !questa ? `${uscite.length} uscite su questo percorso.` : posto === 1 ? `È la tua uscita più veloce delle ${uscite.length} fatte qui: ${tempo(veloci[1].tempo_s - questa.tempo_s)} meglio della seconda.`
-    : `${posto}ª più veloce su ${uscite.length}, a ${tempo(questa.tempo_s - migliore.tempo_s)} dalla migliore.`;
+  const frase = !questa ? tr`${uscite.length} uscite su questo percorso.` : posto === 1 ? tr`È la tua uscita più veloce delle ${uscite.length} fatte qui: ${tempo(veloci[1].tempo_s - questa.tempo_s)} meglio della seconda.`
+    : tr`${posto}ª più veloce su ${uscite.length}, a ${tempo(questa.tempo_s - migliore.tempo_s)} dalla migliore.`;
   const dove = h("div.grafico");
-  scheda.replaceChildren(h("header", h("h2", "Altre volte su questo percorso"), perche("percorsi")), h("p.frase", frase), h("div.fianco", dove,
-    h("div.classifica", [...new Set([...veloci.slice(0, 5), questa])].filter(Boolean).map((u) => h("a", { href: `#/attivita/${u.id}`, "aria-current": u === questa ? "true" : null }, h("span.tenue", `${veloci.indexOf(u) + 1}ª`), h("strong", tempo(u.tempo_s)), h("span.tenue", data(u.data)), h("span.tenue", questa && u !== questa ? `${u.tempo_s < questa.tempo_s ? "−" : "+"}${tempo(Math.abs(u.tempo_s - questa.tempo_s))}` : "questa"))))),
-    h("p.tenue.piccolo", "Tempo totale di ogni uscita, più veloce in alto. Premi un punto per aprirla."));
+  scheda.replaceChildren(h("header", h("h2", tr("Altre volte su questo percorso")), perche("percorsi")), h("p.frase", frase), h("div.fianco", dove,
+    h("div.classifica", [...new Set([...veloci.slice(0, 5), questa])].filter(Boolean).map((u) => h("a", { href: `#/attivita/${u.id}`, "aria-current": u === questa ? "true" : null }, h("span.tenue", `${veloci.indexOf(u) + 1}ª`), h("strong", tempo(u.tempo_s)), h("span.tenue", data(u.data)), h("span.tenue", questa && u !== questa ? `${u.tempo_s < questa.tempo_s ? "−" : "+"}${tempo(Math.abs(u.tempo_s - questa.tempo_s))}` : tr("questa")))))),
+    h("p.tenue.piccolo", tr("Tempo totale di ogni uscita, più veloce in alto. Premi un punto per aprirla.")));
   scheda.hidden = false;
   avversario.then((x) => { if (x && !segnale.aborted) scheda.querySelector("header").append(tastoSfida(a, x)); });
   graficoUscite(dove, uscite, a.id, { tipo: "line", valore: (u) => u.tempo_s, scrivi: tempo, inverso: true, colore: coloreSport(a.sport) });
@@ -569,12 +570,12 @@ async function stessoPercorso(scheda, a, segnale, avversario) {
 /** Il diario accanto al titolo: se la seduta è già raccontata si legge, altrimenti si racconta. */
 function comeAndata(a, segnale) {
   const el = h("div.come-andata");
-  const scrivi = (voce) => el.replaceChildren(...(voce ? [h("span.tenue", voce.testo)] : []), h("button.bottone", { type: "button", onclick: () => racconta(a, (esito) => { scrivi(esito?.voce); avviso(esito ? esito.effetto : "Racconto cancellato."); }) }, voce ? "Modifica" : "Racconta com'è andata"));
+  const scrivi = (voce) => el.replaceChildren(...(voce ? [h("span.tenue", voce.testo)] : []), h("button.bottone", { type: "button", onclick: () => racconta(a, (esito) => { scrivi(esito?.voce); avviso(esito ? esito.effetto : tr("Racconto cancellato.")); }) }, voce ? tr("Modifica") : tr("Racconta com'è andata")));
   api(`diario/${a.id}`, { segnale }).then(({ voce }) => scrivi(voce)).catch(() => {});
   return el;
 }
 
-const tastoSfida = (a, x, classe = "") => h(`a.bottone${classe}`, { href: `#/sfida/${a.id}/${x.id}`, title: `Contro l'uscita del ${data(x.data)}` }, "Sfida");
+const tastoSfida = (a, x, classe = "") => h(`a.bottone${classe}`, { href: `#/sfida/${a.id}/${x.id}`, title: tr`Contro l'uscita del ${data(x.data)}` }, tr("Sfida"));
 
 /** I segmenti salvati che questa uscita attraversa, ognuno con il suo passaggio migliore. */
 async function segmentiQui(scheda, a, dist, scegli, segnale) {
@@ -582,14 +583,14 @@ async function segmentiQui(scheda, a, dist, scegli, segnale) {
   try { ({ segmenti: elenco } = await api(`segmenti?attivita=${a.id}`, { segnale })); } catch { return; }
   const righe = (elenco ?? []).filter((s) => s.qui?.length).map((s) => ({ s, q: s.qui.reduce((m, x) => (x.tempo_s < m.tempo_s ? x : m)) }));
   if (!righe.length || segnale.aborted) return;
-  scheda.replaceChildren(h("header", h("h2", "Segmenti in questa uscita"), h("a.bottone", { href: "#/segmenti" }, "Tutti i segmenti")), h("div.passaggi-qui", righe.map(({ s, q }) => {
+  scheda.replaceChildren(h("header", h("h2", tr("Segmenti in questa uscita")), h("a.bottone", { href: "#/segmenti" }, tr("Tutti i segmenti"))), h("div.passaggi-qui", righe.map(({ s, q }) => {
     const posti = [indiceVicino(dist, q.da_m), indiceVicino(dist, q.a_m)];
     return h("div.passaggio",
-      h("button.migliore", { type: "button", "data-da": posti[0], "data-a": posti[1], title: "Mostra dove", onclick: (e) => (e.currentTarget.classList.contains("scelta") ? scegli(null) : scegli(...posti)) },
-        h("span.nome-segmento", s.nome, h("small", [km(s.distanza_m), s.pendenza != null && Math.abs(s.pendenza) >= 1 && `${numero(s.pendenza, 1)}%`, s.qui.length > 1 && `${s.qui.length} passaggi`].filter(Boolean).join(", "))),
+      h("button.migliore", { type: "button", "data-da": posti[0], "data-a": posti[1], title: tr("Mostra dove"), onclick: (e) => (e.currentTarget.classList.contains("scelta") ? scegli(null) : scegli(...posti)) },
+        h("span.nome-segmento", s.nome, h("small", [km(s.distanza_m), s.pendenza != null && Math.abs(s.pendenza) >= 1 && `${numero(s.pendenza, 1)}%`, s.qui.length > 1 && tr`${s.qui.length} passaggi`].filter(Boolean).join(", "))),
         h("strong", tempo(q.tempo_s)), h("span.piccolo", ritmoTesto(s.distanza_m / q.tempo_s, a.sport)),
-        q.posizione === 1 && s.n > 1 ? h("span.segno-record", h("i.stella"), "Migliore") : h("span.tenue.piccolo", s.n > 1 && q.posizione ? `${q.posizione}º su ${s.n}` : "")),
-      h("a.bottone", { href: `#/segmenti/${s.id}`, "aria-label": `Apri il segmento ${s.nome}` }, "Apri"));
+        q.posizione === 1 && s.n > 1 ? h("span.segno-record", h("i.stella"), tr("Migliore")) : h("span.tenue.piccolo", s.n > 1 && q.posizione ? tr`${q.posizione}º su ${s.n}` : "")),
+      h("a.bottone", { href: `#/segmenti/${s.id}`, "aria-label": tr`Apri il segmento ${s.nome}` }, tr("Apri")));
   })));
   scheda.hidden = false;
 }
@@ -601,8 +602,8 @@ async function stessoSport(scheda, a, segnale) {
   if (simili.length < 3 || qui < 0) return;
   const inizio = Math.max(0, Math.min(qui - 12, simili.length - 24)), gruppo = simili.slice(inizio, inizio + 24), dove = h("div.grafico");
   const media = gruppo.reduce((s, r) => s + r.durata_s, 0) / gruppo.length, diff = a.durata_s - media;
-  scheda.replaceChildren(h("header", h("h2", "Accanto alle altre")), h("p.frase", Math.abs(diff) < 90 ? "Durata in linea con la media di quelle qui sotto." : `${durata(Math.abs(diff))} ${diff > 0 ? "più lunga" : "più corta"} della media di quelle qui sotto.`), dove,
-    h("p.tenue.piccolo", `Durata delle attività vicine di tipo ${SPORT[a.sport].toLowerCase()}. Premi una barra per aprirla.`));
+  scheda.replaceChildren(h("header", h("h2", tr("Accanto alle altre"))), h("p.frase", Math.abs(diff) < 90 ? tr("Durata in linea con la media di quelle qui sotto.") : tr`${durata(Math.abs(diff))} ${diff > 0 ? tr("più lunga") : tr("più corta")} della media di quelle qui sotto.`), dove,
+    h("p.tenue.piccolo", tr`Durata delle attività vicine di tipo ${SPORT[a.sport].toLowerCase()}. Premi una barra per aprirla.`));
   scheda.hidden = false;
   graficoUscite(dove, gruppo, a.id, { tipo: "bar", valore: (r) => r.durata_s, scrivi: (s) => (s ? tempo(s) : "0"), colore: coloreSport(a.sport) });
 }
@@ -622,14 +623,14 @@ function rivivi({ a, el, palco, tela, percorso, serie, t, dist }) {
   const respiro = Math.min(lungo * 0.05, a.sport === "bici" ? 700 : 260), { centro, direzione } = guida(punti, strada, respiro);
   const zoomVolo = a.sport === "bici" ? 13.4 : 14.5;
 
-  const valori = [["Percorso", (i) => (dist ? [numero(dist[i] / 1000, 2), "km"] : [ASSENTE])], ["Tempo", (i) => [tempo(t[i])]], ...["ritmo", "fc", "quota", "potenza"].map(piu).filter(Boolean).map((s) => [s.breve ?? s.nome, (i) => (s.v[i] == null ? [ASSENTE] : [s.scrivi(s.v[i]), s.unita])])]
+  const valori = [[tr("Percorso"), (i) => (dist ? [numero(dist[i] / 1000, 2), "km"] : [ASSENTE])], [tr("Tempo"), (i) => [tempo(t[i])]], ...["ritmo", "fc", "quota", "potenza"].map(piu).filter(Boolean).map((s) => [s.breve ?? s.nome, (i) => (s.v[i] == null ? [ASSENTE] : [s.scrivi(s.v[i]), s.unita])])]
     .map(([nome, leggi]) => { const v = h("span.numero"); return { leggi, v, el: h("div.valore", v, h("span", nome)) }; });
   const profilo = profiloQuota(piu("quota"), validi, orologio);
-  const cursore = h("input", { type: "range", min: 0, max: 1000, value: 0, step: 1, "aria-label": "Punto del percorso", oninput: () => { ora = (cursore.value / 1000) * fine; bussola = null; aggiorna(0, true); } });
+  const cursore = h("input", { type: "range", min: 0, max: 1000, value: 0, step: 1, "aria-label": tr("Punto del percorso"), oninput: () => { ora = (cursore.value / 1000) * fine; bussola = null; aggiorna(0, true); } });
   const tasto = h("button.bottone.primario.gioca", { type: "button", onclick: () => { if (ora >= fine) { ora = 0; bussola = null; } va = !va; stato(); } });
-  const stato = () => { tasto.textContent = va ? "Pausa" : ora >= fine ? "Da capo" : "Vai"; };
+  const stato = () => { tasto.textContent = va ? tr("Pausa") : ora >= fine ? tr("Da capo") : tr("Vai"); };
   const cruscotto = h("div.cruscotto", h("div.valori-volo", valori.map((x) => x.el)), h("div.profilo", profilo.el, cursore),
-    h("div.tasti", tasto, scelte([[1, "1×"], [2, "2×"], [4, "4×"]], 1, (v) => { velocita = v; }, "Velocità"), h("span.spazio"), h("button.bottone", { type: "button", onclick: () => esci() }, "Chiudi")));
+    h("div.tasti", tasto, scelte([[1, "1×"], [2, "2×"], [4, "4×"]], 1, (v) => { velocita = v; }, tr("Velocità")), h("span.spazio"), h("button.bottone", { type: "button", onclick: () => esci() }, tr("Chiudi"))));
 
   function aggiorna(dt, subito) {
     const { k, q } = interpola(ora), p = punti[k - 1].map((v, j) => v + (punti[k][j] - v) * q), m = strada[k - 1] + (strada[k] - strada[k - 1]) * q, i = validi[q > 0.5 ? k : k - 1], quota = ora / fine;

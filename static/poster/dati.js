@@ -1,4 +1,5 @@
 // Dati del poster: periodo, somme e forme dei percorsi. Nessuna dipendenza dal browser, così si può provare con node.
+import { tr } from "../lingua.js";
 
 const giorno = (a) => a.inizio.slice(0, 10);
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -24,9 +25,9 @@ export function periodi(attivita, oggi) {
   da12.setDate(da12.getDate() + 1);
   da12.setFullYear(da12.getFullYear() - 1);
   const inizio12 = iso(da12), prima = giorno(attivita[0]);
-  if (giorno(attivita.at(-1)) >= inizio12) elenco.push({ chiave: "12mesi", nome: "Ultimi 12 mesi", titolo: "Ultimi 12 mesi", da: inizio12, a: oggi, fine: oggi });
+  if (giorno(attivita.at(-1)) >= inizio12) elenco.push({ chiave: "12mesi", nome: tr("Ultimi 12 mesi"), titolo: tr("Ultimi 12 mesi"), da: inizio12, a: oggi, fine: oggi });
   const [primo, ultimo] = [anni.at(-1), anni[0]];
-  elenco.push({ chiave: "tutto", nome: "Tutto", titolo: primo === ultimo ? primo : `${primo}–${ultimo}`, da: prima, a: oggi, fine: oggi });
+  elenco.push({ chiave: "tutto", nome: tr("Tutto"), titolo: primo === ultimo ? primo : `${primo}–${ultimo}`, da: prima, a: oggi, fine: oggi });
   return elenco;
 }
 

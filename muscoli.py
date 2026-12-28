@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from datetime import date
 
 from analisi import _s, numero
+from lingua import tr
 
 # L'ordine è quello scritto nel modello 3D (static/ologramma/corpo.bin): non cambiarlo.
 MUSCOLI = {
@@ -160,7 +161,7 @@ def riassunto(attivita: list[dict], prima: list[dict], oggi: date) -> dict:
     for m, (nome, dove, gruppo, azione) in MUSCOLI.items():
         p, vecchio = totali[m], passato.get(m, 0.0)
         muscoli.append({
-            "chiave": m, "nome": nome, "dove": dove, "gruppo": gruppo, "azione": azione, "punti": round(p, 1), "uso": round(p / massimo, 4) if massimo else 0,
+            "chiave": m, "nome": nome, "dove": tr(dove), "gruppo": gruppo, "azione": azione, "punti": round(p, 1), "uso": round(p / massimo, 4) if massimo else 0,
             "per_sport": {s: round(v / p, 3) for s, v in sorted(per_sport[m].items(), key=lambda x: -x[1])} if p else {},
             "variazione": round(p / vecchio - 1, 3) if vecchio >= 5 else None,
             "ultima": ultima.get(m), "esercizi": [{"nome": n, "serie": k} for n, k in serie_per[m].most_common(4)],

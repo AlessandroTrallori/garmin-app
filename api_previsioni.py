@@ -13,6 +13,7 @@ import previsioni as calcolo
 from analisi import _s, numero
 from api_analisi import Storico, _corpo, _data, oggi, storico, tabella_record
 from archivio import ErroreApp
+from lingua import tr
 
 api = Blueprint("previsioni", __name__)
 
@@ -24,29 +25,29 @@ def _facoltativo(v: object, cosa: str) -> float | None:
         return None
     n = numero(v)
     if n is None:
-        raise ErroreApp(f"{cosa} deve essere un numero.")
+        raise ErroreApp(tr("{} deve essere un numero.", cosa))
     return n
 
 
 def valida_gara(c: dict) -> dict:
     nome = c.get("nome")
     if not isinstance(nome, str) or not nome.strip():
-        raise ErroreApp("Scrivi il nome della gara.")
+        raise ErroreApp(tr("Scrivi il nome della gara."))
     if len(nome.strip()) > 120:
-        raise ErroreApp("Il nome della gara è troppo lungo: al massimo 120 caratteri.")
-    data = _data(c.get("data"), "La data della gara")
+        raise ErroreApp(tr("Il nome della gara è troppo lungo: al massimo 120 caratteri."))
+    data = _data(c.get("data"), tr("La data della gara"))
     if not 2000 <= data.year <= 2100:
-        raise ErroreApp("La data della gara non è plausibile: controlla l'anno.")
+        raise ErroreApp(tr("La data della gara non è plausibile: controlla l'anno."))
     distanza = numero(c.get("distanza_m"))
     if distanza is None or not GARA_MIN_M <= distanza <= GARA_MAX_M:
-        raise ErroreApp("La distanza deve essere tra 0,4 e 250 km.")
-    salita = _facoltativo(c.get("dislivello_m"), "Il dislivello")
+        raise ErroreApp(tr("La distanza deve essere tra 0,4 e 250 km."))
+    salita = _facoltativo(c.get("dislivello_m"), tr("Il dislivello"))
     if salita is not None and not 0 <= salita <= distanza * 0.25:
-        raise ErroreApp("Il dislivello non è plausibile per questa distanza: servono i metri di salita in totale.")
-    obiettivo = _facoltativo(c.get("tempo_obiettivo_s"), "Il tempo obiettivo")
+        raise ErroreApp(tr("Il dislivello non è plausibile per questa distanza: servono i metri di salita in totale."))
+    obiettivo = _facoltativo(c.get("tempo_obiettivo_s"), tr("Il tempo obiettivo"))
     # Da 2:00 al km (nessuno corre così a lungo) a 20:00 al km (camminata lenta).
     if obiettivo is not None and not 0.12 * distanza <= obiettivo <= 1.2 * distanza:
-        raise ErroreApp("Il tempo obiettivo non è plausibile per questa distanza: controlla ore, minuti e secondi.")
+        raise ErroreApp(tr("Il tempo obiettivo non è plausibile per questa distanza: controlla ore, minuti e secondi."))
     return {"data": data.isoformat(), "nome": " ".join(nome.split()), "distanza_m": distanza, "dislivello_m": salita, "tempo_obiettivo_s": obiettivo}
 
 
@@ -69,7 +70,7 @@ def nuova_gara():
     gara = valida_gara(corpo)
     # `ripristina`: chi annulla un'eliminazione può rimettere anche una gara già corsa.
     if _data(gara["data"]) < oggi() and corpo.get("ripristina") is not True:
-        raise ErroreApp("La data della gara è già passata: scegli oggi o un giorno futuro.")
+        raise ErroreApp(tr("La data della gara è già passata: scegli oggi o un giorno futuro."))
     with archivio.database() as db:
         # La stessa gara inviata due volte resta una sola, con gli ultimi dislivello e obiettivo.
         uguale = db.execute("SELECT id FROM gare WHERE data = ? AND nome = ? AND distanza_m = ?", (gara["data"], gara["nome"], gara["distanza_m"])).fetchone()
@@ -153,19 +154,18 @@ def stima_attuale(s: Storico) -> tuple[dict | None, dict | None]:
 def _motivo(s: Storico, stima: dict | None) -> str:
     corse = [r for r in s.attivita if r["sport"] == "corsa" and r["_giorno"] and r["_giorno"] <= oggi()]
     if not corse:
-        return "Non c'è ancora nessuna corsa. Ne servono tre all'aperto, di almeno 3 km e con la frequenza cardiaca."
+        return tr("Non c'è ancora nessuna corsa. Ne servono tre all'aperto, di almeno 3 km e con la frequenza cardiaca.")
     recenti = [r for r in corse if (oggi() - r["_giorno"]).days <= calcolo.FINESTRA]
     if not recenti:
-        return "Negli ultimi quattro mesi non ci sono corse: la forma di allora non dice quella di oggi. Ne servono tre nuove, di almeno 3 km."
+        return tr("Negli ultimi quattro mesi non ci sono corse: la forma di allora non dice quella di oggi. Ne servono tre nuove, di almeno 3 km.")
     if s.soglie["corsa"]["fc"] is None:
-        return ("Manca la soglia cardiaca, quindi non si capisce quanto fossero impegnative le corse. "
-                "Garmin la calcola da FC massima e a riposo: controllale nelle impostazioni di Garmin Connect.")
+        return (tr("Manca la soglia cardiaca, quindi non si capisce quanto fossero impegnative le corse. "
+                "Garmin la calcola da FC massima e a riposo: controllale nelle impostazioni di Garmin Connect."))
     if stima is None:
-        return "Nessuna corsa recente adatta: servono corse all'aperto di almeno 3 km, con distanza e tempo."
+        return tr("Nessuna corsa recente adatta: servono corse all'aperto di almeno 3 km, con distanza e tempo.")
     n = stima["utili"]
-    trovate = "non ce n'è ancora nessuna" if n == 0 else "per ora ce n'è una" if n == 1 else f"per ora ce ne sono {n}"
-    return (f"Servono almeno {calcolo.CORSE_MINIME} corse all'aperto di almeno 3 km con la frequenza cardiaca, negli ultimi quattro mesi: {trovate}. "
-            "In alternativa basta una corsa tirata di 5 km.")
+    trovate = tr("non ce n'è ancora nessuna") if n == 0 else tr("per ora ce n'è una") if n == 1 else tr("per ora ce ne sono {}", n)
+    return (tr("Servono almeno {} corse all'aperto di almeno 3 km con la frequenza cardiaca, negli ultimi quattro mesi: {}. In alternativa basta una corsa tirata di 5 km.", calcolo.CORSE_MINIME, trovate))
 
 
 def _fonti(s: Storico, stima: dict) -> list[dict]:
@@ -186,9 +186,9 @@ def _record(s: Storico) -> dict:
         nota, giorni = None, (oggi() - _data(r["data"])).days
         for x in letture.get(r["attivita_id"], {"sforzi": []})["sforzi"]:
             if x["distanza_m"] == r["distanza_m"] and x["discesa"] > 3:
-                nota = f"in discesa, {round(x['discesa'])} m ogni km"
+                nota = tr("in discesa, {} m ogni km", round(x['discesa']))
         if nota is None and giorni > calcolo.RECORD_FRESCO:
-            nota = f"di {round(giorni / 30.4)} mesi fa"
+            nota = tr("di {} mesi fa", round(giorni / 30.4))
         risultato[r["distanza_m"]] = {"record_s": r["tempo_s"], "record_id": r["attivita_id"], "record_nota": nota}
     return risultato
 
@@ -227,9 +227,9 @@ def _storia(s: Storico) -> list[dict]:
 
 def _prova(s: Storico, stima: dict | None, distanze: list[dict]) -> dict:
     """Il test che stringerebbe di più il margine, con il guadagno calcolato."""
-    come = "Dopo 15 minuti facili, corri {} km in piano al ritmo più veloce che riesci a tenere costante, con la fascia o l'orologio ben stretto. "
+    come = tr("Dopo 15 minuti facili, corri {} km in piano al ritmo più veloce che riesci a tenere costante, con la fascia o l'orologio ben stretto. ")
     if not distanze:
-        return {"consigliata": True, "distanza_m": 5000, "testo": come.format(5) + "Da sola basta per la prima previsione."}
+        return {"consigliata": True, "distanza_m": 5000, "testo": come.format(5) + tr("Da sola basta per la prima previsione.")}
     lunga = 5000 if stima["lunga_m"] >= 5000 else 3000
     dopo = calcolo.con_prova(prove(s), stima, oggi(), lunga)
     effetto = [{"distanza_m": d["distanza_m"], "prima_pct": d["margine_pct"], "dopo_pct": min(d["margine_pct"], calcolo.prevedi(dopo, d["distanza_m"])["margine_pct"])}
@@ -238,11 +238,11 @@ def _prova(s: Storico, stima: dict | None, distanze: list[dict]) -> dict:
     vicina = next((g for g in elenco_gare() if 0 <= g["giorni_mancanti"] <= 10), None)
     if vicina:
         return {"consigliata": False, "distanza_m": lunga, "effetto": effetto,
-                "testo": f"«{vicina['nome']}» è vicina: niente test adesso, sarà la gara a dire il tempo vero."}
+                "testo": tr("«{}» è vicina: niente test adesso, sarà la gara a dire il tempo vero.", vicina['nome'])}
     if guadagno < 1:
         return {"consigliata": False, "distanza_m": lunga, "effetto": effetto,
-                "testo": "Per ora un test non serve: negli ultimi mesi c'è già almeno uno sforzo impegnativo e il margine cambierebbe poco."}
-    return {"consigliata": True, "distanza_m": lunga, "effetto": effetto, "testo": come.format(lunga // 1000) + "Scegli un giorno di gambe fresche."}
+                "testo": tr("Per ora un test non serve: negli ultimi mesi c'è già almeno uno sforzo impegnativo e il margine cambierebbe poco.")}
+    return {"consigliata": True, "distanza_m": lunga, "effetto": effetto, "testo": come.format(lunga // 1000) + tr("Scegli un giorno di gambe fresche.")}
 
 
 def previsione_gara(s: Storico, stima: dict | None, g: dict) -> dict:
@@ -250,7 +250,7 @@ def previsione_gara(s: Storico, stima: dict | None, g: dict) -> dict:
     voce = {k: g[k] for k in ("id", "nome", "data", "distanza_m", "dislivello_m", "tempo_obiettivo_s", "giorni_mancanti")}
     vuota = {"tempo_s": None, "min_s": None, "max_s": None, "passo_s_km": None, "affidabilita": None, "differenza_s": None, "giudizio": None}
     if not calcolo.basta(stima):
-        return {**voce, **vuota, "motivo": "Non ci sono ancora abbastanza corse per una previsione."}
+        return {**voce, **vuota, "motivo": tr("Non ci sono ancora abbastanza corse per una previsione.")}
     if manca := calcolo.manca_per(stima, g["distanza_m"], _volume(s, oggi())):
         return {**voce, **vuota, "motivo": manca}
     salita = g["dislivello_m"] or 0

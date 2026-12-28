@@ -5,8 +5,9 @@ import {
 } from "../comune.js";
 import { attendiCalcoli } from "./forma.js";
 import { conFumetto, profilo, unito } from "./coach.js";
+import { LOCALE, tr } from "../lingua.js";
 
-export const titolo = "Oggi";
+export const titolo = tr("Oggi");
 
 const GIORNO = 864e5;
 let giaVista = false; // l'animazione completa si vede una volta per apertura dell'app
@@ -33,7 +34,7 @@ export async function monta(el, { segnale }) {
 
   const cielo = new Cielo(attivita);
   el.append(
-    h("section.apertura", cielo.el, h("div.ora", coach ? decisione(coach) : h("h1.titolo", "I tuoi allenamenti"), settimana(attivita, riepilogo)), cielo.legenda),
+    h("section.apertura", cielo.el, h("div.ora", coach ? decisione(coach) : h("h1.titolo", tr("I tuoi allenamenti")), settimana(attivita, riepilogo)), cielo.legenda),
     h("div.corpo",
       h("section.oggi", statoForma(forma, !!coach), ultima(attivita[0])),
       h("section.coppia", traguardi(elenco?.obiettivi), notte(recupero)),
@@ -51,7 +52,7 @@ function settimana(attivita, riepilogo) {
   if (attuale?.n) {
     const inKm = attuale.distanza_m > 0;
     return [
-      conto(grande(inKm ? attuale.distanza_m : attuale.durata_s, inKm), "questa settimana", [inKm && `${durata(attuale.durata_s)} in `, uscite(attuale.n)]),
+      conto(grande(inKm ? attuale.distanza_m : attuale.durata_s, inKm), tr("questa settimana"), [inKm && tr`${durata(attuale.durata_s)} in `, uscite(attuale.n)]),
       h("p.confronto", differenza(attuale, prima, confronto.giorni, inKm)),
     ];
   }
@@ -62,33 +63,33 @@ function settimana(attivita, riepilogo) {
     const somma = (campo) => recenti.reduce((t, a) => t + (a[campo] ?? 0), 0);
     const metri = somma("distanza_m"), secondi = somma("durata_s");
     return [
-      conto(grande(metri || secondi, metri > 0), "negli ultimi 7 giorni", [metri > 0 && `${durata(secondi)} in `, uscite(recenti.length)]),
-      h("p.confronto", prima?.n ? `La nuova settimana è ancora vuota: la scorsa, a questo punto, eri già a ${prima.distanza_m ? km(prima.distanza_m, 1) : durata(prima.durata_s)}.`
-        : "La nuova settimana è ancora tutta da scrivere."),
+      conto(grande(metri || secondi, metri > 0), tr("negli ultimi 7 giorni"), [metri > 0 && tr`${durata(secondi)} in `, uscite(recenti.length)]),
+      h("p.confronto", prima?.n ? tr`La nuova settimana è ancora vuota: la scorsa, a questo punto, eri già a ${prima.distanza_m ? km(prima.distanza_m, 1) : durata(prima.durata_s)}.`
+        : tr("La nuova settimana è ancora tutta da scrivere.")),
     ];
   }
   const giorni = Math.max(1, Math.round((comeData(isoGiorno(new Date())) - comeData(attivita[0].inizio.slice(0, 10))) / GIORNO));
   return [
-    conto(h("span.numerone", numero(giorni), h("small", giorni === 1 ? "giorno" : "giorni")), "dall'ultima uscita", null),
-    h("p.confronto", "Si riparte quando vuoi: qui trovi tutto quello che hai già fatto."),
+    conto(h("span.numerone", numero(giorni), h("small", giorni === 1 ? tr("giorno") : tr("giorni"))), tr("dall'ultima uscita"), null),
+    h("p.confronto", tr("Si riparte quando vuoi: qui trovi tutto quello che hai già fatto.")),
   ];
 }
 
 const conto = (cifra, quando, dettaglio) => h("p.conto", cifra, h("span.quanto", h("b", quando), dettaglio && h("span.tenue", dettaglio)));
 const grande = (v, inKm) => {
-  if (inKm) return h("span.numerone", numero(v / 1000, v < 1e6 ? 1 : 0), h("small", "km"));
+  if (inKm) return h("span.numerone", numero(v / 1000, v < 1e6 ? 1 : 0), h("small", tr("km")));
   const min = Math.round(v / 60);
-  return h("span.numerone", numero(Math.floor(min / 60)), h("small", "h"), " ", String(min % 60).padStart(2, "0"), h("small", "min"));
+  return h("span.numerone", numero(Math.floor(min / 60)), h("small", "h"), " ", String(min % 60).padStart(2, "0"), h("small", tr("min")));
 };
-const uscite = (n) => (n === 1 ? "1 uscita" : `${numero(n)} uscite`);
+const uscite = (n) => (n === 1 ? tr("1 uscita") : tr`${numero(n)} uscite`);
 
 function differenza(attuale, prima, giorni, inKm) {
-  const quando = giorni >= 7 ? "della settimana scorsa" : "della settimana scorsa a questo punto";
-  if (!prima?.n) return giorni >= 7 ? "La settimana scorsa non avevi registrato uscite." : "La settimana scorsa, a questo punto, non c'era ancora nessuna uscita.";
+  const quando = giorni >= 7 ? tr("della settimana scorsa") : tr("della settimana scorsa a questo punto");
+  if (!prima?.n) return giorni >= 7 ? tr("La settimana scorsa non avevi registrato uscite.") : tr("La settimana scorsa, a questo punto, non c'era ancora nessuna uscita.");
   const campo = inKm ? "distanza_m" : "durata_s", d = attuale[campo] - (prima[campo] ?? 0);
   const quanto = inKm ? km(Math.abs(d), 1) : durata(Math.abs(d));
-  if (Math.abs(d) < (inKm ? 100 : 60)) return `Esattamente al passo ${quando}.`;
-  return [h("b", { class: d > 0 ? "su" : "giu" }, `${quanto} in ${d > 0 ? "più" : "meno"}`), ` ${quando}.`];
+  if (Math.abs(d) < (inKm ? 100 : 60)) return tr`Esattamente al passo ${quando}.`;
+  return [h("b", { class: d > 0 ? "su" : "giu" }, d > 0 ? tr`${quanto} in più` : tr`${quanto} in meno`), ` ${giorni >= 7 ? tr("rispetto alla settimana scorsa") : tr("rispetto alla settimana scorsa a questo punto")}.`];
 }
 
 // --- La costellazione ------------------------------------------------------
@@ -103,11 +104,11 @@ class Cielo {
     this.attivita = new Map(attivita.map((a) => [a.id, a]));
     this.alone = h("canvas.alone", { "aria-hidden": "true" });
     this.base = h("canvas.base", { "aria-hidden": "true" });
-    this.vivo = h("canvas.vivo", { tabindex: "0", role: "img", "aria-label": "I tuoi percorsi. Frecce per scorrerli, Invio per aprirne uno." });
+    this.vivo = h("canvas.vivo", { tabindex: "0", role: "img", "aria-label": tr("I tuoi percorsi. Frecce per scorrerli, Invio per aprirne uno.") });
     this.etichetta = h("div.targhetta", { hidden: true, "aria-live": "polite" });
     this.el = h("div.cielo", this.alone, this.base, this.vivo, this.etichetta);
-    this.testo = h("span", "Preparo i percorsi…");
-    this.rivedi = h("button.rivedi", { type: "button", hidden: true, onclick: () => this.parti(true) }, "Rivedi");
+    this.testo = h("span", tr("Preparo i percorsi…"));
+    this.rivedi = h("button.rivedi", { type: "button", hidden: true, onclick: () => this.parti(true) }, tr("Rivedi"));
     this.legenda = h("p.didascalia", this.testo, this.rivedi);
     this.linee = [];
     this.scelta = -1;
@@ -241,8 +242,8 @@ class Cielo {
     this.cuore();
     const n = this.linee.length, da = data(this.linee[0].data, { month: "long", year: "numeric" });
     this.testo.textContent = this.raggi
-      ? `Ogni raggio è un allenamento, lungo quanto la sua durata. I percorsi arrivano con le tracce GPS.`
-      : n === 1 ? `Il tuo primo percorso, ${da}.` : `${numero(n)} percorsi da ${da}, tutti dallo stesso punto di partenza.`;
+      ? tr`Ogni raggio è un allenamento, lungo quanto la sua durata. I percorsi arrivano con le tracce GPS.`
+      : n === 1 ? tr`Il tuo primo percorso, ${da}.` : tr`${numero(n)} percorsi da ${da}, tutti dallo stesso punto di partenza.`;
     this.rivedi.hidden = movimentoRidotto;
     if (this.scelta >= 0) this.evidenzia(this.scelta, true);
   }
@@ -358,7 +359,7 @@ class Cielo {
     this.cuore();
     const a = this.attivita.get(l.id);
     this.etichetta.replaceChildren(
-      h("b", a?.nome || SPORT[l.sport] || "Attività"),
+      h("b", a?.nome || SPORT[l.sport] || tr("Attività")),
       h("span", data(l.data)),
       h("span", etichettaSport(l.sport), a && ` ${[a.distanza_m && km(a.distanza_m, 1), a.durata_s && durata(a.durata_s)].filter(Boolean).join(" · ")}`));
     if (x == null) {
@@ -427,69 +428,69 @@ function decisione({ oggi: o, segnali, zone, conoscenza }) {
   const oggi = data(isoGiorno(new Date()), { weekday: "long", day: "numeric", month: "long" }), quando = h("p.tenue", oggi[0].toUpperCase() + oggi.slice(1));
   if (["da_fare", "in_corso"].includes(conoscenza?.stato)) {
     const ripresa = conoscenza.stato === "in_corso";
-    return h("section.frase", { "aria-label": "Il coach" }, quando, h("h1.titolo", ripresa ? "Riprendiamo da dove eravamo" : "Conosciamoci, poi il programma"),
-      h("p", "Il coach ti fa qualche domanda su obiettivi, tempo e abitudini, poi prepara le sedute. Bastano tre minuti."), h("a.bottone.primario", { href: "#/coach" }, ripresa ? "Continua" : "Comincia"));
+    return h("section.frase", { "aria-label": tr("Il coach") }, quando, h("h1.titolo", ripresa ? tr("Riprendiamo da dove eravamo") : tr("Conosciamoci, poi il programma")),
+      h("p", tr("Il coach ti fa qualche domanda su obiettivi, tempo e abitudini, poi prepara le sedute. Bastano tre minuti.")), h("a.bottone.primario", { href: "#/coach" }, ripresa ? tr("Continua") : tr("Comincia")));
   }
   const s = o.seduta, avvisi = segnali.filter((v) => v.stato === "attenzione");
   const strada = s?.struttura?.length ? h("div.strada", h("div.righe", profilo(s.struttura, { sport: s.sport, zone: zone[s.sport], zona: s.zona })),
-    h("p.tenue", s.zona ? `${numero(s.zona.fc_da)}${s.zona.fc_a != null ? `–${numero(s.zona.fc_a)}` : " o più"} battiti al minuto nella parte principale` : s.sensazione)) : null;
+    h("p.tenue", s.zona ? tr`${numero(s.zona.fc_da)}${s.zona.fc_a != null ? `–${numero(s.zona.fc_a)}` : tr(" o più")} battiti al minuto nella parte principale` : s.sensazione)) : null;
   if (strada) conFumetto(strada);
-  return h("section.frase", { "aria-label": "Che cosa fare oggi" }, quando,
+  return h("section.frase", { "aria-label": tr("Che cosa fare oggi") }, quando,
     h("h1.titolo", unito(o.titolo)),
     o.perche[0] && h("p", o.perche[0]),
     strada,
-    avvisi.length > 0 && !o.fatto && h("p.tenue", `Da tenere d'occhio: ${unito(avvisi[0].testo)}${avvisi.length > 1 ? `. E altri ${avvisi.length - 1} segnali nel coach` : ""}.`.replace("altri 1 segnali", "un altro segnale")),
-    h("a.bottone.primario", { href: "#/coach" }, s && !o.fatto ? "Apri la seduta" : "Vedi il piano"));
+    avvisi.length > 0 && !o.fatto && h("p.tenue", tr`Da tenere d'occhio: ${unito(avvisi[0].testo)}${avvisi.length > 1 ? (avvisi.length > 2 ? tr`. E altri ${avvisi.length - 1} segnali nel coach` : tr(". E un altro segnale nel coach")) : ""}.`),
+    h("a.bottone.primario", { href: "#/coach" }, s && !o.fatto ? tr("Apri la seduta") : tr("Vedi il piano")));
 }
 
 function statoForma(forma, conCoach) {
   const o = forma?.oggi;
   if (o?.tsb == null) {
-    return h("div.stato", h("h2", "Stato di forma"),
-      h("p.tenue", "Serve qualche settimana di allenamenti con la frequenza cardiaca per dirti se prevale la freschezza o la fatica."));
+    return h("div.stato", h("h2", tr("Stato di forma")),
+      h("p.tenue", tr("Serve qualche settimana di allenamenti con la frequenza cardiaca per dirti se prevale la freschezza o la fatica.")));
   }
   const v = o.variazione_ctl_7g;
-  const tendenza = v == null ? "" : Math.abs(v) < 0.5 ? "La base è stabile rispetto a una settimana fa."
-    : `La base è ${v > 0 ? "salita" : "scesa"} di ${numero(Math.abs(v), 1)} punti in una settimana.`;
+  const tendenza = v == null ? "" : Math.abs(v) < 0.5 ? tr("La base è stabile rispetto a una settimana fa.")
+    : (v > 0 ? tr`La base è salita di ${numero(Math.abs(v), 1)} punti in una settimana.` : tr`La base è scesa di ${numero(Math.abs(v), 1)} punti in una settimana.`);
   const min = -40, max = 40, posto = ((Math.min(max, Math.max(min, o.tsb)) - min) / (max - min)) * 100;
   return h("div.stato",
-    h("h2", "Come stai oggi"),
+    h("h2", tr("Come stai oggi")),
     h("p.titolo.giudizio", o.stato),
     h("p.tenue", consiglio(o.tsb, conCoach), " ", tendenza),
-    h("div.equilibrio", { role: "img", "aria-label": `Equilibrio ${numero(o.tsb)}, su una scala da fatica a freschezza` },
+    h("div.equilibrio", { role: "img", "aria-label": tr`Equilibrio ${numero(o.tsb)}, su una scala da fatica a freschezza` },
       h("div.ago", h("i", { style: { left: `${posto}%` } })),
-      h("div.estremi", h("span", "Fatica"), h("span", "Freschezza"))),
-    h("a.vai", { href: "#/forma" }, "Vedi l'andamento"));
+      h("div.estremi", h("span", tr("Fatica")), h("span", tr("Freschezza")))),
+    h("a.vai", { href: "#/forma" }, tr("Vedi l'andamento")));
 }
 // Con la decisione del coach qui sopra, questa frase descrive e basta: due consigli diversi confonderebbero.
-const consiglio = (tsb, conCoach) => tsb < -30 ? "Il carico recente è ben sopra il tuo solito."
-  : tsb < -10 ? "Ti stai allenando più del solito: è così che si migliora."
-  : tsb <= 5 ? "Ti stai allenando come al solito."
-  : tsb <= 25 ? (conCoach ? "Hai smaltito la fatica delle ultime settimane." : "Hai smaltito la fatica: è un buon momento per una prova impegnativa.")
-  : "Ti stai allenando molto meno del solito.";
+const consiglio = (tsb, conCoach) => tsb < -30 ? tr("Il carico recente è ben sopra il tuo solito.")
+  : tsb < -10 ? tr("Ti stai allenando più del solito: è così che si migliora.")
+  : tsb <= 5 ? tr("Ti stai allenando come al solito.")
+  : tsb <= 25 ? (conCoach ? tr("Hai smaltito la fatica delle ultime settimane.") : tr("Hai smaltito la fatica: è un buon momento per una prova impegnativa."))
+  : tr("Ti stai allenando molto meno del solito.");
 
 function ultima(a) {
   const r = ritmo(a.velocita_ms, a.sport), colore = coloreSport(a.sport);
   return h("a.ultima", { href: `#/attivita/${a.id}`, style: { "--colore": colore } },
     h("div.disegno", a.miniatura ? miniatura(a.miniatura, colore, 340) : h("span.senza", SPORT[a.sport] ?? "")),
     h("div.scritta",
-      h("p.tenue", `L'ultima, ${relativo(a.inizio)}`),
+      h("p.tenue", tr`L'ultima, ${relativo(a.inizio)}`),
       h("p.nome", a.nome || SPORT[a.sport]),
       etichettaSport(a.sport),
-      a.record && h("p.primato", "Con un nuovo record"),
+      a.record && h("p.primato", tr("Con un nuovo record")),
       h("div.fatti",
-        a.distanza_m != null && misura("Distanza", numero(a.distanza_m / 1000, 2), { unita: "km" }),
-        misura("Tempo", durata(a.durata_s)),
-        a.velocita_ms && a.distanza_m != null && misura(a.sport === "bici" ? "Velocità" : "Passo", r.valore, { unita: r.unita }),
-        a.fc_media != null && misura("Battito medio", numero(a.fc_media), { unita: "bpm" }),
-        a.dislivello_m ? misura("Salita", numero(a.dislivello_m), { unita: "m" }) : null)));
+        a.distanza_m != null && misura(tr("Distanza"), numero(a.distanza_m / 1000, 2), { unita: tr("km") }),
+        misura(tr("Tempo"), durata(a.durata_s)),
+        a.velocita_ms && a.distanza_m != null && misura(a.sport === "bici" ? tr("Velocità") : tr("Passo"), r.valore, { unita: r.unita }),
+        a.fc_media != null && misura(tr("Battito medio"), numero(a.fc_media), { unita: tr("bpm") }),
+        a.dislivello_m ? misura(tr("Salita"), numero(a.dislivello_m), { unita: "m" }) : null)));
 }
 
 function relativo(iso) {
   const giorni = Math.round((comeData(isoGiorno(new Date())) - comeData(iso.slice(0, 10))) / GIORNO);
-  const alle = ` alle ${ora(iso)}`;
-  if (giorni <= 0) return `oggi${alle}`;
-  if (giorni === 1) return `ieri${alle}`;
+  const alle = tr` alle ${ora(iso)}`;
+  if (giorni <= 0) return tr`oggi${alle}`;
+  if (giorni === 1) return tr`ieri${alle}`;
   if (giorni < 7) return data(iso, { weekday: "long" }) + alle;
   return data(iso, { day: "numeric", month: "long", ...(giorni > 300 ? { year: "numeric" } : {}) });
 }
@@ -522,13 +523,13 @@ function costanza(attivita) {
     if (isoGiorno(s) < prima) break;
   }
 
-  const griglia = h("div.anno", { role: "group", "aria-label": "Giorni di allenamento" });
+  const griglia = h("div.anno", { role: "group", "aria-label": tr("Giorni di allenamento") });
   const lettura = h("p.lettura.tenue");
-  const riposo = () => lettura.replaceChildren(h("span.scaletta", "Meno", [0, 1, 2, 3, 4].map((l) => h("i", { class: `l${l}` })), "Più tempo"));
+  const riposo = () => lettura.replaceChildren(h("span.scaletta", tr("Meno"), [0, 1, 2, 3, 4].map((l) => h("i", { class: `l${l}` })), tr("Più tempo")));
   const mostra = (g) => {
     const v = giorni.get(g);
     lettura.replaceChildren(h("b", data(g, { weekday: "long", day: "numeric", month: "long" })), " ",
-      v ? `${v.lista.map((a) => a.nome || SPORT[a.sport]).join(", ")}, ${durata(v.durata)}${v.carico != null ? `, carico ${numero(v.carico)}` : ""}` : "riposo");
+      v ? `${v.lista.map((a) => a.nome || SPORT[a.sport]).join(", ")}, ${durata(v.durata)}${v.carico != null ? tr`, carico ${numero(v.carico)}` : ""}` : tr("riposo"));
   };
   riposo();
   griglia.addEventListener("pointerover", (e) => e.target.dataset.g && mostra(e.target.dataset.g));
@@ -541,7 +542,7 @@ function costanza(attivita) {
     const settimane = passo ? Math.min(53, Math.floor((griglia.clientWidth + 3) / passo)) : 53;
     if (settimane === +griglia.dataset.n || settimane < 1) return;
     griglia.dataset.n = settimane;
-    titolino.textContent = settimane >= 52 ? "Un anno di allenamenti" : `Le ultime ${settimane} settimane`;
+    titolino.textContent = settimane >= 52 ? tr("Un anno di allenamenti") : tr`Le ultime ${settimane} settimane`;
     griglia.style.setProperty("--settimane", settimane);
     const celle = [];
     let mesePrima = -1;
@@ -549,7 +550,7 @@ function costanza(attivita) {
       const d = new Date(lunedi); d.setDate(lunedi.getDate() - 7 * (settimane - 1 - s));
       const ultimoGiorno = new Date(d); ultimoGiorno.setDate(d.getDate() + 6);
       if (ultimoGiorno.getMonth() !== mesePrima) {
-        if ((s > 0 || ultimoGiorno.getDate() < 15) && s < settimane - 1) celle.push(h("span.mese", { style: { gridColumn: `${s + 1} / span 4` } }, ultimoGiorno.toLocaleDateString("it-IT", { month: "short" })));
+        if ((s > 0 || ultimoGiorno.getDate() < 15) && s < settimane - 1) celle.push(h("span.mese", { style: { gridColumn: `${s + 1} / span 4` } }, ultimoGiorno.toLocaleDateString(LOCALE, { month: "short" })));
         mesePrima = ultimoGiorno.getMonth();
       }
       for (let i = 0; i < 7; i++, d.setDate(d.getDate() + 1)) {
@@ -566,13 +567,13 @@ function costanza(attivita) {
   osservatore.observe(griglia);
 
   return h("section.costanza",
-    h("div.testa", titolino, h("p.tenue", h("b", numero(attivi.length)), " giorni attivi negli ultimi 365", fila > 1 && [", ", h("b", numero(fila)), " settimane di fila con almeno un'uscita"], ".")),
+    h("div.testa", titolino, h("p.tenue", h("b", numero(attivi.length)), tr(" giorni attivi negli ultimi 365"), fila > 1 && [", ", h("b", numero(fila)), tr(" settimane di fila con almeno un'uscita")], ".")),
     griglia, lettura);
 }
 
 // --- Obiettivi e notte -----------------------------------------------------
 
-const PERIODI = { settimana: "questa settimana", mese: "questo mese", anno: "quest'anno" };
+const PERIODI = { settimana: tr("questa settimana"), mese: tr("questo mese"), anno: tr("quest'anno") };
 function valoreObiettivo(metrica, v) {
   if (metrica === "distanza_m") return km(v, v < 1e5 ? 1 : 0);
   if (metrica === "durata_s") return durata(v);
@@ -582,26 +583,26 @@ function valoreObiettivo(metrica, v) {
 
 function traguardi(obiettivi) {
   if (!obiettivi?.length) {
-    return h("div.traguardi", h("h2", "Obiettivi"),
-      h("p.tenue", "Scegli quanto vuoi fare in una settimana, in un mese o in un anno: qui vedrai se sei in anticipo."),
-      h("a.bottone", { href: "#/calendario" }, "Scegli un obiettivo"));
+    return h("div.traguardi", h("h2", tr("Obiettivi")),
+      h("p.tenue", tr("Scegli quanto vuoi fare in una settimana, in un mese o in un anno: qui vedrai se sei in anticipo.")),
+      h("a.bottone", { href: "#/calendario" }, tr("Scegli un obiettivo")));
   }
-  return h("div.traguardi", h("h2", "Obiettivi"), h("ul", obiettivi.map((o) => {
+  return h("div.traguardi", h("h2", tr("Obiettivi")), h("ul", obiettivi.map((o) => {
     const quota = o.valore ? (o.attuale ?? 0) / o.valore : 0, atteso = o.valore * o.quota_tempo, scarto = (o.attuale ?? 0) - atteso;
     const arrotonda = o.metrica === "uscite" ? Math.round(Math.abs(scarto)) : Math.abs(scarto);
-    const frase = quota >= 1 ? "Raggiunto"
-      : arrotonda < o.valore * 0.02 || !arrotonda ? "In linea con il tempo trascorso"
-      : `${valoreObiettivo(o.metrica, arrotonda)} ${scarto > 0 ? "in anticipo" : "in ritardo"}`;
+    const frase = quota >= 1 ? tr("Raggiunto")
+      : arrotonda < o.valore * 0.02 || !arrotonda ? tr("In linea con il tempo trascorso")
+      : `${valoreObiettivo(o.metrica, arrotonda)} ${scarto > 0 ? tr("in anticipo") : tr("in ritardo")}`;
     return h("li", { style: { "--colore": o.sport === "tutti" ? "var(--accento)" : coloreSport(o.sport) } },
-      h("div.riga", h("span", o.sport === "tutti" ? "Tutti gli sport" : SPORT[o.sport], h("span.tenue", ` ${PERIODI[o.periodo] ?? ""}`)),
-        h("span", h("b", valoreObiettivo(o.metrica, o.attuale ?? 0)), h("span.tenue", ` di ${valoreObiettivo(o.metrica, o.valore)}`))),
-      h("div.pista", { role: "img", "aria-label": `${numero(quota * 100)}% fatto, ${numero(o.quota_tempo * 100)}% del tempo trascorso` },
+      h("div.riga", h("span", o.sport === "tutti" ? tr("Tutti gli sport") : SPORT[o.sport], h("span.tenue", ` ${PERIODI[o.periodo] ?? ""}`)),
+        h("span", h("b", valoreObiettivo(o.metrica, o.attuale ?? 0)), h("span.tenue", tr` di ${valoreObiettivo(o.metrica, o.valore)}`))),
+      h("div.pista", { role: "img", "aria-label": tr`${numero(quota * 100)}% fatto, ${numero(o.quota_tempo * 100)}% del tempo trascorso` },
         h("i", { style: { width: `${Math.min(1, quota) * 100}%` } }), h("em", { style: { left: `${o.quota_tempo * 100}%` } })),
       h("p.tenue.piccolo", frase));
-  })), h("p.tenue.piccolo.chiave", h("em"), "Dove saresti andando a ritmo costante"));
+  })), h("p.tenue.piccolo.chiave", h("em"), tr("Dove saresti andando a ritmo costante")));
 }
 
-const FASI = [["profondo_s", "Profondo", "f1"], ["leggero_s", "Leggero", "f2"], ["rem_s", "REM", "f3"], ["sveglio_s", "Sveglio", "f4"]];
+const FASI = [["profondo_s", tr("Profondo"), "f1"], ["leggero_s", tr("Leggero"), "f2"], ["rem_s", "REM", "f3"], ["sveglio_s", tr("Sveglio"), "f4"]];
 function notte(recupero) {
   const g = recupero?.giorni?.findLast((d) => d.sonno_s != null || d.hrv_ms != null || d.fc_riposo != null);
   if (!g) return null;
@@ -611,21 +612,21 @@ function notte(recupero) {
     const m = medie[campo]?.precedenti28;
     if (m == null || g[campo] == null) return null;
     const d = Math.round(g[campo] - m);
-    return d ? `${Math.abs(d)} ${unita} ${d > 0 ? "sopra" : "sotto"} la tua media` : "nella tua media";
+    return d ? tr`${Math.abs(d)} ${unita} ${d > 0 ? tr("sopra") : tr("sotto")} la tua media` : tr("nella tua media");
   };
-  return h("div.notte", h("h2", giorni <= 1 && g.sonno_s != null ? "Ultima notte" : giorni === 0 ? "Oggi" : `Notte del ${data(g.data, { day: "numeric", month: "long" })}`),
-    g.sonno_s != null && h("p.dormito", h("span.numero", durata(g.sonno_s)), h("span.tenue", g.punteggio_sonno != null ? `di sonno, punteggio ${numero(g.punteggio_sonno)} su 100` : "di sonno")),
+  return h("div.notte", h("h2", giorni <= 1 && g.sonno_s != null ? tr("Ultima notte") : giorni === 0 ? tr("Oggi") : tr`Notte del ${data(g.data, { day: "numeric", month: "long" })}`),
+    g.sonno_s != null && h("p.dormito", h("span.numero", durata(g.sonno_s)), h("span.tenue", g.punteggio_sonno != null ? tr`di sonno, punteggio ${numero(g.punteggio_sonno)} su 100` : tr("di sonno"))),
     fasi.length > 1 && [
       h("div.fasi", { role: "img", "aria-label": fasi.map(([c, n]) => `${n} ${durata(g[c])}`).join(", ") }, fasi.map(([c, , cl]) => h("i", { class: cl, style: { flexGrow: String(g[c]) } }))),
       h("ul.fasi-nomi", fasi.map(([c, n, cl]) => h("li", h("i", { class: cl }), h("span.tenue", n), " ", durata(g[c])))),
     ],
     h("div.indici",
-      g.hrv_ms != null && misura("Variabilità del battito (HRV)", numero(g.hrv_ms), { unita: "ms", nota: contro("hrv_ms", "ms"), spiega: "recupero" }),
-      g.fc_riposo != null && misura("Battito a riposo", numero(g.fc_riposo), { unita: "bpm", nota: contro("fc_riposo", "bpm") })),
-    h("a.vai", { href: "#/recupero" }, "Vedi sonno e recupero"));
+      g.hrv_ms != null && misura(tr("Variabilità del battito (HRV)"), numero(g.hrv_ms), { unita: tr("ms"), nota: contro("hrv_ms", "ms"), spiega: "recupero" }),
+      g.fc_riposo != null && misura(tr("Battito a riposo"), numero(g.fc_riposo), { unita: tr("bpm"), nota: contro("fc_riposo", "bpm") })),
+    h("a.vai", { href: "#/recupero" }, tr("Vedi sonno e recupero")));
 }
 
 function primaVolta() {
-  return h("section.inizio", h("i"), h("h1", "Tutto parte da qui"), h("p.tenue",
-    "Ogni uscita diventerà una linea di luce che parte dallo stesso punto. Premi «Aggiorna» in alto per scaricare gli allenamenti da Garmin."));
+  return h("section.inizio", h("i"), h("h1", tr("Tutto parte da qui")), h("p.tenue",
+    tr("Ogni uscita diventerà una linea di luce che parte dallo stesso punto. Premi «Aggiorna» in alto per scaricare gli allenamenti da Garmin.")));
 }

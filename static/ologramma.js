@@ -1,5 +1,6 @@
 // Il corpo a ologramma: WebGL2 scritto a mano, nessuna libreria. Gira, poi si ferma e il disegno si spegne finché serve.
 import { movimentoRidotto, token } from "./comune.js";
+import { tr } from "./lingua.js";
 
 const colore = (nome) => { const n = parseInt(token(nome).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map((c) => c / 255); };
 const TAU = Math.PI * 2, DISTANZA = 5.2, CAMPO = 0.44; // la camera guarda da lontano, con poca prospettiva
@@ -87,7 +88,7 @@ function vista(rapporto) {
 let modello; // si scarica una volta sola
 async function leggiModello() {
   const risposta = await fetch("ologramma/corpo.bin");
-  if (!risposta.ok) throw new Error("Manca il modello del corpo.");
+  if (!risposta.ok) throw new Error(tr("Manca il modello del corpo."));
   const b = await risposta.arrayBuffer(), v = new DataView(b), nv = v.getUint32(4, true), nt = v.getUint32(8, true);
   const passo = 12, vertici = new Uint8Array(b, 16, nv * passo), triangoli = new Uint16Array(b.slice(16 + nv * passo, 16 + nv * passo + nt * 6));
   // Centro e verso di ogni muscolo (lato destro dello schermo, visto di fronte): servono alle etichette e a scegliere dove fermarsi.
@@ -109,7 +110,7 @@ async function leggiModello() {
 export async function ologramma(el, { alClic, alQuadro } = {}) {
   const tela = document.createElement("canvas");
   const gl = tela.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
-  if (!gl) throw new Error("Questo browser non mostra la grafica 3D.");
+  if (!gl) throw new Error(tr("Questo browser non mostra la grafica 3D."));
   modello ??= leggiModello().catch((e) => { modello = null; throw e; });
   const { vertici, triangoli, ancore, nv } = await modello;
   el.prepend(tela);

@@ -165,3 +165,12 @@ Tabelle `salute_azioni` e `salute_diario`, create da `api_salute`. Nel profilo: 
 - Una cosa per volta: o una seduta in più, o sedute più lunghe verso il tempo dichiarato (`minuti`), più piano di corsa. Dopo settimane quasi vuote la prima è tutta facile.
 - Possono accorciare una seduta solo: scarico, ripresa, gara, tetto di ore, dolore, segnali del giorno. Il motivo si legge in `perche` o in `partenza`.
 - `test/test_programma.py` guarda dodici settimane di persone diverse: va fatto passare a ogni cambio del motore.
+
+## Due lingue (28/12/2026)
+- Italiano e inglese. Si cambia in fondo a ogni pagina (`POST /api/lingua {lingua: "it"|"en"}`, poi la pagina si ricarica); la scelta sta nel profilo, chiave `lingua`. Alla prima apertura: italiano dove ci sono già attività, altrimenti la lingua del browser.
+- I testi nel codice restano in italiano e fanno da chiave. Pagine: `tr("testo")` oppure ``tr`testo con ${valore}` `` da `static/lingua.js`, traduzioni in `static/lingue/en.js`. Python: `tr("testo con {}", valore)` da `lingua.py`, traduzioni in `lingue/en.json`. Nella traduzione i valori sono `{0}`, `{1}`…, in qualsiasi ordine. Senza traduzione il testo resta italiano.
+- Mai comporre una frase a pezzi: l'ordine delle parole cambia. Una frase intera per ogni caso. Mai decidere qualcosa leggendo un testo da mostrare: usare un codice.
+- Date e numeri: `LOCALE` nelle pagine, `virgola(...)` in Python. Iniziale minuscola dentro una frase: `minuscola(...)`.
+- I codici (`corsa`, `facile`, `riposo`…) e i nomi dei blocchi in `struttura` viaggiano sempre in italiano; i nomi dati da chi usa l'app non si traducono.
+- Ciò che l'app salva già scritto (sedute in calendario, percorsi proposti, abitudini) porta con sé la lingua; `lingua.rileggi` lo riscrive in quella scelta.
+- Un testo nuovo ha sempre la sua traduzione: `python strumenti/testi.py` elenca quelle che mancano, `test/test_lingua.py` controlla anche valori, spazi e numeri. Per avvisi su dolore, sintomi e medico il significato deve essere identico.

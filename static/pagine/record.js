@@ -1,24 +1,25 @@
+import { tr } from "../lingua.js";
 import {
   api, asseX, asseY, ASSENTE, baseGrafico, coloreSport, comeData, data, durata, etichettaSport, grafico, h, isoGiorno, km,
   miniatura, numero, perche, ritmoTesto, SPORT, tempo, token, vuoto,
 } from "../comune.js";
 
-export const titolo = "Record";
+export const titolo = tr("Record");
 
 const SVG = "http://www.w3.org/2000/svg";
 const GIORNO = 864e5;
 const giorni = (iso) => Math.round((comeData(isoGiorno(new Date())) - comeData(iso.slice(0, 10))) / GIORNO);
 function fa(iso) {
   const g = giorni(iso);
-  if (g <= 0) return "oggi";
-  if (g === 1) return "ieri";
-  if (g < 14) return `${g} giorni fa`;
-  if (g < 60) return `${Math.round(g / 7)} settimane fa`;
-  if (g < 730) return `${Math.round(g / 30.4)} mesi fa`;
-  return `${Math.floor(g / 365)} anni fa`;
+  if (g <= 0) return tr("oggi");
+  if (g === 1) return tr("ieri");
+  if (g < 14) return tr`${g} giorni fa`;
+  if (g < 60) return tr`${Math.round(g / 7)} settimane fa`;
+  if (g < 730) return tr`${Math.round(g / 30.4)} mesi fa`;
+  return tr`${Math.floor(g / 365)} anni fa`;
 }
-const secondi = (s) => (s < 60 ? `${numero(s)} ${Math.round(s) === 1 ? "secondo" : "secondi"}` : tempo(s));
-const elenco = (voci) => (voci.length < 2 ? voci.join("") : `${voci.slice(0, -1).join(", ")} e ${voci.at(-1)}`);
+const secondi = (s) => (s < 60 ? `${numero(s)} ${Math.round(s) === 1 ? tr("secondo") : tr("secondi")}` : tempo(s));
+const elenco = (voci) => (voci.length < 2 ? voci.join("") : tr`${voci.slice(0, -1).join(", ")} e ${voci.at(-1)}`);
 
 export async function monta(el, contesto) {
   let attesa;
@@ -44,22 +45,22 @@ async function disegna(el, { segnale }) {
   const curve = Object.entries(dati.curva_potenza).filter(([, c]) => c?.length);
 
   if (!tutti.length && !dati.primati.length) {
-    el.append(h("h1", "Record"), totali
-      ? vuoto("I record arrivano con le tracce", "Si cercano dentro ogni uscita, metro per metro. Appena le tracce sono scaricate compaiono qui.")
-      : vuoto("Il primo record è il più facile", "Premi «Aggiorna» in alto: i tuoi tempi migliori si trovano da soli, dentro ogni uscita."));
+    el.append(h("h1", tr("Record")), totali
+      ? vuoto(tr("I record arrivano con le tracce"), tr("Si cercano dentro ogni uscita, metro per metro. Appena le tracce sono scaricate compaiono qui."))
+      : vuoto(tr("Il primo record è il più facile"), tr("Premi «Aggiorna» in alto: i tuoi tempi migliori si trovano da soli, dentro ogni uscita.")));
     return dati.in_calcolo;
   }
 
   const copertura = h("p.tenue.copertura", conTraccia >= totali
-    ? `Record cercati in tutte le ${numero(totali)} uscite di corsa e bici.`
-    : `I tempi sono cercati in ${numero(conTraccia)} uscite di corsa e bici su ${numero(totali)}: le altre non hanno una traccia o sono ancora da scaricare.`);
+    ? tr`Record cercati in tutte le ${numero(totali)} uscite di corsa e bici.`
+    : tr`I tempi sono cercati in ${numero(conTraccia)} uscite di corsa e bici su ${numero(totali)}: le altre non hanno una traccia o sono ancora da scaricare.`);
 
   if (tutti.length) el.append(ultimo(tutti, per));
-  else el.append(h("h1", "Record"));
-  if (dati.in_calcolo) copertura.append(` Sto ancora leggendo ${numero(dati.in_calcolo)} tracce: i record si aggiornano da soli.`);
+  else el.append(h("h1", tr("Record")));
+  if (dati.in_calcolo) copertura.append(tr` Sto ancora leggendo ${numero(dati.in_calcolo)} tracce: i record si aggiornano da soli.`);
   el.append(copertura);
   const inizio = attivita.length ? attivita.at(-1).inizio : tutti[0]?.data;
-  for (const [sport, nome] of [["corsa", "Corsa"], ["bici", "Bici"]]) {
+  for (const [sport, nome] of [["corsa", tr("Corsa")], ["bici", tr("Bici")]]) {
     if (dati[sport].length) el.append(distanze(sport, nome, dati[sport], inizio, per, sport === "corsa" && inGara(previste.distanze)));
   }
   if (curve.length) el.append(potenza(curve, per));
@@ -76,13 +77,13 @@ function ultimo(tutti, per) {
   const altri = freschi.slice(1).filter((x) => x.attivita_id === r.attivita_id).map((x) => x.etichetta);
   return h("section.ultimo", { style: { "--colore": coloreSport(r.sport) } },
     h("div.racconto",
-      h("h1", h("span.quale", `${r.etichetta} ${r.sport === "bici" ? "in bici" : "di corsa"}`), h("span.numerone", tempo(r.tempo_s))),
+      h("h1", h("span.quale", `${r.etichetta} ${r.sport === "bici" ? tr("in bici") : tr("di corsa")}`), h("span.numerone", tempo(r.tempo_s))),
       h("p.grande", prima
-        ? [h("strong", `${secondi(prima.tempo_s - r.tempo_s)} in meno`), ` del record precedente, ${data(prima.data, { day: "numeric", month: "long", year: "numeric" })}.`]
-        : "Il primo tempo su questa distanza: da qui si può solo scendere."),
-      h("p.tenue", `Il tuo record più recente, ${fa(r.data)}, a ${ritmoTesto(r.distanza_m / r.tempo_s, r.sport)}.`,
-        altri.length > 0 && ` Nella stessa uscita anche ${elenco(altri)}.`),
-      h("a.bottone", { href: `#/attivita/${r.attivita_id}` }, `Apri «${a?.nome ?? "l'uscita"}»`)),
+        ? [h("strong", tr`${secondi(prima.tempo_s - r.tempo_s)} in meno`), tr` del record precedente, ${data(prima.data, { day: "numeric", month: "long", year: "numeric" })}.`]
+        : tr("Il primo tempo su questa distanza: da qui si può solo scendere.")),
+      h("p.tenue", tr`Il tuo record più recente, ${fa(r.data)}, a ${ritmoTesto(r.distanza_m / r.tempo_s, r.sport)}.`,
+        altri.length > 0 && tr` Nella stessa uscita anche ${elenco(altri)}.`),
+      h("a.bottone", { href: `#/attivita/${r.attivita_id}` }, tr`Apri «${a?.nome ?? tr("l'uscita")}»`)),
     a?.miniatura && h("a.sagoma", { href: `#/attivita/${r.attivita_id}`, tabindex: "-1", "aria-hidden": "true" }, sagoma(a.miniatura, coloreSport(r.sport))));
 }
 
@@ -102,20 +103,20 @@ function distanze(sport, nome, righe, inizio, per, coda) {
   const recente = [...righe].sort((p, q) => q.data.localeCompare(p.data))[0].data;
   return h("section.distanze", { style: { "--colore": coloreSport(sport) } },
     h("header", h("h2", nome), perche("record")),
-    h("div.testata-righe", { "aria-hidden": "true" }, h("span", "Distanza"), h("span", "Tempo"), h("span", sport === "bici" ? "Velocità" : "Passo"),
-      h("span.assi", h("span", data(inizio, { month: "short", year: "numeric" })), h("span", "Come è sceso il tempo"), h("span", "oggi")), h("span", "Data")),
+    h("div.testata-righe", { "aria-hidden": "true" }, h("span", tr("Distanza")), h("span", tr("Tempo")), h("span", sport === "bici" ? tr("Velocità") : tr("Passo")),
+      h("span.assi", h("span", data(inizio, { month: "short", year: "numeric" })), h("span", tr("Come è sceso il tempo")), h("span", tr("oggi"))), h("span", tr("Data"))),
     h("ol", righe.map((r) => h("li", { class: r.data === recente && giorni(r.data) < 60 ? "fresco" : null },
-      h("a.riga", { href: `#/attivita/${r.attivita_id}`, "aria-label": `${r.etichetta}: ${tempo(r.tempo_s)}, ${ritmoTesto(r.distanza_m / r.tempo_s, sport)}, ${data(r.data)}. Apri l'attività.` },
+      h("a.riga", { href: `#/attivita/${r.attivita_id}`, "aria-label": tr`${r.etichetta}: ${tempo(r.tempo_s)}, ${ritmoTesto(r.distanza_m / r.tempo_s, sport)}, ${data(r.data)}. Apri l'attività.` },
         h("span.distanza", r.etichetta), h("span.numero", tempo(r.tempo_s)), h("span.ritmo", ritmoTesto(r.distanza_m / r.tempo_s, sport)),
-        h("span.quando", data(r.data), h("small", r.storia.length > 1 ? `−${tempo(r.storia[0].tempo_s - r.tempo_s)} dal primo` : "mai migliorato"))),
+        h("span.quando", data(r.data), h("small", r.storia.length > 1 ? tr`−${tempo(r.storia[0].tempo_s - r.tempo_s)} dal primo` : tr("mai migliorato")))),
       gradini(r, sport, x, per)))), coda);
 }
 
 /** Dai record agli arrivi di gara: gli stessi traguardi, con il tempo previsto oggi. */
 function inGara(previste) {
   if (!previste.length) return null;
-  return h("div.in-gara", h("p", h("strong", "E in gara, oggi?"), h("span.tenue", " Molti di questi tempi vengono da allenamenti.")),
-    h("ul", previste.map((d) => h("li", h("a", { href: `#/previsioni/${Math.round(d.distanza_m)}`, "aria-label": `${d.etichetta}: previsti ${tempo(d.tempo_s)}, tra ${tempo(d.min_s)} e ${tempo(d.max_s)}` },
+  return h("div.in-gara", h("p", h("strong", tr("E in gara, oggi?")), h("span.tenue", tr(" Molti di questi tempi vengono da allenamenti."))),
+    h("ul", previste.map((d) => h("li", h("a", { href: `#/previsioni/${Math.round(d.distanza_m)}`, "aria-label": tr`${d.etichetta}: previsti ${tempo(d.tempo_s)}, tra ${tempo(d.min_s)} e ${tempo(d.max_s)}` },
       h("span.tenue", d.etichetta), h("b", tempo(d.tempo_s)), h("small", `${tempo(d.min_s)} – ${tempo(d.max_s)}`))))));
 }
 
@@ -138,7 +139,7 @@ function gradini(r, sport, x, per) {
       style: { left: `${px}%`, top: `${y(p.tempo_s)}%` },
       "aria-label": `${tempo(p.tempo_s)}, ${data(p.data)}`,
     }, h("span.nota", h("strong", tempo(p.tempo_s)), h("span", `${data(p.data)}${per.get(p.attivita_id) ? `, ${per.get(p.attivita_id).nome}` : ""}`),
-      i > 0 && h("span", `${secondi(s[i - 1].tempo_s - p.tempo_s)} in meno`)));
+      i > 0 && h("span", tr`${secondi(s[i - 1].tempo_s - p.tempo_s)} in meno`)));
   }));
 }
 
@@ -150,7 +151,7 @@ const nomeDurata = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${numero(s / 60, s % 
 function potenza(curve, per) {
   const chiavi = [60, 300, 1200, 3600];
   const riquadri = curve.map(([sport, punti]) => {
-    const area = h("div.grafico", { role: "img", "aria-label": `Curva di potenza, ${SPORT[sport].toLowerCase()}: ${punti.map((p) => `${nomeDurata(p.durata_s)} ${numero(p.potenza_w)} watt`).join(", ")}` });
+    const area = h("div.grafico", { role: "img", "aria-label": tr`Curva di potenza, ${SPORT[sport].toLowerCase()}: ${punti.map((p) => `${nomeDurata(p.durata_s)} ${numero(p.potenza_w)} watt`).join(", ")}` });
     const colore = coloreSport(sport);
     queueMicrotask(() => {
       const base = baseGrafico(), min = Math.log10(punti[0].durata_s), max = Math.log10(punti.at(-1).durata_s);
@@ -158,7 +159,7 @@ function potenza(curve, per) {
         ...base,
         tooltip: { ...base.tooltip, renderMode: "html", formatter: ([p]) => {
           const q = punti[p.dataIndex], a = per.get(q.attivita_id);
-          return h("div.fumetto-r", h("strong", `${numero(q.potenza_w)} W`), h("span", `per ${nomeDurata(q.durata_s)}`), h("span", `${data(q.data)}${a ? `, ${a.nome}` : ""}`));
+          return h("div.fumetto-r", h("strong", `${numero(q.potenza_w)} W`), h("span", tr`per ${nomeDurata(q.durata_s)}`), h("span", `${data(q.data)}${a ? `, ${a.nome}` : ""}`));
         } },
         xAxis: asseX({ type: "value", min, max, axisLabel: { color: token("testo-2"), customValues: TACCHE.filter((t) => t >= punti[0].durata_s && t <= punti.at(-1).durata_s).map(Math.log10), formatter: (v) => nomeDurata(Math.round(10 ** v)) } }),
         yAxis: asseY({ type: "value", scale: true, axisLabel: { color: token("testo-2"), formatter: (v) => `${numero(v)} W` } }),
@@ -172,10 +173,10 @@ function potenza(curve, per) {
       h("dl.watt", chiavi.map((k) => punti.find((p) => p.durata_s === k)).filter(Boolean).map((p) => h("div",
         h("dt", nomeDurata(p.durata_s)), h("dd", h("a", { href: `#/attivita/${p.attivita_id}` }, `${numero(p.potenza_w)} W`))))));
   });
-  return h("section", h("header", h("h2", "La potenza che sai tenere"), perche("curva_potenza")),
+  return h("section", h("header", h("h2", tr("La potenza che sai tenere")), perche("curva_potenza")),
     h("p.tenue.spiega", curve.length > 1
-      ? "La media più alta mai tenuta per ogni durata. I watt della corsa e della bici si misurano in modo diverso: non confrontarli fra loro."
-      : `La media più alta mai tenuta per ogni durata, solo ${curve[0][0] === "bici" ? "in bici" : "di corsa"}. I watt della corsa e della bici si misurano in modo diverso e non sono confrontabili.`),
+      ? tr("La media più alta mai tenuta per ogni durata. I watt della corsa e della bici si misurano in modo diverso: non confrontarli fra loro.")
+      : tr`La media più alta mai tenuta per ogni durata, solo ${curve[0][0] === "bici" ? tr("in bici") : tr("di corsa")}. I watt della corsa e della bici si misurano in modo diverso e non sono confrontabili.`),
     h("div.curve", riquadri));
 }
 
@@ -184,11 +185,11 @@ function potenza(curve, per) {
 function misuraPrimato(p) {
   if (p.valore == null) return [ASSENTE, ""];
   if (p.unita === "s") return [durata(p.valore), ""];
-  if (p.unita === "m" && !/disliv|salita|quota/i.test(p.etichetta)) return [km(p.valore, p.valore < 1e5 ? 1 : 0).replace(" km", ""), "km"];
+  if (p.unita === "m" && !/disliv|salita|quota|climb|elevation/i.test(p.etichetta)) return [km(p.valore, p.valore < 1e5 ? 1 : 0).replace(" km", ""), "km"];
   return [numero(p.valore, Number.isInteger(p.valore) || p.valore >= 100 ? 0 : 1), p.unita];
 }
 function primati(voci, per) {
-  return h("section", h("header", h("h2", "Le uscite da ricordare")),
+  return h("section", h("header", h("h2", tr("Le uscite da ricordare"))),
     h("ul.primati", voci.map((p) => {
       const [v, unita] = misuraPrimato(p), a = per.get(p.attivita_id);
       const dentro = [h("span.titolo-primato", h("span.sport", { style: { "--colore": coloreSport(p.sport) } }, p.etichetta)),

@@ -5,8 +5,9 @@ import { COMPOSIZIONI, FORMATI } from "../poster/composizioni.js";
 import { CARTE } from "../poster/colori.js";
 import { forme, nelPeriodo, periodi, riassumi, TAGLIO, valide } from "../poster/dati.js";
 import { caricaCaratteri, inPng, inSvg, suCanvas } from "../poster/scena.js";
+import { inglese, LOCALE, tr } from "../lingua.js";
 
-export const titolo = "Anno";
+export const titolo = tr("Anno");
 
 const PREDEFINITE = { composizione: "atlante", carta: "scura", formato: "50x70", nascondi: true };
 const AMMESSE = { composizione: COMPOSIZIONI, carta: CARTE, formato: FORMATI };
@@ -27,13 +28,13 @@ export async function monta(el, { params, segnale }) {
   const oggi = isoGiorno(new Date());
   const [{ attivita, in_calcolo }, { tracce }] = await Promise.all([
     api("attivita", { segnale }), api("mappa_calore", { segnale }),
-    caricaCaratteri().catch(() => avviso("I caratteri dell'app non si sono caricati: il poster usa quelli del computer. Ricarica la pagina per riprovare.")),
+    caricaCaratteri().catch(() => avviso(tr("I caratteri dell'app non si sono caricati: il poster usa quelli del computer. Ricarica la pagina per riprovare."))),
   ]);
   attendiCalcoli(segnale, { in_calcolo });
 
   const tutte = valide(attivita, oggi), elenco = periodi(tutte, oggi);
   if (!elenco.length) {
-    el.append(vuoto("Il poster aspetta la prima uscita", "Appena arriva un'attività da Garmin, qui trovi il tuo anno in un'immagine da salvare o stampare."));
+    el.append(vuoto(tr("Il poster aspetta la prima uscita"), tr("Appena arriva un'attività da Garmin, qui trovi il tuo anno in un'immagine da salvare o stampare.")));
     return null;
   }
 
@@ -45,10 +46,10 @@ export async function monta(el, { params, segnale }) {
   const prepara = () => {
     const sport = s.sport && presenti().includes(s.sport) ? s.sport : null, righe = nelPeriodo(tutte, periodo, sport);
     const riassunto = riassumi(righe), solo = riassunto.sport.length === 1 ? SPORT[riassunto.sport[0].sport] ?? SPORT.altro : null;
-    const lungo = (g, anno) => data(g, { day: "numeric", month: "long", ...(anno ? { year: "numeric" } : {}) }).replace(/^1 /, "1º ");
+    const lungo = (g, anno) => { const t = data(g, { day: "numeric", month: "long", ...(anno ? { year: "numeric" } : {}) }); return inglese ? t : t.replace(/^1 /, "1º "); };
     const dal = `al${/^(8|11) /.test(lungo(periodo.da)) ? "l'" : " "}`, al = `al${/^(8|11) /.test(lungo(periodo.a)) ? "l'" : " "}`;
-    const date = periodo.da === periodo.a ? lungo(periodo.a, true) : `d${dal}${lungo(periodo.da, periodo.da.slice(0, 4) !== periodo.a.slice(0, 4))} ${al}${lungo(periodo.a, true)}`;
-    const sotto = solo ? `${sport && presenti().length > 1 ? `Solo ${solo.toLowerCase()}` : solo}, ${date}` : date[0].toUpperCase() + date.slice(1);
+    const date = periodo.da === periodo.a ? lungo(periodo.a, true) : inglese ? `${lungo(periodo.da, periodo.da.slice(0, 4) !== periodo.a.slice(0, 4))} to ${lungo(periodo.a, true)}` : `d${dal}${lungo(periodo.da, periodo.da.slice(0, 4) !== periodo.a.slice(0, 4))} ${al}${lungo(periodo.a, true)}`;
+    const sotto = solo ? `${sport && presenti().length > 1 ? tr`Solo ${solo.toLowerCase()}` : solo}, ${date}` : date[0].toUpperCase() + date.slice(1);
     return {
       sport, riassunto, sotto, periodo, voci: forme(righe, tracce, s.nascondi), nascosti: s.nascondi,
       titolo: (s.titoli[periodo.chiave] ?? "").trim().replace(/\s+/g, " ") || periodo.titolo, carta: s.carta, formato: s.formato,
@@ -73,39 +74,39 @@ export async function monta(el, { params, segnale }) {
       tela, h("b", c.nome), h("span", c.breve)) };
   });
 
-  const salva = h("button.bottone.primario", { type: "button", onclick: esporta }, "Salva immagine PNG");
-  const stampa = h("button.bottone", { type: "button", onclick: () => window.print() }, "Stampa o PDF");
+  const salva = h("button.bottone.primario", { type: "button", onclick: esporta }, tr("Salva immagine PNG"));
+  const stampa = h("button.bottone", { type: "button", onclick: () => window.print() }, tr("Stampa o PDF"));
   const notaStampa = h("p.tenue.piccolo");
   const scegli = (chiave, valore) => { s[chiave] = valore; salvaPreferenze(); aggiorna(); };
 
   el.append(
     h("div.banco",
-      h("h1", "Anno"),
-      h("figure.anteprima", cornice, h("figcaption", h("button.bottone", { type: "button", onclick: ingrandisci }, "Ingrandisci"))),
+      h("h1", tr("Anno")),
+      h("figure.anteprima", cornice, h("figcaption", h("button.bottone", { type: "button", onclick: ingrandisci }, tr("Ingrandisci")))),
       h("div.comandi",
-        gruppo("Periodo", scelte(elenco.map((p) => [p.chiave, p.nome]), periodo.chiave, (v) => {
+        gruppo(tr("Periodo"), scelte(elenco.map((p) => [p.chiave, p.nome]), periodo.chiave, (v) => {
           periodo = elenco.find((p) => p.chiave === v);
           // Indirizzo aggiornato senza rimontare la pagina.
           history.replaceState(null, "", `#/anno/${v}`);
           periodoNuovo();
           aggiorna({ anima: true });
-        }, "Periodo")),
+        }, tr("Periodo"))),
         sport,
-        h("fieldset.gruppo", h("legend", "Composizione"), h("div.composizioni", miniature.map((m) => m.el))),
-        gruppo("Carta", scelte([["scura", "Scura"], ["chiara", "Chiara"]], s.carta, (v) => scegli("carta", v), "Carta"), h("span.tenue.piccolo", "Quella chiara consuma meno inchiostro.")),
-        gruppo("Formato", scelte(Object.entries(FORMATI).map(([k, f]) => [k, f.nome]), s.formato, (v) => scegli("formato", v), "Formato")),
-        h("div.gruppo", h("label.nome", { for: "p-anno-titolo" }, "Titolo"), campoTitolo),
+        h("fieldset.gruppo", h("legend", tr("Composizione")), h("div.composizioni", miniature.map((m) => m.el))),
+        gruppo(tr("Carta"), scelte([["scura", tr("Scura")], ["chiara", tr("Chiara")]], s.carta, (v) => scegli("carta", v), tr("Carta")), h("span.tenue.piccolo", tr("Quella chiara consuma meno inchiostro."))),
+        gruppo(tr("Formato"), scelte(Object.entries(FORMATI).map(([k, f]) => [k, f.nome]), s.formato, (v) => scegli("formato", v), tr("Formato"))),
+        h("div.gruppo", h("label.nome", { for: "p-anno-titolo" }, tr("Titolo")), campoTitolo),
         h("label.spunta",
           h("input", { type: "checkbox", checked: s.nascondi, onchange: (e) => scegli("nascondi", e.target.checked) }),
-          h("span", h("b", `Nascondi i primi e ultimi ${TAGLIO} m`), h("span.tenue.piccolo", "Spesso è lì che c'è casa. I numeri non cambiano."))),
+          h("span", h("b", tr`Nascondi i primi e ultimi ${TAGLIO} m`), h("span.tenue.piccolo", tr("Spesso è lì che c'è casa. I numeri non cambiano.")))),
         h("div.azioni", salva, stampa), esito, notaStampa)),
-    h("details.numeri", h("summary", "I numeri del poster"), corpoTabella),
+    h("details.numeri", h("summary", tr("I numeri del poster")), corpoTabella),
   );
 
   function periodoNuovo() {
     const voci = presenti();
     if (!voci.includes(s.sport)) s.sport = null;
-    sport.replaceChildren(voci.length > 1 ? gruppo("Sport", scelte([["", "Tutti"], ...voci.map((x) => [x, SPORT[x]])], s.sport ?? "", (v) => { s.sport = v || null; aggiorna({ anima: true }); }, "Sport")) : "");
+    sport.replaceChildren(voci.length > 1 ? gruppo(tr("Sport"), scelte([["", tr("Tutti")], ...voci.map((x) => [x, SPORT[x]])], s.sport ?? "", (v) => { s.sport = v || null; aggiorna({ anima: true }); }, tr("Sport"))) : "");
     campoTitolo.value = s.titoli[periodo.chiave] ?? "";
     campoTitolo.placeholder = periodo.titolo;
   }
@@ -125,7 +126,7 @@ export async function monta(el, { params, segnale }) {
     }, 2700);
     esito.textContent = "";
     stampa.hidden = !mm;
-    notaStampa.textContent = mm ? `Il foglio di stampa è ${mm.join(" × ").replace(".", ",")} mm. Per un file scegli «Salva come PDF».` : "1080 × 1920 pixel, a tutto schermo sul telefono.";
+    notaStampa.textContent = mm ? tr`Il foglio di stampa è ${mm.map((v) => v.toLocaleString(LOCALE)).join(" × ")} mm. Per un file scegli «Salva come PDF».` : tr("1080 × 1920 pixel, a tutto schermo sul telefono.");
     corpoTabella.replaceChildren(tabella(contenuto));
     if (!anche) return;
     clearTimeout(attesaMiniature);
@@ -139,7 +140,7 @@ export async function monta(el, { params, segnale }) {
     contenuto = prepara();
     const formato = FORMATI[s.formato], nome = `${nomeFile()}.png`;
     salva.disabled = true;
-    salva.textContent = "Preparo l'immagine…";
+    salva.textContent = tr("Preparo l'immagine…");
     esito.textContent = "";
     await new Promise((ok) => setTimeout(ok, 60)); // lascia comparire il testo del pulsante
     try {
@@ -151,18 +152,18 @@ export async function monta(el, { params, segnale }) {
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
       const punti = formato.mm && Math.round(larghezza / (formato.mm[0] / 25.4));
-      esito.textContent = `Pronta: ${numero(larghezza)} × ${numero(altezza)} pixel${punti ? `, ${punti} punti per pollice in stampa` : ""}. La trovi tra i download.`;
+      esito.textContent = tr`Pronta: ${numero(larghezza)} × ${numero(altezza)} pixel${punti ? tr`, ${punti} punti per pollice in stampa` : ""}. La trovi tra i download.`;
     } catch (errore) {
       esito.textContent = errore.message;
     } finally {
       salva.disabled = false;
-      salva.textContent = "Salva immagine PNG";
+      salva.textContent = tr("Salva immagine PNG");
     }
   }
 
   function ingrandisci() {
-    const finestra = h("dialog.grande", { "aria-label": "Poster ingrandito", onclose: () => finestra.remove(), onclick: (e) => e.target === finestra && finestra.close() },
-      h("button.bottone", { type: "button", onclick: () => finestra.close() }, "Chiudi"), h("div.lente", { tabindex: "0", role: "region", "aria-label": "Poster, scorri per vedere i particolari" }, inSvg(scena())));
+    const finestra = h("dialog.grande", { "aria-label": tr("Poster ingrandito"), onclose: () => finestra.remove(), onclick: (e) => e.target === finestra && finestra.close() },
+      h("button.bottone", { type: "button", onclick: () => finestra.close() }, tr("Chiudi")), h("div.lente", { tabindex: "0", role: "region", "aria-label": tr("Poster, scorri per vedere i particolari") }, inSvg(scena())));
     el.append(finestra);
     finestra.showModal();
   }
@@ -190,20 +191,20 @@ export async function monta(el, { params, segnale }) {
 }
 
 const gruppo = (nome, ...figli) => h("div.gruppo", h("span.nome", { "aria-hidden": "true" }, nome), figli);
-const uscite = (n) => (n === 1 ? "1 uscita" : `${numero(n)} uscite`);
+const uscite = (n) => (n === 1 ? tr("1 uscita") : tr`${numero(n)} uscite`);
 
 function descrizione({ titolo: t, sotto, riassunto: r }, composizione) {
-  const parti = [`${uscite(r.n)} in ${r.giorni === 1 ? "1 giorno" : `${numero(r.giorni)} giorni`}`, r.durata_s && durata(r.durata_s), r.dislivello_m && `${numero(r.dislivello_m)} m di dislivello`].filter(Boolean).join(", ");
+  const parti = [tr`${uscite(r.n)} in ${r.giorni === 1 ? tr("1 giorno") : tr`${numero(r.giorni)} giorni`}`, r.durata_s && durata(r.durata_s), r.dislivello_m && tr`${numero(r.dislivello_m)} m di dislivello`].filter(Boolean).join(", ");
   const sport = r.sport.map((v) => `${SPORT[v.sport] ?? SPORT.altro}: ${[uscite(v.n), v.distanza_m ? km(v.distanza_m, 1) : v.durata_s && durata(v.durata_s)].filter(Boolean).join(", ")}`).join(". ");
-  return `Poster «${t}», composizione ${composizione}. ${sotto}: ${parti}. ${sport}.`;
+  return tr`Poster «${t}», composizione ${composizione}. ${sotto}: ${parti}. ${sport}.`;
 }
 
 function tabella({ riassunto: r }) {
   const lunga = (v) => (v.lunga ? `${v.lunga.campo === "distanza_m" ? km(v.lunga.valore, 1) : durata(v.lunga.valore)}, ${data(v.lunga.giorno)}` : ASSENTE);
   const dislivello = (v) => (v == null ? ASSENTE : `${numero(v)} m`);
-  return h("div.scorri", { tabindex: "0", role: "region", "aria-label": "I numeri del poster" }, h("table",
-    h("thead", h("tr", ["Sport", "Uscite", "Distanza", "Tempo", "Dislivello", "Uscita più lunga"].map((t) => h("th", { scope: "col" }, t)))),
+  return h("div.scorri", { tabindex: "0", role: "region", "aria-label": tr("I numeri del poster") }, h("table",
+    h("thead", h("tr", [tr("Sport"), tr("Uscite"), tr("Distanza"), tr("Tempo"), tr("Dislivello"), tr("Uscita più lunga")].map((t) => h("th", { scope: "col" }, t)))),
     h("tbody", r.sport.map((v) => h("tr", h("td", etichettaSport(v.sport)), h("td", numero(v.n)), h("td", v.distanza_m ? km(v.distanza_m, 1) : ASSENTE), h("td", durata(v.durata_s)), h("td", dislivello(v.dislivello_m)), h("td", lunga(v))))),
-    r.sport.length > 1 && h("tfoot", h("tr", h("th", { scope: "row" }, `Totale, ${r.giorni === 1 ? "1 giorno attivo" : `${numero(r.giorni)} giorni attivi`}`), h("td", numero(r.n)), h("td", "per sport"), h("td", durata(r.durata_s)), h("td", dislivello(r.dislivello_m)), h("td"))),
+    r.sport.length > 1 && h("tfoot", h("tr", h("th", { scope: "row" }, tr`Totale, ${r.giorni === 1 ? tr("1 giorno attivo") : tr`${numero(r.giorni)} giorni attivi`}`), h("td", numero(r.n)), h("td", tr("per sport")), h("td", durata(r.durata_s)), h("td", dislivello(r.dislivello_m)), h("td"))),
   ));
 }

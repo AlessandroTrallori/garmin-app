@@ -16,11 +16,13 @@ import api_analisi
 import api_coach
 import archivio
 import coach
+import lingua
 import salute
 from analisi import numero
 from api_analisi import _corpo, _data, _in, storico
 from archivio import ErroreApp
 from fonti_salute import FONTI, SOLIDITA
+from lingua import tr
 from salute import SPIEGAZIONI  # noqa: F401  (la legge server.py)
 
 api = Blueprint("salute", __name__)
@@ -128,8 +130,18 @@ def _prepara(db: sqlite3.Connection) -> None:
     db.executescript(TABELLE)
 
 
+def _leggi_azione(testo: str) -> dict:
+    a = json.loads(testo)
+    scritta = a.pop("lingua", "it")
+    return {**a, **{k: lingua.rileggi(a[k], scritta) for k in ("titolo", "come") if a.get(k)}}
+
+
+def _scrivi_azione(a: dict) -> str:
+    return json.dumps({**a, "lingua": lingua.attuale()}, ensure_ascii=False)
+
+
 def _leggi_azioni(db: sqlite3.Connection) -> tuple[list[dict], dict]:
-    azioni = [{**dict(r), "azione": json.loads(r["azione"]), "iniziata": date.fromisoformat(r["iniziata"]), "finita": date.fromisoformat(r["finita"]) if r["finita"] else None}
+    azioni = [{**dict(r), "azione": _leggi_azione(r["azione"]), "iniziata": date.fromisoformat(r["iniziata"]), "finita": date.fromisoformat(r["finita"]) if r["finita"] else None}
               for r in db.execute("SELECT * FROM salute_azioni ORDER BY iniziata, id")]
     segni: dict = defaultdict(dict)
     for r in db.execute("SELECT * FROM salute_diario"):
@@ -189,7 +201,7 @@ def inizia():
     c = _contesto()
     scelta = next((r for r in [*c["opp"]["principali"], *c["opp"]["altre"], *c["opp"]["in_corso"]] if r["chiave"] == chiave), None)
     if scelta is None or scelta["azione"] is None:
-        raise ErroreApp("Questa azione non è disponibile adesso.")
+        raise ErroreApp(tr("Questa azione non è disponibile adesso."))
     if scelta["sospesa"]:
         raise ErroreApp(scelta["sospesa"])
     base = salute.osserva(c["p"], c["risposte"])[0][chiave].get("base")
@@ -197,11 +209,11 @@ def inizia():
         db.execute("BEGIN IMMEDIATE")
         attive = [a for a in _leggi_azioni(db)[0] if a["stato"] == "attiva"]
         if any(a["chiave"] == chiave for a in attive):
-            raise ErroreApp("Questa azione è già nel tuo piano.")
+            raise ErroreApp(tr("Questa azione è già nel tuo piano."))
         if len(attive) >= salute.AZIONI_INSIEME:
-            raise ErroreApp(f"Hai già {salute.AZIONI_INSIEME} azioni in corso. Una o due abitudini alla volta si mantengono meglio, e si capisce quale funziona: chiudine una prima.")
+            raise ErroreApp(tr("Hai già {} azioni in corso. Una o due abitudini alla volta si mantengono meglio, e si capisce quale funziona: chiudine una prima.", salute.AZIONI_INSIEME))
         codice = db.execute("INSERT INTO salute_azioni (chiave, livello, azione, base, iniziata, stato) VALUES (?, 0, ?, ?, ?, 'attiva')",
-                            (chiave, json.dumps(scelta["azione"], ensure_ascii=False), base, c["p"].oggi.isoformat())).lastrowid
+                            (chiave, _scrivi_azione(scelta["azione"]), base, c["p"].oggi.isoformat())).lastrowid
     return jsonify(id=codice)
 
 
@@ -214,20 +226,20 @@ def cambia(codice: int):
         if x.get("chiudi") is True:
             db.execute("UPDATE salute_azioni SET stato = 'chiusa', finita = ? WHERE id = ? AND stato = 'attiva'", (c["p"].oggi.isoformat(), codice))
         elif x.get("giorni") is not None:
-            giorni = api_coach._interi(x["giorni"], "Scegli almeno un giorno.")
+            giorni = api_coach._interi(x["giorni"], tr("Scegli almeno un giorno."))
             azione = {**a["azione"], "giorni": giorni, "volte": len(giorni)}
-            db.execute("UPDATE salute_azioni SET azione = ? WHERE id = ?", (json.dumps(azione, ensure_ascii=False), codice))
+            db.execute("UPDATE salute_azioni SET azione = ? WHERE id = ?", (_scrivi_azione(azione), codice))
         elif x.get("gradino") in (-1, 1):
             livello, nuova = a["livello"] + x["gradino"], salute.gradino(a, x["gradino"], c["p"])
             if a["stato"] != "attiva" or nuova is None:
-                raise ErroreApp("Più di così non si può cambiare.")
+                raise ErroreApp(tr("Più di così non si può cambiare."))
             nuova["giorni"] = salute._giorni_adatti(a["chiave"], nuova["volte"], c["p"])
             # Il gradino nuovo è un'azione nuova: il suo «prima e dopo» non si mescola con quello vecchio.
             db.execute("UPDATE salute_azioni SET stato = 'chiusa', finita = ? WHERE id = ?", (c["p"].oggi.isoformat(), codice))
             codice = db.execute("INSERT INTO salute_azioni (chiave, livello, azione, base, iniziata, stato) VALUES (?, ?, ?, ?, ?, 'attiva')",
-                                (a["chiave"], livello, json.dumps(nuova, ensure_ascii=False), a["base"], c["p"].oggi.isoformat())).lastrowid
+                                (a["chiave"], livello, _scrivi_azione(nuova), a["base"], c["p"].oggi.isoformat())).lastrowid
         else:
-            raise ErroreApp("Richiesta non valida.")
+            raise ErroreApp(tr("Richiesta non valida."))
     return jsonify(id=codice)
 
 
@@ -243,14 +255,14 @@ def cancella(codice: int):
 @api.put("/salute/diario")
 def segna():
     x = _corpo()
-    giorno, fatto = _data(x.get("giorno"), "Il giorno"), x.get("fatto")
+    giorno, fatto = _data(x.get("giorno"), tr("Il giorno")), x.get("fatto")
     if fatto not in (True, False, None):
-        raise ErroreApp("Richiesta non valida.")
+        raise ErroreApp(tr("Richiesta non valida."))
     with archivio.database() as db:
         _prepara(db)
         a = _una(db, int(numero(x.get("azione")) or 0))
         if not a["iniziata"] <= giorno <= min(api_analisi.oggi(), a["finita"] or date.max):
-            raise ErroreApp("Si possono segnare solo i giorni dall'inizio dell'azione fino a oggi.")
+            raise ErroreApp(tr("Si possono segnare solo i giorni dall'inizio dell'azione fino a oggi."))
         if fatto is None:
             db.execute("DELETE FROM salute_diario WHERE azione_id = ? AND giorno = ?", (a["id"], giorno.isoformat()))
         else:
@@ -263,7 +275,7 @@ def rispondi():
     ammesse = {d["chiave"]: {s[0] for s in d["scelte"]} for d in salute.DOMANDE}
     x = _corpo()
     if any(k not in ammesse or (v is not None and v not in ammesse[k]) for k, v in x.items()):
-        raise ErroreApp("Risposta non valida.")
+        raise ErroreApp(tr("Risposta non valida."))
     with archivio.database() as db:
         db.execute("BEGIN IMMEDIATE")
         nuove = {k: v for k, v in {**(api_coach._profilo(db, RISPOSTE) or {}), **x}.items() if v is not None}
@@ -275,7 +287,7 @@ def rispondi():
 def scegli_dati():
     esclusi = _corpo().get("esclusi")
     if not isinstance(esclusi, list) or any(g not in salute.GRUPPI for g in esclusi):
-        raise ErroreApp("Richiesta non valida.")
+        raise ErroreApp(tr("Richiesta non valida."))
     archivio.salva_profilo(ESCLUSI, sorted(set(esclusi)))
     return jsonify(ok=True)
 

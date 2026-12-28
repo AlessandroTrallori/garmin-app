@@ -4,8 +4,9 @@ import {
   ritmo, ritmoTesto, scelte, tempo, token, vuoto, mostraAvviso,
 } from "../comune.js";
 import { NOTA_MAPPA, comandiMappa, distanza, fonti, limitiDi, percorsoLuminoso, rampa } from "../mappe.js";
+import { DISFA, LOCALE, tr } from "../lingua.js";
 
-export const titolo = "Segmenti";
+export const titolo = tr("Segmenti");
 export const monta = (el, { params, segnale }) => {
   if (params[0] === "nuovo") return params[1] ? crea(el, params, segnale) : scegliAttivita(el, segnale);
   return params[0] ? dettaglio(el, params[0], segnale) : elenco(el, segnale);
@@ -24,7 +25,7 @@ const lungo = (m) => (m == null ? ASSENTE : m < 1000 ? `${numero(m)} m` : km(m, 
 const percento = (p) => (p == null ? ASSENTE : `${numero(p, 1).replace("-", "−")}%`);
 const secondi = (s, d = 1) => (s < 59.95 ? `${numero(s, d)} s` : tempo(s));
 const piu = (s) => `+${secondi(s)}`;
-const passaggi = (n) => (n === 1 ? "1 passaggio" : `${numero(n)} passaggi`);
+const passaggi = (n) => (n === 1 ? tr("1 passaggio") : tr`${numero(n)} passaggi`);
 const giorno = (iso) => data(iso, { day: "numeric", month: "short", year: "numeric" });
 const attendi = (ms, segnale) => new Promise((ok, no) => {
   if (segnale.aborted) return no(new DOMException("", "AbortError"));
@@ -83,7 +84,7 @@ function ampiezza(quote, metri) {
 function profilino(seg, larghezza, altezza) {
   const el = svg("svg", { viewBox: `0 0 ${larghezza} ${altezza}`, class: "profilino", preserveAspectRatio: "none", "aria-hidden": "true" });
   const { quota } = seg;
-  if (quota.length < 2) return h("span.profilino.senza", "Quota non registrata");
+  if (quota.length < 2) return h("span.profilino.senza", tr("Quota non registrata"));
   const [min, max] = ampiezza(quota, seg.distanza_m), L = quota.at(-1)[0], g = gradiente(quota, rampa(coloreSport(seg.sport)), 0, L);
   const punti = quota.map(([m, q]) => `${((larghezza * m) / L).toFixed(1)},${(altezza - 5 - ((altezza - 9) * (q - min)) / (max - min)).toFixed(1)}`).join("L");
   el.append(svg("defs", {}, g), svg("path", { d: `M0,${altezza}L${punti}L${larghezza},${altezza}Z`, fill: `url(#${g.id})`, opacity: 0.62 }),
@@ -104,7 +105,7 @@ function sagoma(seg, lato) {
 
 const legendaPendenza = (sport) => {
   const scala = rampa(coloreSport(sport));
-  return h("div.legenda", h("span", h("i.tacca", { style: { background: token("testo-3") } }), "discesa"), h("span", "piano", h("i.scala", { style: { background: `linear-gradient(90deg, ${[0, 3, 6, 9, 12].map((p) => tinta(scala, p)).join(",")})` } }), `${RIPIDO}% e oltre`));
+  return h("div.legenda", h("span", h("i.tacca", { style: { background: token("testo-3") } }), tr("discesa")), h("span", tr("piano"), h("i.scala", { style: { background: `linear-gradient(90deg, ${[0, 3, 6, 9, 12].map((p) => tinta(scala, p)).join(",")})` } }), tr`${RIPIDO}% e oltre`));
 };
 
 const PASSI = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10_000, 20_000];
@@ -143,7 +144,7 @@ function profilo({ quote, inizio = 0, fine, sport, altezza = 220, alCursore, sce
         svg("path", { d: `M${punti}`, fill: "none", stroke: token("testo"), "stroke-width": 2, "stroke-linejoin": "round" }));
     } else {
       y = () => (SOPRA + piede) / 2;
-      disegno.append(svg("line", { x1: SX, x2: larghezza - DX, y1: y(), y2: y(), stroke: coloreSport(sport), "stroke-width": 6, "stroke-linecap": "round" }), testo(larghezza / 2, y() + 30, "Quota non registrata", "middle"));
+      disegno.append(svg("line", { x1: SX, x2: larghezza - DX, y1: y(), y2: y(), stroke: coloreSport(sport), "stroke-width": 6, "stroke-linecap": "round" }), testo(larghezza / 2, y() + 30, tr("Quota non registrata"), "middle"));
     }
     const passoX = PASSI.find((p) => p >= 50 && (x1 - x0) / p <= larghezza / 78) ?? 50_000;
     for (let m = Math.ceil((x0 - inizio) / passoX) * passoX; m + inizio <= x1; m += passoX) disegno.append(testo(stringi(aPx(m + inizio), SX + 6, larghezza - DX - 8), altezza - 7, x1 - x0 < 1500 && fine < 2000 ? `${numero(m)} m` : numero(m / 1000, passoX < 100 ? 2 : passoX < 1000 ? 1 : 0) + " km", "middle"));
@@ -172,8 +173,8 @@ function profilo({ quote, inizio = 0, fine, sport, altezza = 220, alCursore, sce
   if (scelta) {
     const [min, max] = [inizio + bordo, fine - bordo];
     const fascia = h("div.fascia"), prima = h("i.fuori"), dopo = h("i.fuori");
-    const maniglia = (quale, nome) => h("div.maniglia", { role: "slider", tabindex: 0, "aria-label": nome, "aria-orientation": "horizontal", "data-quale": quale }, h("b", quale === "da" ? "Inizio" : "Fine"));
-    const m1 = maniglia("da", "Inizio del tratto"), m2 = maniglia("a", "Fine del tratto");
+    const maniglia = (quale, nome) => h("div.maniglia", { role: "slider", tabindex: 0, "aria-label": nome, "aria-orientation": "horizontal", "data-quale": quale }, h("b", quale === "da" ? tr("Inizio") : tr("Fine")));
+    const m1 = maniglia("da", tr("Inizio del tratto")), m2 = maniglia("a", tr("Fine del tratto"));
     el.classList.add("con-maniglie");
     el.append(prima, dopo, fascia, m1, m2);
     const cambia = (da, a, fine_) => {
@@ -233,7 +234,7 @@ function profilo({ quote, inizio = 0, fine, sport, altezza = 220, alCursore, sce
   } else {
     el.tabIndex = 0;
     el.setAttribute("role", "img");
-    el.setAttribute("aria-label", "Profilo altimetrico. Frecce per scorrere.");
+    el.setAttribute("aria-label", tr("Profilo altimetrico. Frecce per scorrere."));
     el.addEventListener("keydown", (e) => {
       const verso = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (!verso) return;
@@ -261,13 +262,13 @@ async function elenco(el, segnale) {
     mostrati = r.segmenti;
     const n = mostrati.reduce((s, x) => s + x.n, 0);
     testa.replaceChildren(
-      h("div", h("h1", "Segmenti"), mostrati.length
-        ? h("p.sommario", `${numero(mostrati.length)} ${mostrati.length === 1 ? "tratto" : "tratti"}, ${passaggi(n)}. Ogni uscita nuova si aggiunge da sola. `, perche("segmenti"))
-        : h("p.sommario", "Scegli un pezzo di strada: l'app ritrova tutte le volte che ci passi e mette in fila i tempi. ", perche("segmenti"))),
-      h("a.bottone.primario", { href: "#/segmenti/nuovo" }, "Crea un segmento"));
+      h("div", h("h1", tr("Segmenti")), mostrati.length
+        ? h("p.sommario", tr`${numero(mostrati.length)} ${mostrati.length === 1 ? tr("tratto") : tr("tratti")}, ${passaggi(n)}. Ogni uscita nuova si aggiunge da sola. `, perche("segmenti"))
+        : h("p.sommario", tr("Scegli un pezzo di strada: l'app ritrova tutte le volte che ci passi e mette in fila i tempi. "), perche("segmenti"))),
+      h("a.bottone.primario", { href: "#/segmenti/nuovo" }, tr("Crea un segmento")));
     lista.replaceChildren(...mostrati.map(riga));
     lista.hidden = !mostrati.length;
-    if (r.in_calcolo) testa.firstChild.append(h("p.tenue.piccolo", { role: "status" }, `Sto confrontando ancora ${numero(r.in_calcolo)} tracce: i numeri sono provvisori.`));
+    if (r.in_calcolo) testa.firstChild.append(h("p.tenue.piccolo", { role: "status" }, tr`Sto confrontando ancora ${numero(r.in_calcolo)} tracce: i numeri sono provvisori.`));
   }
 
   async function suggerisci() {
@@ -278,7 +279,7 @@ async function elenco(el, segnale) {
       await finoAllaFine(() => api("segmenti/suggeriti", { segnale: mio.signal }), (r) => {
         if (mio.signal.aborted) return;
         // Finché manca qualche traccia l'elenco cambierebbe sotto le dita: si mostra solo alla fine.
-        if (r.in_calcolo) { proposte.replaceChildren(h("p.tenue", { role: "status" }, "Cerco le salite e i tratti che ripeti di più…")); return; }
+        if (r.in_calcolo) { proposte.replaceChildren(h("p.tenue", { role: "status" }, tr("Cerco le salite e i tratti che ripeti di più…"))); return; }
         mostraProposte(r.suggeriti);
       }, mio.signal);
     } catch (errore) { if (!interrotta(errore)) proposte.replaceChildren(h("p.tenue", errore.message)); }
@@ -292,23 +293,23 @@ async function elenco(el, segnale) {
       if (segnale.aborted) return;
       const conMappa = attivita.some((a) => a.miniatura);
       proposte.replaceChildren(conMappa
-        ? vuoto("Il primo tratto lo scegli tu", "Una salita, un viale, il giro del parco: apri un'uscita, segna inizio e fine e guarda quante volte l'hai già percorso.", h("a.bottone.primario", { href: "#/segmenti/nuovo" }, "Scegli un'uscita"))
-        : vuoto(attivita.length ? "Servono uscite con il GPS" : "Ancora nessuna uscita", attivita.length
-          ? "I segmenti si riconoscono dal percorso sulla mappa. Appena c'è una traccia GPS, qui compaiono le salite e i tratti da misurare."
-          : "Premi Aggiorna in alto a destra per scaricare le attività da Garmin."));
+        ? vuoto(tr("Il primo tratto lo scegli tu"), tr("Una salita, un viale, il giro del parco: apri un'uscita, segna inizio e fine e guarda quante volte l'hai già percorso."), h("a.bottone.primario", { href: "#/segmenti/nuovo" }, tr("Scegli un'uscita")))
+        : vuoto(attivita.length ? tr("Servono uscite con il GPS") : tr("Ancora nessuna uscita"), attivita.length
+          ? tr("I segmenti si riconoscono dal percorso sulla mappa. Appena c'è una traccia GPS, qui compaiono le salite e i tratti da misurare.")
+          : tr("Premi Aggiorna in alto a destra per scaricare le attività da Garmin.")));
       return;
     }
     // Senza segmenti la prima proposta diventa la copertina della pagina.
     const [prima, ...altre] = voci, copertina = !mostrati.length;
     proposte.replaceChildren(...(copertina ? [grande(prima)] : []),
-      ...((copertina ? altre : voci).length ? [h("h2", copertina ? "Altri tratti dalle tue uscite" : "Tratti dalle tue uscite"), h("div.carte", (copertina ? altre : voci).map(carta))] : []));
+      ...((copertina ? altre : voci).length ? [h("h2", copertina ? tr("Altri tratti dalle tue uscite") : tr("Tratti dalle tue uscite")), h("div.carte", (copertina ? altre : voci).map(carta))] : []));
   }
   const bottoni = (p) => [
-    h("button.bottone.primario", { type: "button", "aria-label": `Aggiungi ${p.nome}`, onclick: (e) => aggiungi(p, e.currentTarget) }, "Aggiungi"),
-    h("a.bottone", { href: `#/segmenti/nuovo/${p.attivita_id}/${Math.round(p.da_m)}/${Math.round(p.a_m)}`, "aria-label": `Modifica ${p.nome} prima di aggiungerlo` }, "Modifica")];
-  const misure = (p) => [lungo(p.distanza_m), p.pendenza != null && Math.abs(p.pendenza) >= 1 && percento(p.pendenza)].filter(Boolean).join(" al ").replace("al −", "in discesa al ");
+    h("button.bottone.primario", { type: "button", "aria-label": tr`Aggiungi ${p.nome}`, onclick: (e) => aggiungi(p, e.currentTarget) }, tr("Aggiungi")),
+    h("a.bottone", { href: `#/segmenti/nuovo/${p.attivita_id}/${Math.round(p.da_m)}/${Math.round(p.a_m)}`, "aria-label": tr`Modifica ${p.nome} prima di aggiungerlo` }, tr("Modifica"))];
+  const misure = (p) => [lungo(p.distanza_m), p.pendenza != null && Math.abs(p.pendenza) >= 1 && percento(p.pendenza)].filter(Boolean).join(p.pendenza < 0 ? tr(" in discesa al ") : tr(" al ")).replace(" −", " ");
   const grande = (p) => h("article.copertina", { style: { "--colore": coloreSport(p.sport) } },
-    h("div.racconto", h("p.tenue", etichettaSport(p.sport), h("span", p.motivo)), h("h2", p.nome), h("p.frase", p.n > 1 ? `${misure(p)}: ci sono già ${numero(p.n)} tempi da mettere in fila.` : `${misure(p)}: il primo tempo c'è già, il prossimo sarà una sfida.`), h("div.azioni", bottoni(p))),
+    h("div.racconto", h("p.tenue", etichettaSport(p.sport), h("span", p.motivo)), h("h2", p.nome), h("p.frase", p.n > 1 ? tr`${misure(p)}: ci sono già ${numero(p.n)} tempi da mettere in fila.` : tr`${misure(p)}: il primo tempo c'è già, il prossimo sarà una sfida.`), h("div.azioni", bottoni(p))),
     sagoma(p, 220), profilino(p, 1000, 150));
   const carta = (p) => h("article.carta", sagoma(p, 72), h("div.testo", h("strong", p.nome), h("span.tenue", [misure(p), p.motivo].join(", "))), profilino(p, 300, 46), h("div.azioni", bottoni(p)));
 
@@ -322,13 +323,13 @@ async function elenco(el, segnale) {
       nuova?.classList.add("nuova");
       nuova?.focus({ preventScroll: true });
       nuova?.scrollIntoView({ block: "center", behavior: "smooth" });
-      avviso("Segmento aggiunto. Aprilo per dargli un altro nome.");
+      avviso(tr("Segmento aggiunto. Aprilo per dargli un altro nome."));
       suggerisci();
     } catch (errore) { if (!interrotta(errore)) { bottone.disabled = false; avviso(errore.message); } }
   }
 
   disegna(primo);
-  proposte.append(h("p.tenue", { role: "status" }, "Cerco le salite e i tratti che ripeti di più…"));
+  proposte.append(h("p.tenue", { role: "status" }, tr("Cerco le salite e i tratti che ripeti di più…")));
   suggerisci();
   if (primo.in_calcolo) finoAllaFine(() => api("segmenti", { segnale }), disegna, segnale).catch((errore) => { if (!interrotta(errore)) avviso(errore.message); });
   return () => cerca?.abort();
@@ -340,8 +341,8 @@ function riga(s) {
     sagoma(s, 76),
     h("span.chi", h("strong", s.nome), h("span.tenue", etichettaSport(s.sport), h("span", lungo(s.distanza_m)), s.pendenza != null && h("span", percento(s.pendenza)))),
     profilino(s, 220, 50),
-    h("span.dato.migliore", h("small", "Migliore"), h("b", m ? tempo(m.tempo_s) : ASSENTE), h("small", m ? giorno(m.data) : "")),
-    h("span.dato.ultimo", h("small", "Ultimo"), h("b", !u ? ASSENTE : s.n > 1 && u.posizione === 1 ? h("span.primo", "Il migliore") : s.n > 1 ? piu(u.distacco_s) : tempo(u.tempo_s)), h("small", u ? `${giorno(u.data)}${s.n > 1 ? `, ${u.posizione}º su ${numero(s.n)}` : ""}` : "")),
+    h("span.dato.migliore", h("small", tr("Migliore")), h("b", m ? tempo(m.tempo_s) : ASSENTE), h("small", m ? giorno(m.data) : "")),
+    h("span.dato.ultimo", h("small", tr("Ultimo")), h("b", !u ? ASSENTE : s.n > 1 && u.posizione === 1 ? h("span.primo", tr("Il migliore")) : s.n > 1 ? piu(u.distacco_s) : tempo(u.tempo_s)), h("small", u ? `${giorno(u.data)}${s.n > 1 ? tr`, ${u.posizione}º su ${numero(s.n)}` : ""}` : "")),
     h("span.dato.volte", puntini(s), h("small", passaggi(s.n))));
 }
 
@@ -376,34 +377,34 @@ function infittisci(linea, L) {
 async function dettaglio(el, id, segnale) {
   let s;
   try { s = await api(`segmenti/${encodeURIComponent(id)}`, { segnale }); } catch (errore) {
-    if (interrotta(errore) || errore.message !== "Non trovato.") throw errore;
-    el.append(h("h1", "Segmenti"), vuoto("Questo segmento non c'è più", "Forse è stato eliminato.", h("a.bottone.primario", { href: "#/segmenti" }, "Tutti i segmenti")));
+    if (interrotta(errore) || errore.message !== tr("Non trovato.")) throw errore;
+    el.append(h("h1", tr("Segmenti")), vuoto(tr("Questo segmento non c'è più"), tr("Forse è stato eliminato."), h("a.bottone.primario", { href: "#/segmenti" }, tr("Tutti i segmenti"))));
     return null;
   }
   const colore = coloreSport(s.sport), fitti = infittisci(s.linea, s.distanza_m), pulizie = [larghezzaPiena(el)];
   el.style.setProperty("--colore", colore);
-  document.title = `${s.nome} · I miei allenamenti`;
+  document.title = tr`${s.nome} · I miei allenamenti`;
 
   const nome = h("div.nome"), tela = h("div.tela"), palco = h("div.palco", tela, h("div.velo"));
   const primato = h("div.primato"), cifre = h("div.cifre"), corpo = h("div.corpo"), stato = h("p.tenue.piccolo", { role: "status", hidden: true });
   function mostraNome() {
-    nome.replaceChildren(h("h1", s.nome), h("p", etichettaSport(s.sport), h("span", "Preso da ", h("a", { href: `#/attivita/${s.attivita_id}` }, "questa uscita"))),
-      h("div.azioni", h("button.bottone", { type: "button", onclick: rinomina }, "Rinomina"), h("button.bottone", { type: "button", onclick: togli }, "Elimina")));
+    nome.replaceChildren(h("h1", s.nome), h("p", etichettaSport(s.sport), h("span", tr("Preso da "), h("a", { href: `#/attivita/${s.attivita_id}` }, tr("questa uscita")))),
+      h("div.azioni", h("button.bottone", { type: "button", onclick: rinomina }, tr("Rinomina")), h("button.bottone", { type: "button", onclick: togli }, tr("Elimina"))));
   }
   function rinomina() {
-    const campo = h("input.campo", { value: s.nome, maxlength: 80, required: true, "aria-label": "Nome del segmento" });
+    const campo = h("input.campo", { value: s.nome, maxlength: 80, required: true, "aria-label": tr("Nome del segmento") });
     const annulla = () => { mostraNome(); nome.querySelector("button").focus(); };
     nome.replaceChildren(h("form", {
       onsubmit: async (e) => {
         e.preventDefault();
         try {
           s.nome = (await api(`segmenti/${s.id}`, { metodo: "PATCH", dati: { nome: campo.value } })).nome;
-          document.title = `${s.nome} · I miei allenamenti`;
+          document.title = tr`${s.nome} · I miei allenamenti`;
           annulla();
         } catch (errore) { avviso(errore.message); campo.focus(); }
       },
       onkeydown: (e) => { if (e.key === "Escape") annulla(); },
-    }, campo, h("button.bottone.primario", { type: "submit" }, "Salva"), h("button.bottone", { type: "button", onclick: annulla }, "Annulla")));
+    }, campo, h("button.bottone.primario", { type: "submit" }, tr("Salva")), h("button.bottone", { type: "button", onclick: annulla }, tr("Annulla"))));
     campo.focus(); campo.select();
   }
   async function togli(e) {
@@ -422,12 +423,12 @@ async function dettaglio(el, id, segnale) {
     const m = s.passaggi[0], ripetuti = s.passaggi.length > 1;
     const cifra = (valore, unita, etichetta) => h("div.cifra", h("span.numero", valore, unita && valore !== ASSENTE && h("small", unita)), h("span.etichetta", etichetta));
     const [d, unita] = s.distanza_m < 1000 ? [numero(s.distanza_m), "m"] : [numero(s.distanza_m / 1000, 2), "km"], r = ritmo(m?.velocita_ms, s.sport);
-    primato.replaceChildren(...(m ? [h("span.etichetta", ripetuti ? "Il tuo tempo migliore" : "Il primo tempo"), h("span.numerone", tempo(m.tempo_s)), h("span", h("a", { href: `#/attivita/${m.attivita_id}` }, giorno(m.data)), `, ${r.valore} ${r.unita}`)] : []));
+    primato.replaceChildren(...(m ? [h("span.etichetta", ripetuti ? tr("Il tuo tempo migliore") : tr("Il primo tempo")), h("span.numerone", tempo(m.tempo_s)), h("span", h("a", { href: `#/attivita/${m.attivita_id}` }, giorno(m.data)), `, ${r.valore} ${r.unita}`)] : []));
     const ripida = s.quota.length > 1 ? Math.max(...fitti.metri.map((x) => pendenzaA(s.quota, x))) : null;
-    cifre.replaceChildren(cifra(d, unita, "Lunghezza"), cifra(s.pendenza == null ? ASSENTE : numero(s.pendenza, 1).replace("-", "−"), "%", "Pendenza media"),
-      ...(ripida >= 2 ? [cifra(numero(ripida, 0), "%", "Punto più ripido")] : []), cifra(s.dislivello_m == null ? ASSENTE : numero(s.dislivello_m), "m", "Salita"), cifra(numero(s.n), "", s.n === 1 ? "Passaggio" : "Passaggi"));
+    cifre.replaceChildren(cifra(d, unita, tr("Lunghezza")), cifra(s.pendenza == null ? ASSENTE : numero(s.pendenza, 1).replace("-", "−"), "%", tr("Pendenza media")),
+      ...(ripida >= 2 ? [cifra(numero(ripida, 0), "%", tr("Punto più ripido"))] : []), cifra(s.dislivello_m == null ? ASSENTE : numero(s.dislivello_m), "m", tr("Salita")), cifra(numero(s.n), "", s.n === 1 ? tr("Passaggio") : tr("Passaggi")));
     stato.hidden = !s.in_calcolo;
-    stato.textContent = `Sto confrontando ancora ${numero(s.in_calcolo)} tracce: la classifica è provvisoria.`;
+    stato.textContent = tr`Sto confrontando ancora ${numero(s.in_calcolo)} tracce: la classifica è provvisoria.`;
     // Durante i calcoli si ridisegna solo se è arrivato qualcosa di nuovo.
     const impronta = s.passaggi.map((p) => [p.attivita_id, p.tempo_s]).join();
     if (impronta === disegnato && corpo.children.length) return;
@@ -435,8 +436,8 @@ async function dettaglio(el, id, segnale) {
     corpo.replaceChildren(...(ripetuti ? [andamento(s, colore)] : []), classifica(s));
   }
   mostraNome(); mostraTempi();
-  palco.append(h("nav.sopra", { "aria-label": "Segmenti" }, h("a.bottone", { href: "#/segmenti" }, "Tutti i segmenti")), h("div.piede", nome, primato), h("div.fonti-riga", fonti()));
-  el.append(palco, cifre, stato, h("section.scheda", h("header", h("h2", "Profilo"), s.quota.length > 1 && legendaPendenza(s.sport)), lungoTratto.el), corpo, h("p.tenue.piccolo.nota", NOTA_MAPPA));
+  palco.append(h("nav.sopra", { "aria-label": tr("Segmenti") }, h("a.bottone", { href: "#/segmenti" }, tr("Tutti i segmenti"))), h("div.piede", nome, primato), h("div.fonti-riga", fonti()));
+  el.append(palco, cifre, stato, h("section.scheda", h("header", h("h2", tr("Profilo")), s.quota.length > 1 && legendaPendenza(s.sport)), lungoTratto.el), corpo, h("p.tenue.piccolo.nota", NOTA_MAPPA));
 
   percorsoLuminoso(tela, { lng: fitti.lng, lat: fitti.lat, colore, segnale, alPassaggio: (i) => lungoTratto.cursore(i == null ? null : fitti.metri[i]) }).then((p) => {
     if (!p) return;
@@ -445,14 +446,14 @@ async function dettaglio(el, id, segnale) {
     p.colora(s.quota.length > 1 ? fitti.metri.map((m) => forza(pendenzaA(s.quota, m))) : null);
     p.entra();
     if (p.mappa) palco.append(comandiMappa(p.mappa)); else palco.classList.add("senza-webgl");
-  }).catch((errore) => { if (!segnale.aborted) { console.warn(errore); tela.append(h("p.tenue.nota-tela", "La mappa non si è aperta. Il resto della pagina funziona.")); } });
+  }).catch((errore) => { if (!segnale.aborted) { console.warn(errore); tela.append(h("p.tenue.nota-tela", tr("La mappa non si è aperta. Il resto della pagina funziona."))); } });
   if (s.in_calcolo) finoAllaFine(() => api(`segmenti/${s.id}`, { segnale }), (r) => { s = { ...r, nome: s.nome }; mostraTempi(); }, segnale).catch((errore) => { if (!interrotta(errore)) avviso(errore.message); });
   return () => { percorso?.libera(); pulizie.forEach((f) => f()); };
 }
 
 /** Avviso con «Annulla»: resta visibile anche dopo il cambio di pagina. */
 function conAnnulla(s) {
-  const el = h("div", { style: { display: "flex", alignItems: "center", gap: "16px" } }, h("span", `«${s.nome}» eliminato.`), h("button.bottone", {
+  const el = h("div", { style: { display: "flex", alignItems: "center", gap: "16px" } }, h("span", tr`«${s.nome}» eliminato.`), h("button.bottone", {
     type: "button", onclick: async (e) => {
       e.currentTarget.disabled = true;
       clearTimeout(scadenza);
@@ -462,24 +463,24 @@ function conAnnulla(s) {
         location.hash = `#/segmenti/${id}`;
       } catch (errore) { el.remove(); avviso(errore.message); }
     },
-  }, "Annulla"));
+  }, DISFA));
   mostraAvviso(el);
   const scadenza = setTimeout(() => el.remove(), 12_000);
 }
 
 function andamento(s, colore) {
-  const tela = h("div.andamento", { role: "img", "aria-label": "Tempo di ogni passaggio nel tempo; gli stessi valori sono nella classifica qui sotto." });
+  const tela = h("div.andamento", { role: "img", "aria-label": tr("Tempo di ogni passaggio nel tempo; gli stessi valori sono nella classifica qui sotto.") });
   const uscite = [...s.passaggi].sort((a, b) => (a.inizio === b.inizio ? a.inizio_s - b.inizio_s : a.inizio < b.inizio ? -1 : 1)), primo = s.passaggi[0];
   const v = uscite.map((p) => p.tempo_s), min = Math.min(...v), max = Math.max(...v), aria = Math.max((max - min) * 0.12, min * 0.01, 2);
   const passo = [2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find((p) => (max - min + 2 * aria) / p <= 5) ?? 7200;
   const basso = Math.floor((min - aria) / passo) * passo, alto = Math.ceil((max + aria) / passo) * passo, tempi = uscite.map((p) => comeData(p.inizio).getTime() + p.inizio_s * 1000);
   const prima = uscite[0], ampio = Math.max(tempi.at(-1) - tempi[0], 60_000), x0 = tempi[0] - ampio * 0.02, x1 = tempi.at(-1) + ampio * 0.02;
-  const sotto = primo === prima ? "Il primo passaggio è ancora il più veloce." : `Dal primo passaggio al migliore: ${secondi(prima.tempo_s - primo.tempo_s, prima.tempo_s - primo.tempo_s < 10 ? 1 : 0)} in meno.`;
+  const sotto = primo === prima ? tr("Il primo passaggio è ancora il più veloce.") : tr`Dal primo passaggio al migliore: ${secondi(prima.tempo_s - primo.tempo_s, prima.tempo_s - primo.tempo_s < 10 ? 1 : 0)} in meno.`;
   requestAnimationFrame(() => {
     if (!tela.isConnected) return;
     const b = baseGrafico(), g = grafico(tela, {
       ...b, grid: { left: 54, right: 20, top: 16, bottom: 26, outerBoundsMode: "none" },
-      tooltip: { ...b.tooltip, trigger: "item", formatter: ({ dataIndex: i }) => { const p = uscite[i]; return [`${tempo(p.tempo_s)}${p === primo ? ", il migliore" : `, ${piu(p.tempo_s - primo.tempo_s)}`}`, p.nome, giorno(p.data), p.fc_media && `FC ${numero(p.fc_media)} bpm`].filter(Boolean).join("\n"); } },
+      tooltip: { ...b.tooltip, trigger: "item", formatter: ({ dataIndex: i }) => { const p = uscite[i]; return [`${tempo(p.tempo_s)}${p === primo ? tr(", il migliore") : `, ${piu(p.tempo_s - primo.tempo_s)}`}`, p.nome, giorno(p.data), p.fc_media && `FC ${numero(p.fc_media)} bpm`].filter(Boolean).join("\n"); } },
       xAxis: asseX({ type: "value", min: x0, max: x1, axisLabel: { color: token("testo-2"), hideOverlap: true, ...tacche(x0, x1, tela.clientWidth) } }),
       yAxis: asseY({ type: "value", inverse: true, min: basso, max: alto, interval: passo, axisLabel: { color: token("testo-2"), formatter: tempo } }),
       series: [{ type: "line", symbol: "circle", cursor: "pointer", lineStyle: { color: colore, width: 2, opacity: 0.4 }, data: uscite.map((p, i) => ({ value: [tempi[i], p.tempo_s], symbolSize: p === primo ? 16 : 10,
@@ -487,7 +488,7 @@ function andamento(s, colore) {
     });
     g.on("click", ({ dataIndex }) => { location.hash = `#/attivita/${uscite[dataIndex].attivita_id}`; });
   });
-  return h("section.scheda", h("header", h("h2", "I tempi, uno dopo l'altro"), h("span.tenue.piccolo", "Più in alto, più veloce")), h("p.tenue.sotto", h("i.pallino"), sotto), tela);
+  return h("section.scheda", h("header", h("h2", tr("I tempi, uno dopo l'altro")), h("span.tenue.piccolo", tr("Più in alto, più veloce"))), h("p.tenue.sotto", h("i.pallino"), sotto), tela);
 }
 
 /** Date tonde e a distanza regolare per l'asse dei tempi: ore, giorni o mesi secondo quanto è lungo lo storico. */
@@ -496,23 +497,23 @@ function tacche(x0, x1, largo) {
   if (giorni < 3) {
     const passo = (x1 - x0) / Math.min(4, quante);
     for (let k = 0.5; x0 + k * passo < x1; k++) valori.push(x0 + k * passo);
-    return { customValues: valori, formatter: (x) => new Date(x).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) };
+    return { customValues: valori, formatter: (x) => new Date(x).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }) };
   }
   if (giorni < 62) {
     const passo = [1, 2, 7, 14].find((p) => giorni / p <= quante) ?? 28, g = new Date(x0);
     g.setHours(0, 0, 0, 0);
     for (g.setDate(g.getDate() + 1); g < x1; g.setDate(g.getDate() + passo)) valori.push(+g);
-    return { customValues: valori, formatter: (x) => new Date(x).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) };
+    return { customValues: valori, formatter: (x) => new Date(x).toLocaleDateString(LOCALE, { day: "numeric", month: "short" }) };
   }
   const passo = [1, 2, 3, 6, 12].find((p) => giorni / 30.4 / p <= quante) ?? 24, g = new Date(x0);
   for (g.setHours(0, 0, 0, 0), g.setMonth(g.getMonth() + 1, 1); g < x1; g.setMonth(g.getMonth() + 1)) if (g.getMonth() % Math.min(passo, 12) === 0 && (passo < 24 || g.getFullYear() % 2 === 0)) valori.push(+g);
-  return { customValues: valori, formatter: (x) => new Date(x).toLocaleDateString("it-IT", { month: "short", year: "2-digit" }) };
+  return { customValues: valori, formatter: (x) => new Date(x).toLocaleDateString(LOCALE, { month: "short", year: "2-digit" }) };
 }
 
 const VISIBILI = 12;
 function classifica(s) {
   const righe = s.passaggi, primo = righe[0], uscite = [...new Map(righe.map((p) => [p.attivita_id, p])).values()], tetto = Math.max(1, righe.at(-1)?.tempo_s - primo?.tempo_s);
-  if (!righe.length) return h("section.scheda", h("h2", "Classifica"), h("p.tenue", s.in_calcolo ? "Sto cercando i passaggi…" : "Nessuna delle uscite scaricate passa da qui."));
+  if (!righe.length) return h("section.scheda", h("h2", tr("Classifica")), h("p.tenue", s.in_calcolo ? tr("Sto cercando i passaggi…") : tr("Nessuna delle uscite scaricate passa da qui.")));
   const conFc = righe.some((p) => p.fc_media), conPotenza = righe.some((p) => p.potenza_w), corpo = h("div.passaggi");
   let contro = primo.attivita_id, tutti = false;
   // Più passaggi nella stessa uscita: si distinguono con il numero, in ordine di tempo.
@@ -524,16 +525,16 @@ function classifica(s) {
       h("a.vai", { href: `#/attivita/${p.attivita_id}` },
         h("span.posto", `${p.posizione}`), h("b.tempo", tempo(p.tempo_s)),
         h("span.scarto", h("i", { style: { width: `calc((100% - 70px) * ${(scarto / tetto).toFixed(3)})` } }), h("span", scarto > 0 ? piu(scarto) : "")),
-        h("span.quando", h("span", giorno(p.data)), h("small", p.giro ? `${p.nome}, passaggio ${p.giro}` : p.nome)),
+        h("span.quando", h("span", giorno(p.data)), h("small", p.giro ? tr`${p.nome}, passaggio ${p.giro}` : p.nome)),
         h("span.num", ritmoTesto(p.velocita_ms, s.sport)), conFc && h("span.num", conUnita(p.fc_media, "bpm")), conPotenza && h("span.num", conUnita(p.potenza_w, "W"))),
-      uscite.length > 1 && (p.attivita_id === contro ? h("span.riferimento", "Riferimento") : h("a.bottone", { href: `#/sfida/${contro}/${p.attivita_id}`, "aria-label": `Sfida: ${giorno(p.data)}, ${tempo(p.tempo_s)}` }, "Sfida")));
+      uscite.length > 1 && (p.attivita_id === contro ? h("span.riferimento", tr("Riferimento")) : h("a.bottone", { href: `#/sfida/${contro}/${p.attivita_id}`, "aria-label": tr`Sfida: ${giorno(p.data)}, ${tempo(p.tempo_s)}` }, tr("Sfida"))));
   }));
-  const altri = righe.length > VISIBILI && h("button.bottone.altri", { type: "button", onclick: (e) => { tutti = !tutti; e.currentTarget.textContent = tutti ? "Mostra meno" : `Mostra tutti i ${numero(righe.length)}`; disegna(); } }, `Mostra tutti i ${numero(righe.length)}`);
+  const altri = righe.length > VISIBILI && h("button.bottone.altri", { type: "button", onclick: (e) => { tutti = !tutti; e.currentTarget.textContent = tutti ? tr("Mostra meno") : tr`Mostra tutti i ${numero(righe.length)}`; disegna(); } }, tr`Mostra tutti i ${numero(righe.length)}`);
   disegna();
   return h("section.scheda.classifica", { class: [conFc && "con-fc", conPotenza && "con-potenza", uscite.length < 2 && "sola"].filter(Boolean).join(" ") },
-    h("header", h("h2", "Classifica"), perche("segmenti"), uscite.length > 1 && h("label.contro", "Sfida contro", h("select.campo", { onchange: (e) => { contro = +e.target.value; disegna(); } },
-      uscite.sort((a, b) => a.posizione - b.posizione).map((p) => h("option", { value: p.attivita_id }, `${tempo(giri.get(p.attivita_id)[0].tempo_s)}, ${giorno(p.data)}${p.attivita_id === primo.attivita_id ? " (migliore)" : ""}`))))),
-    corpo, altri, uscite.length < 2 && h("p.tenue.piccolo", righe.length > 1 ? "Tutti i passaggi sono della stessa uscita: per una sfida ne serve un'altra." : "Per ora c'è un solo passaggio: dalla prossima volta qui si vedono i distacchi."));
+    h("header", h("h2", tr("Classifica")), perche("segmenti"), uscite.length > 1 && h("label.contro", tr("Sfida contro"), h("select.campo", { onchange: (e) => { contro = +e.target.value; disegna(); } },
+      uscite.sort((a, b) => a.posizione - b.posizione).map((p) => h("option", { value: p.attivita_id }, `${tempo(giri.get(p.attivita_id)[0].tempo_s)}, ${giorno(p.data)}${p.attivita_id === primo.attivita_id ? tr(" (migliore)") : ""}`))))),
+    corpo, altri, uscite.length < 2 && h("p.tenue.piccolo", righe.length > 1 ? tr("Tutti i passaggi sono della stessa uscita: per una sfida ne serve un'altra.") : tr("Per ora c'è un solo passaggio: dalla prossima volta qui si vedono i distacchi.")));
 }
 
 function larghezzaPiena(el) {
@@ -548,24 +549,24 @@ function larghezzaPiena(el) {
 
 async function scegliAttivita(el, segnale) {
   const { attivita } = await api("attivita", { segnale }), adatte = attivita.filter((a) => a.miniatura && a.distanza_m >= minimo(a.sport));
-  el.append(h("a.indietro", { href: "#/segmenti" }, "Tutti i segmenti"), h("h1", "Da quale uscita?"));
+  el.append(h("a.indietro", { href: "#/segmenti" }, tr("Tutti i segmenti")), h("h1", tr("Da quale uscita?")));
   if (!adatte.length) {
-    el.append(vuoto("Servono uscite con il GPS", attivita.length ? "Nessuna delle uscite scaricate ha un percorso sulla mappa." : "Premi Aggiorna in alto a destra per scaricare le attività da Garmin."));
+    el.append(vuoto(tr("Servono uscite con il GPS"), attivita.length ? tr("Nessuna delle uscite scaricate ha un percorso sulla mappa.") : tr("Premi Aggiorna in alto a destra per scaricare le attività da Garmin.")));
     return null;
   }
   const semplice = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(), griglia = h("div.uscite"), sport = Object.keys(SPORT).filter((x) => adatte.some((a) => a.sport === x));
   for (const a of adatte) a.cerca = semplice(`${a.nome} ${data(a.inizio, { day: "numeric", month: "long", year: "numeric" })}`);
   let testo = "", quale = "", quante = 24;
-  const altre = h("button.bottone.altri", { type: "button", onclick: () => { quante += 24; disegna(); } }, "Mostra altre uscite");
+  const altre = h("button.bottone.altri", { type: "button", onclick: () => { quante += 24; disegna(); } }, tr("Mostra altre uscite"));
   function disegna() {
     const parole = semplice(testo).split(/\s+/).filter(Boolean), scelte_ = adatte.filter((a) => (!quale || a.sport === quale) && parole.every((p) => a.cerca.includes(p)));
     griglia.replaceChildren(...(scelte_.length ? scelte_.slice(0, quante).map((a) => h("a.uscita", { href: `#/segmenti/nuovo/${a.id}`, style: { "--colore": coloreSport(a.sport) } },
-      h("span.sagoma", miniatura(a.miniatura, coloreSport(a.sport), 64)), h("span.testo", h("strong", a.nome), h("span.tenue", giorno(a.inizio)), h("span.tenue", `${km(a.distanza_m, 1)}${a.dislivello_m ? `, ${numero(a.dislivello_m)} m di salita` : ""}`)))) : [h("p.tenue", "Nessuna uscita con questi filtri.")]));
+      h("span.sagoma", miniatura(a.miniatura, coloreSport(a.sport), 64)), h("span.testo", h("strong", a.nome), h("span.tenue", giorno(a.inizio)), h("span.tenue", `${km(a.distanza_m, 1)}${a.dislivello_m ? tr`, ${numero(a.dislivello_m)} m di salita` : ""}`)))) : [h("p.tenue", tr("Nessuna uscita con questi filtri."))]));
     altre.hidden = scelte_.length <= quante;
   }
-  el.append(h("p.sommario", "Poi segni inizio e fine del tratto sulla mappa o sul profilo."),
-    h("div.filtri", { role: "search" }, h("input.campo", { type: "search", placeholder: "Cerca per nome o data", "aria-label": "Cerca per nome o data", oninput: (e) => { testo = e.target.value; quante = 24; disegna(); } }),
-      sport.length > 1 && scelte([["", "Tutti"], ...sport.map((x) => [x, SPORT[x]])], "", (v) => { quale = v; quante = 24; disegna(); }, "Sport")), griglia, altre);
+  el.append(h("p.sommario", tr("Poi segni inizio e fine del tratto sulla mappa o sul profilo.")),
+    h("div.filtri", { role: "search" }, h("input.campo", { type: "search", placeholder: tr("Cerca per nome o data"), "aria-label": tr("Cerca per nome o data"), oninput: (e) => { testo = e.target.value; quante = 24; disegna(); } }),
+      sport.length > 1 && scelte([["", tr("Tutti")], ...sport.map((x) => [x, SPORT[x]])], "", (v) => { quale = v; quante = 24; disegna(); }, tr("Sport"))), griglia, altre);
   disegna();
   return null;
 }
@@ -578,8 +579,8 @@ async function crea(el, [, id, da0, a0], segnale) {
   const a = await api(`attivita/${encodeURIComponent(id)}`, { segnale });
   const F = a.flussi ?? {}, indici = (F.lat ?? []).flatMap((v, i) => (v != null && F.lng?.[i] != null ? [i] : [])), colore = coloreSport(a.sport);
   el.style.setProperty("--colore", colore);
-  const senza = (titolo_, testo) => { el.append(h("a.indietro", { href: "#/segmenti/nuovo" }, "Scegli un'altra uscita"), h("h1", "Nuovo segmento"), vuoto(titolo_, testo, h("a.bottone.primario", { href: "#/segmenti/nuovo" }, "Scegli un'altra uscita"))); return null; };
-  if (indici.length < 3) return senza("Qui manca il percorso", "Questa attività non ha una traccia GPS: per un segmento serve un'uscita con la mappa.");
+  const senza = (titolo_, testo) => { el.append(h("a.indietro", { href: "#/segmenti/nuovo" }, tr("Scegli un'altra uscita")), h("h1", tr("Nuovo segmento")), vuoto(titolo_, testo, h("a.bottone.primario", { href: "#/segmenti/nuovo" }, tr("Scegli un'altra uscita")))); return null; };
+  if (indici.length < 3) return senza(tr("Qui manca il percorso"), tr("Questa attività non ha una traccia GPS: per un segmento serve un'uscita con la mappa."));
 
   // Metri percorsi in ogni punto con GPS; senza il flusso distanza si misurano sulla linea.
   const lng = indici.map((i) => F.lng[i]), lat = indici.map((i) => F.lat[i]), metri = [];
@@ -590,7 +591,7 @@ async function crea(el, [, id, da0, a0], segnale) {
     metri.push(passo);
   });
   const inizio = metri[0], fine = metri.at(-1), MIN = minimo(a.sport);
-  if (fine - inizio < MIN + 2 * BORDO) return senza("Uscita troppo corta", `Un segmento misura almeno ${MIN} m, senza contare i primi e gli ultimi ${BORDO} m dell'attività.`);
+  if (fine - inizio < MIN + 2 * BORDO) return senza(tr("Uscita troppo corta"), tr`Un segmento misura almeno ${MIN} m, senza contare i primi e gli ultimi ${BORDO} m dell'attività.`);
   const quote = quoteLisce(indici.map((i, k) => [metri[k], F.quota?.[i]]).filter(([, q]) => q != null), fine - inizio);
 
   const valido = (v) => (v != null && v !== "" && Number.isFinite(+v) ? +v : null), centro = (inizio + fine) / 2, meta = stringi((fine - inizio) / 6, MIN / 2 + 1, a.sport === "bici" ? 1500 : 500);
@@ -603,13 +604,13 @@ async function crea(el, [, id, da0, a0], segnale) {
 
   const misure = h("p.misure"), risultato = h("div.risultato", { "aria-live": "polite" }), tela = h("div.tela"), riquadro = h("div.mappa", tela, h("div.fonti-riga", fonti()));
   let nomeToccato = false, percorso, segni, ingrandito = false, richiesta = 0, interruttore;
-  const nomeProposto = () => { const p = quote.length > 1 ? (100 * (quotaA(quote, aa) - quotaA(quote, da))) / (aa - da) : 0; return `${(a.nome ?? SPORT[a.sport]).slice(0, 50)}, ${p >= 3 ? "salita " : ""}dal km ${numero((da - inizio) / 1000, 1)}`; };
+  const nomeProposto = () => { const p = quote.length > 1 ? (100 * (quotaA(quote, aa) - quotaA(quote, da))) / (aa - da) : 0; return tr`${(a.nome ?? SPORT[a.sport]).slice(0, 50)}, ${p >= 3 ? tr("salita ") : ""}dal km ${numero((da - inizio) / 1000, 1)}`; };
   const campo = h("input.campo", { maxlength: 80, required: true, id: "nome-segmento", value: nomeProposto(), oninput: () => { nomeToccato = true; } });
-  const salva = h("button.bottone.primario", { type: "submit", disabled: true }, "Salva il segmento");
+  const salva = h("button.bottone.primario", { type: "submit", disabled: true }, tr("Salva il segmento"));
   const p = profilo({ quote, inizio, fine, sport: a.sport, altezza: innerWidth < 760 ? 180 : 210, bordo: BORDO, scelta: { da, a: aa, minimo: MIN },
     alCursore: (m) => percorso?.cursore(m == null ? null : indiceVicino(m)), alCambio: (x, y, finito) => cambia(x, y, "profilo", finito) });
-  const cambiaZoom = () => { ingrandito = !ingrandito; zoom.textContent = ingrandito ? "Vedi tutta l'uscita" : "Ingrandisci il tratto"; guarda(); };
-  const zoom = h("button.bottone", { type: "button", onclick: cambiaZoom }, "Ingrandisci il tratto");
+  const cambiaZoom = () => { ingrandito = !ingrandito; zoom.textContent = ingrandito ? tr("Vedi tutta l'uscita") : tr("Ingrandisci il tratto"); guarda(); };
+  const zoom = h("button.bottone", { type: "button", onclick: cambiaZoom }, tr("Ingrandisci il tratto"));
   let vista = [inizio, fine];
   const guarda = () => { const m = Math.max((aa - da) * 0.35, 150); vista = ingrandito ? [Math.max(inizio, da - m), Math.min(fine, aa + m)] : [inizio, fine]; p.guarda(...vista); };
   // Ingrandito: si reinquadra solo quando una maniglia arriva al bordo o il tratto è diventato piccolo.
@@ -628,7 +629,7 @@ async function crea(el, [, id, da0, a0], segnale) {
   }
   function mostraMisure() {
     const q0 = quotaA(quote, da), q1 = quotaA(quote, aa);
-    misure.replaceChildren(...[[lungo(aa - da), "lunghezza"], q0 != null && q1 != null && [percento((100 * (q1 - q0)) / (aa - da)), "pendenza media"], [`${numero((da - inizio) / 1000, 2)} – ${numero((aa - inizio) / 1000, 2)}`, "dal km al km"]].filter(Boolean).map(([v, n]) => h("span", h("b", v), h("small", n))));
+    misure.replaceChildren(...[[lungo(aa - da), "lunghezza"], q0 != null && q1 != null && [percento((100 * (q1 - q0)) / (aa - da)), tr("pendenza media")], [`${numero((da - inizio) / 1000, 2)} – ${numero((aa - inizio) / 1000, 2)}`, tr("dal km al km")]].filter(Boolean).map(([v, n]) => h("span", h("b", v), h("small", n))));
   }
 
   // --- Anteprima: una sola ricerca in corso, e vale solo l'ultima.
@@ -653,13 +654,13 @@ async function crea(el, [, id, da0, a0], segnale) {
     risultato.classList.remove("attesa");
     salva.disabled = false;
     const altri = r.passaggi.slice(0, 6), tetto = Math.max(1, altri.at(-1)?.tempo_s - r.passaggi[0]?.tempo_s);
-    risultato.replaceChildren(h("p.quanti", h("span.numero", numero(r.n)), h("span", r.n === 1 ? "passaggio trovato" : "passaggi trovati", perche("segmenti"))),
-      r.in_calcolo ? h("p.tenue.piccolo", `Sto confrontando ancora ${numero(r.in_calcolo)} tracce…`) : "",
+    risultato.replaceChildren(h("p.quanti", h("span.numero", numero(r.n)), h("span", r.n === 1 ? tr("passaggio trovato") : tr("passaggi trovati"), perche("segmenti"))),
+      r.in_calcolo ? h("p.tenue.piccolo", tr`Sto confrontando ancora ${numero(r.in_calcolo)} tracce…`) : "",
       r.n ? h("ol.primi", altri.map((x) => h("li", h("b", tempo(x.tempo_s)), h("span.barra", h("i", { style: { width: `${(100 * (x.tempo_s - r.passaggi[0].tempo_s)) / tetto}%` } })), h("span.tenue", giorno(x.data))))) : "",
-      r.n > altri.length ? h("p.tenue.piccolo", `I ${altri.length} più veloci. Gli altri li trovi nella classifica.`) : r.n === 1 ? h("p.tenue.piccolo", "Per ora solo questa uscita: le prossime si aggiungono da sole.") : r.n ? "" : h("p.tenue.piccolo", "In questo tratto la traccia è troppo irregolare per misurare un tempo. Prova a spostare inizio o fine."));
+      r.n > altri.length ? h("p.tenue.piccolo", tr`I ${altri.length} più veloci. Gli altri li trovi nella classifica.`) : r.n === 1 ? h("p.tenue.piccolo", tr("Per ora solo questa uscita: le prossime si aggiungono da sole.")) : r.n ? "" : h("p.tenue.piccolo", tr("In questo tratto la traccia è troppo irregolare per misurare un tempo. Prova a spostare inizio o fine.")));
   }
 
-  const istruzioni = h("p.tenue.piccolo", "Trascina le due maniglie qui o sulla mappa. Da tastiera: frecce per 10 m, con Maiusc 100 m.");
+  const istruzioni = h("p.tenue.piccolo", tr("Trascina le due maniglie qui o sulla mappa. Da tastiera: frecce per 10 m, con Maiusc 100 m."));
   const modulo = h("form.modulo", {
     onsubmit: async (e) => {
       e.preventDefault();
@@ -669,15 +670,15 @@ async function crea(el, [, id, da0, a0], segnale) {
         location.hash = `#/segmenti/${nuovo}`;
       } catch (errore) { salva.disabled = false; avviso(errore.message); }
     },
-  }, h("label", { for: "nome-segmento" }, "Nome"), campo, salva);
-  el.append(h("div.testa", h("div", h("a.indietro", { href: "#/segmenti/nuovo" }, "Scegli un'altra uscita"), h("h1", "Nuovo segmento"), h("p.sommario", etichettaSport(a.sport), h("span", `${a.nome ?? SPORT[a.sport]}, ${giorno(a.inizio)}`)))),
+  }, h("label", { for: "nome-segmento" }, tr("Nome")), campo, salva);
+  el.append(h("div.testa", h("div", h("a.indietro", { href: "#/segmenti/nuovo" }, tr("Scegli un'altra uscita")), h("h1", tr("Nuovo segmento")), h("p.sommario", etichettaSport(a.sport), h("span", `${a.nome ?? SPORT[a.sport]}, ${giorno(a.inizio)}`)))),
     h("div.banco", riquadro, h("aside.scheda.lato", misure, risultato, modulo),
-      h("section.scheda.taglio", h("header", h("h2", "Inizio e fine"), zoom), p.el, istruzioni)),
+      h("section.scheda.taglio", h("header", h("h2", tr("Inizio e fine")), zoom), p.el, istruzioni)),
     h("p.tenue.piccolo.nota", NOTA_MAPPA));
   mostraMisure();
   // In un'uscita lunga il tratto sarebbe largo pochi pixel: si parte già da vicino.
   if (((aa - da) / (fine - inizio)) * p.el.clientWidth < 80) cambiaZoom();
-  risultato.append(h("p.tenue", "Cerco i passaggi…"));
+  risultato.append(h("p.tenue", tr("Cerco i passaggi…")));
   cerca(0);
 
   percorsoLuminoso(tela, { lng, lat, colore, segnale, alPassaggio: (i) => p.cursore(i == null ? null : metri[i]) }).then((q) => {
@@ -686,13 +687,13 @@ async function crea(el, [, id, da0, a0], segnale) {
     percorso = q;
     q.colora(null);
     q.tratto(indiceVicino(da), indiceVicino(aa));
-    if (!q.mappa) { riquadro.classList.add("senza-webgl"); istruzioni.textContent = istruzioni.textContent.replace(" qui o sulla mappa", ""); return; }
+    if (!q.mappa) { riquadro.classList.add("senza-webgl"); istruzioni.textContent = tr("Trascina le due maniglie. Da tastiera: frecce per 10 m, con Maiusc 100 m."); return; }
     const { ml } = q.base, limiti = () => limitiDi([puntoA(da), ...lng.map((x, i) => [x, lat[i]]).filter((_, i) => metri[i] > da && metri[i] < aa), puntoA(aa)]);
     const inquadra = (l, durataMs, largo) => { const [o, s, e, n] = l, dx = Math.max(e - o, 0.002) * largo, dy = Math.max(n - s, 0.0015) * largo, cam = q.mappa.cameraForBounds([o - dx, s - dy, e + dx, n + dy], { padding: 30 }); if (cam) q.mappa.easeTo({ ...cam, pitch: 40, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : durataMs }); };
-    riquadro.append(comandiMappa(q.mappa, h("button.vicino", { type: "button", title: "Inquadra il tratto", "aria-label": "Inquadra il tratto", onclick: () => inquadra(limiti(), 900, 0.25) }, h("i.cornice"))));
+    riquadro.append(comandiMappa(q.mappa, h("button.vicino", { type: "button", title: tr("Inquadra il tratto"), "aria-label": tr("Inquadra il tratto"), onclick: () => inquadra(limiti(), 900, 0.25) }, h("i.cornice"))));
     // Dove la strada si ripete si resta sul passaggio più vicino a quello di partenza.
     const aggancia = (dove, prima) => { let meglio = prima, costo = Infinity; for (let i = 0; i < metri.length; i++) { const c = distanza([lng[i], lat[i]], dove) + 0.03 * Math.abs(metri[i] - prima); if (c < costo) { costo = c; meglio = metri[i]; } } return Math.round(meglio); };
-    segni = ["Inizio", "Fine"].map((nome, k) => {
+    segni = [tr("Inizio"), tr("Fine")].map((nome, k) => {
       const segno = new ml.Marker({ element: h("div.traguardo", { class: k ? "arrivo" : "partenza", "aria-hidden": "true" }, h("b", nome)), draggable: true, anchor: "bottom" }).setLngLat(puntoA(k ? aa : da)).addTo(q.mappa);
       const muovi = (finito) => {
         const m = aggancia(segno.getLngLat().toArray(), k ? aa : da);
@@ -704,7 +705,7 @@ async function crea(el, [, id, da0, a0], segnale) {
       return segno;
     });
     inquadra(da0 != null ? limiti() : q.dati.limiti, 1200, da0 != null ? 0.5 : 0.05);
-  }).catch((errore) => { if (!segnale.aborted) { console.warn(errore); tela.append(h("p.tenue.nota-tela", "La mappa non si è aperta: scegli inizio e fine sul profilo.")); } });
+  }).catch((errore) => { if (!segnale.aborted) { console.warn(errore); tela.append(h("p.tenue.nota-tela", tr("La mappa non si è aperta: scegli inizio e fine sul profilo."))); } });
   return () => { clearTimeout(ritardo); interruttore?.abort(); percorso?.libera(); };
 }
 

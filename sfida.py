@@ -14,7 +14,9 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 import analisi
+import lingua
 from archivio import ErroreApp
+from lingua import tr, virgola
 
 RAGGIO = 35.0  # metri tra le due tracce entro cui la strada è la stessa: due errori GPS sommati
 BUCO = 150.0  # metri tra due punti GPS oltre i quali la strada in mezzo non si conosce
@@ -351,15 +353,15 @@ def togli_soste(flussi: dict, p: Pista, ferme: list) -> tuple[dict, Pista]:
 
 def nome_giorno(g: date, anno: bool = False) -> str:
     """«Il 12 dic», «L'8 gen 2025»."""
-    return f"{'L’' if g.day in (1, 8, 11) else 'Il '}{g.day}{'º' if g.day == 1 else ''} {analisi.MESI[g.month - 1]}{f' {g.year}' if anno else ''}"
+    return f"{'L’' if g.day in (1, 8, 11) else 'Il '}{g.day}{'º' if g.day == 1 else ''} {analisi.MESI[g.month - 1]}{f' {g.year}' if anno else ''}" if lingua.attuale() == "it" else f"{g.day} {tr(analisi.MESI[g.month - 1])}{f' {g.year}' if anno else ''}"
 
 
 def nomi_uscite(a: str | None, b: str | None) -> tuple[str, str]:
     """Come chiamare le due uscite nelle frasi, da due date ISO con l'ora."""
     if not a or not b:
-        return "La prima uscita", "La seconda uscita"
+        return tr("La prima uscita"), tr("La seconda uscita")
     if a[:10] == b[:10]:
-        return f"L’uscita delle {a[11:16]}", f"L’uscita delle {b[11:16]}"
+        return tr("L’uscita delle {}", a[11:16]), tr("L’uscita delle {}", b[11:16])
     ga, gb = date.fromisoformat(a[:10]), date.fromisoformat(b[:10])
     return nome_giorno(ga, ga.year != gb.year), nome_giorno(gb, ga.year != gb.year)
 
@@ -393,12 +395,12 @@ def _spezza(y: list[float], massimo: int = 8) -> list[int]:
 
 
 def _km(m: float) -> str:
-    return f"{m / 1000:.1f}".replace(".", ",")
+    return virgola(f"{m / 1000:.1f}")
 
 
 def _secondi(s: float) -> str:
     s = round(abs(s))
-    return f"{s} s" if s < 60 else f"{s // 60} min" + (f" {s % 60} s" if s % 60 else "")
+    return f"{s} s" if s < 60 else tr("{} min", s // 60) + (f" {s % 60} s" if s % 60 else "")
 
 
 def svolte(distacco: list[list[float]], quota, fermate: dict, nomi: tuple[str, str]) -> list[dict]:
@@ -430,14 +432,14 @@ def svolte(distacco: list[list[float]], quota, fermate: dict, nomi: tuple[str, s
         if len(passi) > 6:
             netto = (passi[-1] - passi[0]) / (a - da)
             if netto >= 0.015 and giu < 0.3 * su:
-                dove = " in salita"
+                dove = tr(" in salita")
             elif netto <= -0.015 and su < 0.3 * giu:
-                dove = " in discesa"
+                dove = tr(" in discesa")
             elif su + giu < 0.008 * (a - da):
-                dove = " in piano"
-        testo = f"{contro} si ferma {_secondi(ferme)}" if ferme else f"{nome} guadagna {_secondi(s)}{dove}"
+                dove = tr(" in piano")
+        testo = tr("{} si ferma {}", contro, _secondi(ferme)) if ferme else tr("{} guadagna {}{}", nome, _secondi(s), dove)
         esito.append({"da_m": round(da, 1), "a_m": round(a, 1), "secondi": round(s, 1), "chi": chi, "sosta": bool(ferme),
-                      "tratto": f"km {_km((da + a) / 2)}" if ferme else f"km {_km(da)}–{_km(a)}", "testo": testo})
+                      "tratto": tr("km {}", _km((da + a) / 2)) if ferme else tr("km {}–{}", _km(da), _km(a)), "testo": testo})
     return esito
 
 
@@ -469,7 +471,7 @@ def _traccia(flussi: dict, p: Pista, via: float, fine: float, strada, inizio: fl
     }
 
 
-def confronta(flussi_a: dict, flussi_b: dict, nomi: tuple[str, str] = ("La prima uscita", "La seconda uscita"), conta_soste: bool = True) -> dict:
+def confronta(flussi_a: dict, flussi_b: dict, nomi: tuple[str, str] = (tr("La prima uscita"), tr("La seconda uscita")), conta_soste: bool = True) -> dict:
     """Tutta la sfida, tranne i dati generali delle due uscite. Metri = strada di A dall'inizio del tratto comune.
 
     Senza contare le soste l'orologio di ognuna si ferma quando si ferma l'uscita."""

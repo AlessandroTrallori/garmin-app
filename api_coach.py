@@ -15,6 +15,7 @@ import api_previsioni
 import archivio
 import atleta as conoscenza
 import coach
+import lingua
 import previsioni
 import programma
 import sedute
@@ -22,6 +23,7 @@ from analisi import numero
 from api_analisi import _corpo, _data, storico
 from archivio import ErroreApp
 from coach import SPIEGAZIONI  # noqa: F401  (la legge server.py)
+from lingua import tr
 
 api = Blueprint("coach", __name__)
 
@@ -79,7 +81,7 @@ def _dati(db: sqlite3.Connection, s: api_analisi.Storico) -> dict:
             velocita[sport] = median(valori)
     dedotte = coach.preferenze_dedotte(attivita, coach.lunedi_di(a))
     salvate = _profilo(db, PREFERENZE)
-    piani, istantanee = [dict(r) for r in db.execute("SELECT * FROM pianificati ORDER BY data, id")], {int(k): v for k, v in (_profilo(db, ISTANTANEE) or {}).items()}
+    piani, istantanee = [lingua.rileggi_piano(r) for r in db.execute("SELECT * FROM pianificati ORDER BY data, id")], {int(k): lingua.rileggi(v, v.get("lingua", "it")) for k, v in (_profilo(db, ISTANTANEE) or {}).items()}
     diario, sento, noto = _diario(db, attivita, piani, istantanee), _profilo(db, SENTO), _profilo(db, ATLETA)
     sento = sento if isinstance(sento, dict) and sento.get("data") == a.isoformat() else None
     parziale = {}
@@ -131,12 +133,12 @@ def _lunedi(valore: object, d: dict) -> date:
     a = d["oggi"]
     if valore in (None, ""):
         return coach.lunedi_di(a + timedelta(days=1))  # di domenica si guarda già la prossima
-    lunedi = coach.lunedi_di(_data(valore, "La settimana"))
+    lunedi = coach.lunedi_di(_data(valore, tr("La settimana")))
     prima, ultima = _limiti(d)
     if lunedi < prima:
-        raise ErroreApp("Prima di questa settimana non ci sono attività.")
+        raise ErroreApp(tr("Prima di questa settimana non ci sono attività."))
     if lunedi > ultima:
-        raise ErroreApp(f"Il coach guarda avanti al massimo {coach.SETTIMANE_AVANTI} settimane.")
+        raise ErroreApp(tr("Il coach guarda avanti al massimo {} settimane.", coach.SETTIMANE_AVANTI))
     return lunedi
 
 
@@ -169,15 +171,15 @@ def _passi(d: dict, s: api_analisi.Storico) -> dict:
     """Ritmi indicativi, solo dove i dati bastano: facile dalle uscite recenti, soglia e ripetute dalle previsioni di corsa."""
     def testo(v: float, sport: str, largo: float) -> str:
         if sport == "bici":
-            return f"{round(v * 3.6 * (1 - largo))}–{round(v * 3.6 * (1 + largo))} km/h"
+            return tr("{}–{} km/h", round(v * 3.6 * (1 - largo)), round(v * 3.6 * (1 + largo)))
         metri = 100 if sport == "nuoto" else 1000
-        return f"{sedute.passo(metri / v * (1 - largo))}–{sedute.passo(metri / v * (1 + largo))} {'ogni 100 m' if sport == 'nuoto' else 'al km'}"
+        return f"{sedute.passo(metri / v * (1 - largo))}–{sedute.passo(metri / v * (1 + largo))} {tr('ogni 100 m') if sport == 'nuoto' else tr('al km')}"
 
     passi: dict = {}
     for sport in coach.RESISTENZA:
         facili = [r["velocita_ms"] for r in d["attivita"] if r["sport"] == sport and r["velocita_ms"] and r["giorno"] >= d["oggi"] - timedelta(days=60) and coach.dura(r) is False]
         if len(facili) >= 3:
-            passi[sport] = {"facile": {"testo": testo(median(facili), sport, 0.05), "nota": "come le tue uscite facili recenti; in salita vale lo sforzo"}}
+            passi[sport] = {"facile": {"testo": testo(median(facili), sport, 0.05), "nota": tr("come le tue uscite facili recenti; in salita vale lo sforzo")}}
     stima, _ = api_previsioni.stima_attuale(s)
     if previsioni.basta(stima):
         cinque, dieci = (previsioni.prevedi(stima, x) for x in (5000, 10000))
@@ -187,7 +189,7 @@ def _passi(d: dict, s: api_analisi.Storico) -> dict:
             for _ in range(30):
                 mezzo = (basso + alto) / 2
                 basso, alto = (mezzo, alto) if previsioni.prevedi(stima, mezzo)["tempo_s"] < 3600 else (basso, mezzo)
-            nota = "indicativo, dalle tue previsioni di gara, in piano"
+            nota = tr("indicativo, dalle tue previsioni di gara, in piano")
             passi.setdefault("corsa", {}).update(soglia={"testo": testo(basso / 3600, "corsa", 0.015), "nota": nota}, ripetute={"testo": testo(5000 / cinque["tempo_s"], "corsa", 0.015), "nota": nota})
     return passi
 
@@ -269,13 +271,13 @@ def stato_atleta():
     """`completa` chiude la conoscenza e fa partire il piano; `saltata` lascia il coach com'era; `in_corso` riapre."""
     stato = _corpo().get("stato")
     if stato not in ("completa", "saltata", "in_corso"):
-        raise ErroreApp("Richiesta non valida.")
+        raise ErroreApp(tr("Richiesta non valida."))
     with archivio.database() as db:
         db.execute("BEGIN IMMEDIATE")
         noto = _profilo(db, ATLETA) or {"versione": conoscenza.VERSIONE}
         if stato == "completa":
             if mancano := conoscenza.mancano(noto):
-                raise ErroreApp(f"Manca ancora: {', '.join(mancano)}.")
+                raise ErroreApp(tr("Manca ancora: {}.", ', '.join(mancano)))
             noto["completata"] = noto.get("completata") or archivio.adesso()
             if noto.get("obiettivo") != noto.get("obiettivo_seguito"):  # obiettivo nuovo, percorso nuovo
                 noto["completata"], noto["obiettivo_seguito"] = archivio.adesso(), noto["obiettivo"]
@@ -339,11 +341,11 @@ def via_libera():
 @api.put("/coach/settimana")
 def settimana_speciale():
     c = _corpo()
-    lunedi = coach.lunedi_di(_data(c.get("settimana"), "La settimana"))
+    lunedi = coach.lunedi_di(_data(c.get("settimana"), tr("La settimana")))
     ore = numero(c.get("ore_max_s"))
     if ore is not None and not 20 * 60 <= ore <= 40 * 3600:
-        raise ErroreApp("Il tempo della settimana: tra 20 minuti e 40 ore.")
-    x = {"ore_max_s": round(ore) if ore else None, "leggera": bool(c.get("leggera")), "giorni": _interi(c["giorni"], "Scegli almeno un giorno.") if c.get("giorni") is not None else None}
+        raise ErroreApp(tr("Il tempo della settimana: tra 20 minuti e 40 ore."))
+    x = {"ore_max_s": round(ore) if ore else None, "leggera": bool(c.get("leggera")), "giorni": _interi(c["giorni"], tr("Scegli almeno un giorno.")) if c.get("giorni") is not None else None}
     with archivio.database() as db:
         db.execute("BEGIN IMMEDIATE")
         limite = (coach.lunedi_di(api_analisi.oggi()) - timedelta(days=56)).isoformat()
@@ -358,7 +360,7 @@ def settimana_speciale():
 def altra_forma():
     chiave = _corpo().get("chiave")
     if not isinstance(chiave, str) or len(chiave) > 60:
-        raise ErroreApp("Seduta non valida.")
+        raise ErroreApp(tr("Seduta non valida."))
     with archivio.database() as db:
         db.execute("BEGIN IMMEDIATE")
         limite = (api_analisi.oggi() - timedelta(days=31)).isoformat()
@@ -423,20 +425,20 @@ def _interi(v: object, cosa: str) -> list[int]:
 @api.put("/coach/preferenze")
 def preferenze():
     c = _corpo()
-    giorni = _interi(c.get("giorni"), "Scegli almeno un giorno in cui puoi allenarti.")
+    giorni = _interi(c.get("giorni"), tr("Scegli almeno un giorno in cui puoi allenarti."))
     sport = c.get("sport")
     if not isinstance(sport, list) or any(x not in coach.SPORT_COACH for x in sport):
-        raise ErroreApp(f"Sport non valido. Scegli tra: {', '.join(coach.SPORT_COACH)}.")
+        raise ErroreApp(tr("Sport non valido. Scegli tra: {}.", ', '.join(tr(x) for x in coach.SPORT_COACH)))
     if not any(x in coach.RESISTENZA for x in sport):
-        raise ErroreApp("Scegli almeno uno tra corsa, bici, nuoto e cammino: con la sola forza il coach non può costruire una settimana.")
+        raise ErroreApp(tr("Scegli almeno uno tra corsa, bici, nuoto e cammino: con la sola forza il coach non può costruire una settimana."))
     durata = numero(c.get("durata_max_s"))
     if durata is None or not 20 * 60 <= durata <= 8 * 3600:
-        raise ErroreApp("La durata massima deve essere tra 20 minuti e 8 ore.")
+        raise ErroreApp(tr("La durata massima deve essere tra 20 minuti e 8 ore."))
     lungo = c.get("lungo")
-    if lungo is not None and lungo not in _interi([lungo], "Il giorno dell'uscita lunga non è valido."):
-        raise ErroreApp("Il giorno dell'uscita lunga non è valido.")
+    if lungo is not None and lungo not in _interi([lungo], tr("Il giorno dell'uscita lunga non è valido.")):
+        raise ErroreApp(tr("Il giorno dell'uscita lunga non è valido."))
     if lungo is not None and lungo not in giorni:
-        raise ErroreApp("Il giorno dell'uscita lunga deve essere tra quelli scelti.")
+        raise ErroreApp(tr("Il giorno dell'uscita lunga deve essere tra quelli scelti."))
     nuove = {"giorni": giorni, "sport": [x for x in coach.SPORT_COACH if x in sport], "durata_max_s": round(durata), "lungo": lungo}
     archivio.salva_profilo(PREFERENZE, nuove)
     return jsonify(**nuove, dedotte=False)
@@ -452,10 +454,10 @@ def preferenze_dedotte():
 # --- Calendario ------------------------------------------------------------------------------
 
 def _scrivi(db: sqlite3.Connection, s: dict, codice: int | None = None) -> int:
-    note = ". ".join(x.rstrip(".") for x in (s.get("dettaglio"), f"Sforzo {s['sensazione']}" if s.get("sensazione") and s["tipo"] != "forza" else s.get("sensazione")) if x)
+    note = ". ".join(x.rstrip(".") for x in (s.get("dettaglio"), tr("Sforzo {}", s['sensazione']) if s.get("sensazione") and s["tipo"] != "forza" else s.get("sensazione")) if x)
     return db.execute(
-        "INSERT INTO pianificati(id, data, sport, titolo, durata_s, distanza_m, note, origine) VALUES (?,?,?,?,?,?,?,'coach')",
-        (codice, s["data"], s["sport"], s["titolo"], s["durata_s"], s["distanza_m"], note or None),
+        "INSERT INTO pianificati(id, data, sport, titolo, durata_s, distanza_m, note, origine, lingua) VALUES (?,?,?,?,?,?,?,'coach',?)",
+        (codice, s["data"], s["sport"], s["titolo"], s["durata_s"], s["distanza_m"], note or None, s.get("lingua", lingua.attuale())),
     ).lastrowid
 
 
@@ -472,7 +474,7 @@ def metti_in_calendario():
     c = _corpo()
     chiavi = c.get("chiavi")
     if not isinstance(chiavi, list) or not chiavi or len(chiavi) > 50 or any(not isinstance(k, str) for k in chiavi):
-        raise ErroreApp("Scegli almeno una seduta.")
+        raise ErroreApp(tr("Scegli almeno una seduta."))
     s = storico()
     with archivio.database() as db:
         # Il lucchetto di scrittura si prende prima di leggere: due richieste insieme non creano doppioni.
@@ -490,10 +492,10 @@ def metti_in_calendario():
                 presenti.append(k)
             else:
                 codice = _scrivi(db, x)
-                istantanee[str(codice)] = {**x, "stato": "in_calendario", "pianificato_id": codice}
+                istantanee[str(codice)] = {**x, "stato": "in_calendario", "pianificato_id": codice, "lingua": lingua.attuale()}
                 aggiunte.append(codice)
         if not aggiunte and not presenti:
-            raise ErroreApp("Nel frattempo la settimana è cambiata. Guarda le nuove proposte e riprova.")
+            raise ErroreApp(tr("Nel frattempo la settimana è cambiata. Guarda le nuove proposte e riprova."))
         if aggiunte:
             _salva(db, ISTANTANEE, istantanee)
     return jsonify(aggiunte=aggiunte, gia_presenti=presenti, non_trovate=assenti)
@@ -518,7 +520,7 @@ def togli_dal_calendario():
             tolte = [p for p in settimana if p["origine"] == "coach" and p["id"] not in svolte]
         istantanee = _istantanee(db)
         for p in tolte:
-            istantanee.setdefault(str(p["id"]), {**coach._dal_calendario(p, d), "stato": "in_calendario"})
+            istantanee.setdefault(str(p["id"]), {**coach._dal_calendario(p, d), "stato": "in_calendario", "lingua": lingua.attuale()})
             db.execute("DELETE FROM pianificati WHERE id = ? AND origine = 'coach'", (p["id"],))
         if tolte:
             _salva(db, ISTANTANEE, istantanee)
@@ -530,7 +532,7 @@ def ripristina():
     """Annulla un'eliminazione: rimette le stesse sedute, con gli stessi id e le stesse chiavi."""
     codici = _corpo().get("ids")
     if not isinstance(codici, list) or not codici or any(isinstance(x, bool) or not isinstance(x, int) for x in codici):
-        raise ErroreApp("Nessuna seduta da rimettere.")
+        raise ErroreApp(tr("Nessuna seduta da rimettere."))
     with archivio.database() as db:
         db.execute("BEGIN IMMEDIATE")
         istantanee = _istantanee(db)

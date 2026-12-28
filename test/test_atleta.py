@@ -11,6 +11,7 @@ import archivio
 import atleta
 import coach
 import sedute
+from lingua import minuscola
 
 COMPLETA = {"modo": "nuovo", "obiettivo": "resistenza", "orizzonte": "12", "livello": "costante", "sport": ["corsa", "bici"], "volte": 4, "minuti": 45, "giorni": [1, 3, 5, 6], "durata_max_s": 7200,
             "salute": "nessuna", "fastidi": [], "attrezzi": [], "luoghi": ["salite"], "motivi": ["testa"], "mobilita": True}
@@ -75,7 +76,7 @@ def test_dolore_a_gradini(livello, dove):
     assert bool(r["sospesi"]) == (4 <= livello < 7)
     assert bool(r["niente_dure"]) == (1 <= livello < 7)
     if livello and dove:
-        assert atleta.FASTIDI[dove].lower() in (r["fermo"] or r["avvisi"][0])
+        assert minuscola(atleta.FASTIDI[dove]) in (r["fermo"] or r["avvisi"][0])
     if 4 <= livello < 7 and dove:
         assert set(r["sospesi"]) == set(atleta.CARICANO[dove])
 

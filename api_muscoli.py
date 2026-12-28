@@ -6,11 +6,12 @@ from datetime import timedelta
 
 from flask import Blueprint, jsonify, request
 
-import archivio
 import api_analisi
+import archivio
 import muscoli
 from api_analisi import storico
 from archivio import ErroreApp
+from lingua import tr
 from muscoli import SPIEGAZIONI  # noqa: F401  (la legge server.py)
 
 api = Blueprint("muscoli", __name__)
@@ -28,7 +29,7 @@ def _esercizi() -> dict[int, list[dict]]:
 def leggi():
     periodo, sport = request.args.get("giorni", "28"), request.args.get("sport") or None
     if periodo not in PERIODI:
-        raise ErroreApp("Periodo non valido.")
+        raise ErroreApp(tr("Periodo non valido."))
     s, oggi = storico(), api_analisi.oggi()
     esercizi = s.memo("muscoli_esercizi", _esercizi)
     tutte = [{"id": r["id"], "giorno": r["_giorno"], "nome": r["nome"], "sport": r["sport"], "durata_s": r["durata_s"], "carico": r["carico"],

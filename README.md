@@ -2,7 +2,7 @@
 
 **Italiano** · [English](README.en.md)
 
-Un'app personale e gratuita per guardare i propri allenamenti e il proprio recupero, partendo dai dati di Garmin Connect. Gira sul tuo computer, per una persona sola: niente abbonamenti, niente account da creare, niente funzioni social.
+Un'app personale e gratuita per guardare i propri allenamenti e il proprio recupero, partendo dai dati di Garmin Connect. Gira sul tuo computer, per una persona sola: niente abbonamenti, niente account da creare, niente funzioni social. È in italiano e in inglese.
 
 ![Rivivi: il volo sopra un'uscita, con passo, battito e quota che scorrono](immagini/rivivi.webp)
 
@@ -39,6 +39,8 @@ Ogni indice ha nell'app la sua formula, i dati usati e i limiti. Se un dato manc
 2. In questa pagina premi **Code**, poi **Download ZIP**, e apri il file scaricato.
 3. Fai doppio clic su `Avvia.command`. Se macOS lo blocca, vai in Impostazioni di Sistema, Privacy e sicurezza, e consenti l'apertura.
 4. La prima volta servono alcuni minuti. Poi l'app si apre nel browser, su `http://127.0.0.1:8765`.
+
+Al primo avvio l'app segue la lingua del browser: italiano, altrimenti inglese. Si cambia in fondo a ogni pagina.
 
 Su Linux e Windows non è stata provata. Con Python installato, dalla cartella dell'app:
 

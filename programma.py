@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+from lingua import tr
+
 MIN = 60
 CICLO = 4  # tre settimane che salgono, una che lascia assorbire
 SENZA_FINE = 12  # senza scadenza il programma si ripete ogni 12 settimane, partendo da più in alto
@@ -110,7 +112,7 @@ def fasi(a: dict, gara: dict | None, oggi: date) -> list[dict]:
             esito.append({"nome": nome, "scopo": scopo, "allena": allena, "focus": focus, "da": n, "a": n + quante - 1})
             n += quante
     if scarico:
-        esito.append({"nome": "Arrivare freschi", "scopo": "Il volume scende, un po' di ritmo resta. La forma ormai c'è: adesso si toglie fatica.", "allena": "la freschezza", "focus": [("ritmo_gara", "intervalli")], "da": n, "a": max(n, fine)})
+        esito.append({"nome": tr("Arrivare freschi"), "scopo": tr("Il volume scende, un po' di ritmo resta. La forma ormai c'è: adesso si toglie fatica."), "allena": tr("la freschezza"), "focus": [("ritmo_gara", "intervalli")], "da": n, "a": max(n, fine)})
     return esito
 
 
@@ -120,7 +122,7 @@ def settimana(a: dict, gara: dict | None, lunedi: date, oggi: date) -> dict | No
     if lunedi < inizio:
         return None
     if gara and a["obiettivo"] == "gara" and lunedi > gara["data"]:
-        f = {"nome": "Dopo la gara", "scopo": "Prima si recupera, poi si sceglie insieme il prossimo obiettivo.", "allena": "il recupero", "focus": [], "da": 1, "a": 1}
+        f = {"nome": tr("Dopo la gara"), "scopo": tr("Prima si recupera, poi si sceglie insieme il prossimo obiettivo."), "allena": tr("il recupero"), "focus": [], "da": 1, "a": 1}
         return {"n": (lunedi - inizio).days // 7 + 1, "nel_giro": 1, "totale": 1, "fine_data": gara["data"].isoformat(), "fasi": [f], "fase": 0, **{k: f[k] for k in ("nome", "scopo", "allena", "focus")}, "in_fase": 1, "assorbe": False,
                 "gradino": PARTENZA.get(a.get("livello"), 1), "prova": False}
     elenco = fasi(a, gara, oggi)

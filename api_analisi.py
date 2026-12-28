@@ -16,8 +16,10 @@ from flask import Blueprint, abort, jsonify, request
 
 import analisi
 import archivio
+import lingua
 from analisi import SPORT, numero
 from archivio import ErroreApp
+from lingua import tr
 
 api = Blueprint("analisi", __name__)
 
@@ -358,13 +360,13 @@ def _pubblica(r: dict, miniatura: bool = True) -> dict:
 
 def _scelta(valore: object, ammessi: Iterable[str], cosa: str) -> str:
     if valore not in ammessi:
-        raise ErroreApp(f"{cosa} non valido. Scegli tra: {', '.join(ammessi)}.")
+        raise ErroreApp(tr("{} non valido. Scegli tra: {}.", cosa, ', '.join(ammessi)))
     return valore
 
 
 def _sport_richiesto() -> str | None:
     v = request.args.get("sport")
-    return None if v in (None, "", "tutti") else _scelta(v, SPORT, "Sport")
+    return None if v in (None, "", "tutti") else _scelta(v, SPORT, tr("Sport"))
 
 
 def _giorni_richiesti() -> int:
@@ -373,7 +375,7 @@ def _giorni_richiesti() -> int:
     except ValueError:
         n = 0
     if not 1 <= n <= 3660:
-        raise ErroreApp("Il numero di giorni deve essere tra 1 e 3660.")
+        raise ErroreApp(tr("Il numero di giorni deve essere tra 1 e 3660."))
     return n
 
 
@@ -381,13 +383,13 @@ def _data(v: object, cosa: str = "La data") -> date:
     try:
         return datetime.strptime(v, "%Y-%m-%d").date()
     except (TypeError, ValueError):
-        raise ErroreApp(f"{cosa} non è valida: serve anno-mese-giorno, per esempio 2026-05-31.") from None
+        raise ErroreApp(tr("{} non è valida: serve anno-mese-giorno, per esempio 2026-05-31.", cosa)) from None
 
 
 def _corpo() -> dict:
     corpo = request.get_json(silent=True)
     if not isinstance(corpo, dict):
-        raise ErroreApp("Dati mancanti o non leggibili.")
+        raise ErroreApp(tr("Dati mancanti o non leggibili."))
     return corpo
 
 
@@ -396,7 +398,7 @@ def _quantita(v: object, cosa: str, obbligatoria: bool = False) -> float | None:
         return None
     n = numero(v)
     if n is None or not 0 < n <= 1e9:
-        raise ErroreApp(f"{cosa} deve essere un numero maggiore di zero.")
+        raise ErroreApp(tr("{} deve essere un numero maggiore di zero.", cosa))
     return n
 
 
@@ -458,7 +460,7 @@ def _tra(righe: list[dict], da: date, a: date) -> list[dict]:
 
 @api.get("/riepiloghi")
 def riepiloghi():
-    periodo, sport = _scelta(request.args.get("periodo", "settimana"), PERIODI, "Periodo"), _sport_richiesto()
+    periodo, sport = _scelta(request.args.get("periodo", "settimana"), PERIODI, tr("Periodo")), _sport_richiesto()
     s, adesso = storico(), oggi()
     righe = [r for r in s.attivita if r["_giorno"] and r["_giorno"] <= adesso and (not sport or r["sport"] == sport)]
     per_periodo = defaultdict(list)
@@ -540,12 +542,12 @@ def _curva(s: Storico, sport: str) -> list[dict]:
 
 def _primati(s: Storico) -> list[dict]:
     voci = []
-    for sport, nome in (("corsa", "Corsa"), ("bici", "Uscita in bici"), ("nuoto", "Nuotata"), ("cammino", "Camminata")):
-        for campo, testo, unita in (("distanza_m", "più lunga", "m"), ("durata_s", "di maggior durata", "s"), ("dislivello_m", "con più dislivello", "m")):
+    for sport, nome in (("corsa", tr("Corsa")), ("bici", tr("Uscita in bici")), ("nuoto", tr("Nuotata")), ("cammino", tr("Camminata"))):
+        for campo, testo, unita in (("distanza_m", tr("più lunga"), "m"), ("durata_s", tr("di maggior durata"), "s"), ("dislivello_m", tr("con più dislivello"), "m")):
             validi = [r for r in s.attivita if r["sport"] == sport and r[campo] and r["_giorno"]]
             if validi:
                 r = max(validi, key=lambda x: x[campo])
-                voci.append({"etichetta": f"{nome} {testo}", "valore": r[campo], "unita": unita, "sport": sport,
+                voci.append({"etichetta": tr("{} {}", nome, testo), "valore": r[campo], "unita": unita, "sport": sport,
                              "attivita_id": r["id"], "data": r["_giorno"].isoformat()})
     return voci
 
@@ -587,7 +589,7 @@ def zone():
                 settimana[i] += x
     metodo = soglie["metodo"]
     if not sport and any(x["limiti"] != soglie["limiti"] for x in s.soglie.values()):
-        metodo += ". Ogni attività è divisa con le zone del suo sport; i limiti mostrati sono quelli generali"
+        metodo += tr(". Ogni attività è divisa con le zone del suo sport; i limiti mostrati sono quelli generali")
     return jsonify(
         zone=[{**z, "secondi": x} for z, x in zip(analisi.intervalli_zone(soglie), totale)], metodo=metodo,
         settimane=[{"inizio": k.isoformat(), "secondi": v} for k, v in settimane.items()],
@@ -683,11 +685,11 @@ def calendario():
     da = _data(request.args["da"]) if request.args.get("da") else mese
     a = _data(request.args["a"]) if request.args.get("a") else analisi.periodo_dopo(da, "mese") - timedelta(days=1)
     if a < da:
-        raise ErroreApp("La data finale viene prima di quella iniziale.")
+        raise ErroreApp(tr("La data finale viene prima di quella iniziale."))
     s = storico()
     righe = _tra(s.attivita, da, a)
     with archivio.database() as db:
-        piani = [dict(r) for r in db.execute("SELECT * FROM pianificati WHERE data BETWEEN ? AND ? ORDER BY data, id", (da.isoformat(), a.isoformat()))]
+        piani = [lingua.rileggi_piano(r) for r in db.execute("SELECT * FROM pianificati WHERE data BETWEEN ? AND ? ORDER BY data, id", (da.isoformat(), a.isoformat()))]
     # Ogni attività completa un solo piano; prima si abbinano i piani con uno sport preciso.
     libere = list(reversed(righe))
     for p in sorted(piani, key=lambda p: p["sport"] == "tutti"):
@@ -710,14 +712,14 @@ def nuovo_piano():
     c = _corpo()
     titolo, note = c.get("titolo"), c.get("note")
     if not isinstance(titolo, str) or not titolo.strip():
-        raise ErroreApp("Scrivi un titolo per l'allenamento.")
+        raise ErroreApp(tr("Scrivi un titolo per l'allenamento."))
     if note is not None and not isinstance(note, str):
-        raise ErroreApp("Le note devono essere un testo.")
+        raise ErroreApp(tr("Le note devono essere un testo."))
     if len(titolo) > 200 or len(note or "") > 2000:
-        raise ErroreApp("Il testo è troppo lungo.")
+        raise ErroreApp(tr("Il testo è troppo lungo."))
     piano = {
-        "data": _data(c.get("data")).isoformat(), "sport": _scelta(c.get("sport"), (*SPORT, "tutti"), "Sport"), "titolo": titolo.strip(),
-        "durata_s": _quantita(c.get("durata_s"), "La durata"), "distanza_m": _quantita(c.get("distanza_m"), "La distanza"),
+        "data": _data(c.get("data")).isoformat(), "sport": _scelta(c.get("sport"), (*SPORT, "tutti"), tr("Sport")), "titolo": titolo.strip(),
+        "durata_s": _quantita(c.get("durata_s"), tr("La durata")), "distanza_m": _quantita(c.get("distanza_m"), tr("La distanza")),
         "note": (note or "").strip() or None,
     }
     with archivio.database() as db:
@@ -747,11 +749,11 @@ def obiettivi():
 def nuovo_obiettivo():
     c = _corpo()
     o = {
-        "sport": _scelta(c.get("sport"), (*SPORT, "tutti"), "Sport"), "metrica": _scelta(c.get("metrica"), METRICHE, "Tipo di obiettivo"),
-        "periodo": _scelta(c.get("periodo"), PERIODI, "Periodo"), "valore": _quantita(c.get("valore"), "Il valore", obbligatoria=True),
+        "sport": _scelta(c.get("sport"), (*SPORT, "tutti"), tr("Sport")), "metrica": _scelta(c.get("metrica"), METRICHE, tr("Tipo di obiettivo")),
+        "periodo": _scelta(c.get("periodo"), PERIODI, tr("Periodo")), "valore": _quantita(c.get("valore"), tr("Il valore"), obbligatoria=True),
     }
     if o["metrica"] == "uscite" and o["valore"] != int(o["valore"]):
-        raise ErroreApp("Il numero di uscite deve essere intero.")
+        raise ErroreApp(tr("Il numero di uscite deve essere intero."))
     with archivio.database() as db:
         codice = db.execute("INSERT INTO obiettivi(sport, metrica, periodo, valore) VALUES (?,?,?,?)", tuple(o.values())).lastrowid
     return jsonify(id=codice, **o)

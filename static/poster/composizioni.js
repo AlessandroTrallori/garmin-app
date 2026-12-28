@@ -3,19 +3,20 @@ import { ASSENTE, data, durata, numero, SPORT } from "../comune.js";
 import { CARTE, TRATTEGGIO } from "./colori.js";
 import { comeData, distanzaGiorni, spostaGiorni } from "./dati.js";
 import { cifra, ingombro, Scena, spezzata } from "./scena.js";
+import { tr } from "../lingua.js";
 
 export const COMPOSIZIONI = {
-  atlante: { nome: "Atlante", breve: "Ogni percorso nel suo riquadro, in ordine di data", disegna: atlante },
-  costellazione: { nome: "Costellazione", breve: "Tutti i percorsi dallo stesso punto", disegna: costellazione },
-  anello: { nome: "Anello", breve: "I giorni in cerchio, con durate e percorsi", disegna: anello },
+  atlante: { nome: tr("Atlante"), breve: tr("Ogni percorso nel suo riquadro, in ordine di data"), disegna: atlante },
+  costellazione: { nome: tr("Costellazione"), breve: tr("Tutti i percorsi dallo stesso punto"), disegna: costellazione },
+  anello: { nome: tr("Anello"), breve: tr("I giorni in cerchio, con durate e percorsi"), disegna: anello },
 };
 
 /** `testo` ingrandisce le scritte piccole dove il foglio è piccolo; `png` sono le larghezze da provare, dalla migliore. */
 export const FORMATI = {
-  "50x70": { nome: "50 × 70 cm", mm: [500, 700], testo: 1, png: [5906, 4724, 3544, 3400, 2480] },
+  "50x70": { nome: tr("50 × 70 cm"), mm: [500, 700], testo: 1, png: [5906, 4724, 3544, 3400, 2480] },
   a3: { nome: "A3", mm: [297, 420], testo: 1.06, png: [3508, 2480] },
   a4: { nome: "A4", mm: [210, 297], testo: 1.16, png: [2480, 1754] },
-  telefono: { nome: "Telefono", px: [1080, 1920], testo: 1.75, png: [1080] },
+  telefono: { nome: tr("Telefono"), px: [1080, 1920], testo: 1.75, png: [1080] },
 };
 
 const M = 62; // margine, su una larghezza di 1000
@@ -66,12 +67,12 @@ function numeri(r) {
   const uno = r.sport.length === 1 ? r.sport[0] : null;
   const ore = (v) => [...durata(v).matchAll(/([\d.]+) (h|min)/g)].map((x) => [x[1], x[2]]);
   return [
-    [r.n === 1 ? "Uscita" : "Uscite", [[numero(r.n)]]],
-    uno?.distanza_m && ["Distanza", [[conDecimale(uno.distanza_m), "km"]]],
-    r.durata_s && ["Tempo", ore(r.durata_s)],
-    r.dislivello_m && ["Dislivello", [[numero(r.dislivello_m), "m"]]],
-    [r.giorni === 1 ? "Giorno attivo" : "Giorni attivi", [[numero(r.giorni)]]],
-    uno?.lunga && r.n > 1 && [uno.lunga.campo === "distanza_m" ? "Uscita più lunga" : "Durata massima", uno.lunga.campo === "distanza_m" ? [[conDecimale(uno.lunga.valore), "km"]] : ore(uno.lunga.valore)],
+    [r.n === 1 ? tr("Uscita") : tr("Uscite"), [[numero(r.n)]]],
+    uno?.distanza_m && [tr("Distanza"), [[conDecimale(uno.distanza_m), "km"]]],
+    r.durata_s && [tr("Tempo"), ore(r.durata_s)],
+    r.dislivello_m && [tr("Dislivello"), [[numero(r.dislivello_m), "m"]]],
+    [r.giorni === 1 ? tr("Giorno attivo") : tr("Giorni attivi"), [[numero(r.giorni)]]],
+    uno?.lunga && r.n > 1 && [uno.lunga.campo === "distanza_m" ? tr("Uscita più lunga") : tr("Durata massima"), uno.lunga.campo === "distanza_m" ? [[conDecimale(uno.lunga.valore), "km"]] : ore(uno.lunga.valore)],
   ].filter(Boolean).map(([etichetta, pezzi]) => ({ etichetta, pezzi }));
 }
 
@@ -122,8 +123,8 @@ function tabella(s, { riassunto, voci }, x, y, largo, { k, scrivi = true }) {
   const corpo = 17 * k, testa = 13 * k, riga = 30 * k;
   // Le uscite più lunghe sono in km dove la distanza c'è, in durata dove manca.
   const colonne = [
-    ["Uscite", 0.3, (v) => numero(v.n)], ["Distanza", 0.51, (v) => (v.distanza_m ? `${conDecimale(v.distanza_m)} km` : ASSENTE)],
-    ["Tempo", 0.75, (v) => (v.durata_s ? durata(v.durata_s) : ASSENTE)], ["Più lunga", 1, (v) => (v.lunga ? (v.lunga.campo === "distanza_m" ? `${conDecimale(v.lunga.valore)} km` : durata(v.lunga.valore)) : ASSENTE)],
+    [tr("Uscite"), 0.3, (v) => numero(v.n)], [tr("Distanza"), 0.51, (v) => (v.distanza_m ? `${conDecimale(v.distanza_m)} km` : ASSENTE)],
+    [tr("Tempo"), 0.75, (v) => (v.durata_s ? durata(v.durata_s) : ASSENTE)], [tr("Più lunga"), 1, (v) => (v.lunga ? (v.lunga.campo === "distanza_m" ? `${conDecimale(v.lunga.valore)} km` : durata(v.lunga.valore)) : ASSENTE)],
   ];
   if (scrivi) {
     for (const [nome, q] of colonne) s.testo(nome, x + largo * q, y + testa, { corpo: testa, colore: s.c.tenue, ancora: "fine", entra: 0.8 });
@@ -161,7 +162,7 @@ function note(s, frasi, base, { centro = false } = {}) {
   return base - (righe.length - 1) * corpo * 1.4 - corpo;
 }
 
-const nascosti = (voci) => `Inizio e fine ${voci.filter((v) => v.xy).length === 1 ? "del percorso" : "dei percorsi"} non sono disegnati.`;
+const nascosti = (voci) => tr`Inizio e fine ${voci.filter((v) => v.xy).length === 1 ? tr("del percorso") : tr("dei percorsi")} non sono disegnati.`;
 
 /** Tratti da 10 minuti, sei per riga: il segno di chi non ha un percorso. `lato` è lo spazio disponibile. */
 function tacche(s, voce, cx, cy, lato, stile) {
@@ -199,8 +200,8 @@ function atlante(p) {
 
   // Piede, dal basso: note, tabella, numeri.
   const yNote = note(s, [
-    con && (voci.length > 1 ? "Ogni percorso riempie il suo riquadro, con il nord in alto: le grandezze non si confrontano." : "Nord in alto."),
-    senza && "Un tratto vale 10 minuti senza percorso, una riga un'ora.", p.nascosti && con && nascosti(voci),
+    con && (voci.length > 1 ? tr("Ogni percorso riempie il suo riquadro, con il nord in alto: le grandezze non si confrontano.") : tr("Nord in alto.")),
+    senza && tr("Un tratto vale 10 minuti senza percorso, una riga un'ora."), p.nascosti && con && nascosti(voci),
   ], s.basso);
   const kt = s.telefono ? 1.55 : s.k, altaTab = tabella(s, p, 0, 0, largo, { k: kt, scrivi: false });
   const yTab = yNote - 24 * s.k - altaTab;
@@ -256,9 +257,9 @@ function costellazione(p) {
   const s = nuova(p), { voci, riassunto } = p, largo = 1000 - 2 * M;
   const conGps = voci.filter((v) => v.xy), senza = voci.filter((v) => !v.xy && v.durata_s);
   const yNote = note(s, [
-    conGps.length > 1 && "Tutti i percorsi partono dallo stesso punto, con il nord in alto. I più lunghi sono rimpiccioliti di più, per dare spazio ai brevi.",
-    conGps.length === 1 && "Nord in alto.",
-    senza.length > 0 && "Un cerchio è un'attività senza percorso: più è ampio, più è durata.", p.nascosti && conGps.length > 0 && nascosti(voci),
+    conGps.length > 1 && tr("Tutti i percorsi partono dallo stesso punto, con il nord in alto. I più lunghi sono rimpiccioliti di più, per dare spazio ai brevi."),
+    conGps.length === 1 && tr("Nord in alto."),
+    senza.length > 0 && tr("Un cerchio è un'attività senza percorso: più è ampio, più è durata."), p.nascosti && conGps.length > 0 && nascosti(voci),
   ], s.basso);
   const kt = s.telefono ? 1.55 : s.k, altaTab = tabella(s, p, 0, 0, largo, { k: kt, scrivi: false });
   const yTab = yNote - 24 * s.k - altaTab;
@@ -373,8 +374,8 @@ function anello(p) {
 
   const meseAnno = (g) => data(g, { month: "long", year: "numeric" });
   const yNote = note(s, [
-    giro.da.slice(0, 7) === giro.a.slice(0, 7) ? `Un giro è ${meseAnno(giro.a)}, in senso orario.` : `Un giro va da ${giro.da.slice(0, 4) === giro.a.slice(0, 4) ? data(giro.da, { month: "long" }) : meseAnno(giro.da)} a ${meseAnno(giro.a)}, in senso orario.`, voci.length > 1 && `Le barre sono la durata di ogni ${perSettimane ? "settimana" : "giorno"}: la più lunga ${durata(massimo)}.`,
-    conPercorso && voci.length > 1 && "I percorsi hanno tutti la stessa grandezza, con il nord in alto.", senza && "Un tratto vale 10 minuti senza percorso, una riga un'ora.", p.nascosti && conPercorso && nascosti(voci),
+    giro.da.slice(0, 7) === giro.a.slice(0, 7) ? tr`Un giro è ${meseAnno(giro.a)}, in senso orario.` : tr`Un giro va da ${giro.da.slice(0, 4) === giro.a.slice(0, 4) ? data(giro.da, { month: "long" }) : meseAnno(giro.da)} a ${meseAnno(giro.a)}, in senso orario.`, voci.length > 1 && tr`Le barre sono la durata di ogni ${perSettimane ? tr("settimana") : tr("giorno")}: la più lunga ${durata(massimo)}.`,
+    conPercorso && voci.length > 1 && tr("I percorsi hanno tutti la stessa grandezza, con il nord in alto."), senza && tr("Un tratto vale 10 minuti senza percorso, una riga un'ora."), p.nascosti && conPercorso && nascosti(voci),
   ], s.basso, { centro: true });
   const kt = s.telefono ? 1.55 : s.k, largoTab = s.telefono ? largo : 720, altaTab = tabella(s, p, 0, 0, largoTab, { k: kt, scrivi: false });
   const yTab = yNote - 22 * s.k - altaTab;

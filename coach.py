@@ -17,6 +17,7 @@ from statistics import mean, median, stdev
 import analisi
 import programma
 import sedute as libreria
+from lingua import minuscola, tr, virgola
 
 RESISTENZA = ("corsa", "bici", "nuoto", "cammino")
 SPORT_COACH = (*RESISTENZA, "forza")
@@ -39,7 +40,7 @@ SENZA_DURATA = 45 * MIN  # un piano scritto a mano senza durata conta così
 SETTIMANE_AVANTI = 12
 
 PAROLE_DURE = re.compile(
-    r"ripetut|soglia|interval|gara|fartlek|variazion|progressiv|medio|veloc|tempo run|threshold|hiit|vo2|test|salite|sprint|race|\d+\s*[x×]\s*\d+", re.I)
+    r"ripetut|soglia|interval|gara|fartlek|variazion|progressiv|medio|veloc|tempo run|threshold|hiit|vo2|test|salite|sprint|race|hard|hill|repeat|steady|\d+\s*[x×]\s*\d+", re.I)
 
 g = timedelta  # g(3) = tre giorni
 
@@ -58,20 +59,21 @@ def cinque(secondi: float) -> int:
 def tempo(secondi: float) -> str:
     minuti = round(secondi / 60)
     if minuti < 60:
-        return f"{minuti} min"
-    return f"{minuti // 60} h" + (f" {minuti % 60:02d} min" if minuti % 60 else "")
+        return tr("{} min", minuti)
+    return f"{minuti // 60} h" + (tr(" {} min", f"{minuti % 60:02d}") if minuti % 60 else "")
 
 
 def _migliaia(metri: float) -> str:
-    return f"{metri / 1000:.1f}".rstrip("0").rstrip(".").replace(".", ",")
+    return virgola(f"{metri / 1000:.1f}".rstrip("0").rstrip("."))
 
 
 def _elenco(voci: list[str]) -> str:
-    return voci[0] if len(voci) == 1 else f"{', '.join(voci[:-1])} e {voci[-1]}"
+    voci = [tr(v) for v in voci]
+    return voci[0] if len(voci) == 1 else tr("{} e {}", ', '.join(voci[:-1]), voci[-1])
 
 
 def _quante(n: int, una: str, piu: str) -> str:
-    return f"una {una}" if n == 1 else f"{n} {piu}"
+    return tr("una {}", una) if n == 1 else f"{n} {tr(piu)}"
 
 
 # --- Attività svolte --------------------------------------------------------------
@@ -165,7 +167,7 @@ def struttura_dura(tipo: str, durata: int, lavoro_max: float, zona: dict | None,
             continue
         fine = 10 * MIN if resto >= 25 * MIN else 5 * MIN
         inizio = resto - fine if resto - fine < 25 * MIN else 20 * MIN  # niente avanzi di pochi minuti
-        nome = {"soglia": "a ritmo soglia", "ripetute": "forti", "ritmo_gara": "a ritmo gara"}[tipo]
+        nome = {"soglia": tr("a ritmo soglia"), "ripetute": "forti", "ritmo_gara": tr("a ritmo gara")}[tipo]
         blocchi = [{"testo": "riscaldamento", "durata_s": inizio, "zona": 2}]
         for i in range(n):
             blocchi.append({"testo": nome, "durata_s": minuti * MIN, "zona": k})
@@ -202,11 +204,10 @@ def riassunto(struttura: list, centro: str | None = None) -> str:
         if (b["zona"] or 0) >= 3:
             if not fatto:
                 pausa = next((x["durata_s"] for x in struttura if x["testo"] == "recupero piano"), None)
-                parti.append(centro or f"{len(duri)} × {tempo(b['durata_s'])} {b['testo']}" + (f" ({tempo(pausa)} di recupero piano)" if pausa else ""))
+                parti.append(centro or f"{len(duri)} × {tempo(b['durata_s'])} {tr(b['testo'])}" + (tr(" ({} di recupero piano)", tempo(pausa)) if pausa else ""))
                 fatto = True
         elif b["testo"] != "recupero piano":
-            di = "di " if b["testo"] in ("riscaldamento", "defaticamento") else ""
-            parti.append(f"{tempo(b['durata_s'])} {di}{b['testo']}")
+            parti.append(tr("{} di {}", tempo(b["durata_s"]), b["testo"]) if b["testo"] in ("riscaldamento", "defaticamento") else f"{tempo(b['durata_s'])} {tr(b['testo'])}")
     return ", ".join(parti)
 
 
@@ -256,10 +257,10 @@ def crea(giorno: date, sport: str, tipo: str, durata: int, contesto: dict, lavor
             return None
         else:
             struttura, (n, minuti) = esito
-            titolo, formato = f"{ {'soglia': 'Soglia', 'ripetute': 'Ripetute', 'ritmo_gara': 'Ritmo gara'}[tipo]}, {n} × {minuti} min", "intervalli"
+            titolo, formato = tr("{}, {} × {} min", {'soglia': tr('Soglia'), 'ripetute': tr('Ripetute'), 'ritmo_gara': tr('Ritmo gara')}[tipo], n, minuti), "intervalli"
     else:
         struttura = struttura_piana(tipo, durata)
-        titolo = "Forza" if tipo == "forza" else TITOLI[tipo][sport]
+        titolo = tr("Forza") if tipo == "forza" else TITOLI[tipo][sport]
         if tipo == "facile" and contesto.get("facile"):
             formato = contesto["facile"]
             struttura, titolo = libreria.con_tocco(struttura, formato), libreria.TOCCHI[formato][0]
@@ -269,7 +270,7 @@ def crea(giorno: date, sport: str, tipo: str, durata: int, contesto: dict, lavor
     sensazione = SENSAZIONE[tipo]
     if tipo == "ritmo_gara" and gara and gara.get("tempo_obiettivo_s"):
         passo = round(gara["tempo_obiettivo_s"] / gara["distanza_m"] * 1000)
-        sensazione += f". Il tuo obiettivo vale {passo // 60}:{passo % 60:02d} al km"
+        sensazione += tr(". Il tuo obiettivo vale {}:{} al km", passo // 60, f"{passo % 60:02d}")
     return {
         "chiave": f"{giorno.isoformat()}.{tipo}", "data": giorno.isoformat(), "sport": sport, "tipo": tipo, "titolo": titolo,
         "durata_s": durata, "distanza_m": None, "zona": zona, "struttura": struttura, "perche": perche or PERCHE[tipo],
@@ -357,7 +358,7 @@ def riferimento(attivita: list[dict], lunedi: date, sport: list[str]) -> dict:
 
 
 def _ci_sono(n: int) -> str:
-    return f"ci sono {n} uscite" if n > 1 else "c'è una sola uscita" if n else "non c'è nessuna uscita"
+    return tr("ci sono {} uscite", n) if n > 1 else tr("c'è una sola uscita") if n else tr("non c'è nessuna uscita")
 
 
 def affidabilita(d: dict, al: date, sport: list[str]) -> dict:
@@ -371,22 +372,22 @@ def affidabilita(d: dict, al: date, sport: list[str]) -> dict:
     notti = sum(1 for i in range(28) if (d["salute"].get((al - g(i)).isoformat()) or {}).get("hrv_ms") is not None)
     motivi, n = [], len(recenti)
     if n < 12:
-        motivi.append(f"Nelle ultime 6 settimane {_ci_sono(n)}: per proposte più precise ne servono almeno 12.")
+        motivi.append(tr("Nelle ultime 6 settimane {}: per proposte più precise ne servono almeno 12.", _ci_sono(n)))
     else:
-        motivi.append(f"Si basa su {n} uscite nelle ultime 6 settimane.")
+        motivi.append(tr("Si basa su {} uscite nelle ultime 6 settimane.", n))
     if vere and storia < 120:
-        motivi.append(f"Lo storico copre {storia} giorni: è breve per conoscere le tue abitudini.")
+        motivi.append(tr("Lo storico copre {} giorni: è breve per conoscere le tue abitudini.", storia))
     if not _limiti(soglia):
-        motivi.append("Le zone cardiache mancano: le intensità sono indicate solo a sensazione.")
-    elif soglia.get("fc") is None or str(soglia.get("origine", "")).startswith("stima"):
-        motivi.append("La soglia è stimata, non misurata: i battiti possono sbagliare di qualche unità.")
+        motivi.append(tr("Le zone cardiache mancano: le intensità sono indicate solo a sensazione."))
+    elif soglia.get("fc") is None or analisi.stimata(soglia):
+        motivi.append(tr("La soglia è stimata, non misurata: i battiti possono sbagliare di qualche unità."))
     if recenti and con_carico < 0.8 * n:
-        motivi.append(f"Solo {con_carico} uscite su {n} hanno la frequenza cardiaca.")
+        motivi.append(tr("Solo {} uscite su {} hanno la frequenza cardiaca.", con_carico, n))
     if notti < 14:
-        motivi.append("L'HRV manca in quasi tutte le ultime 4 settimane." if notti < 4 else f"L'HRV c'è in {notti} delle ultime 28 notti.")
+        motivi.append(tr("L'HRV manca in quasi tutte le ultime 4 settimane.") if notti < 4 else tr("L'HRV c'è in {} delle ultime 28 notti.", notti))
     if n < 12 or storia < 42 or not _limiti(soglia):
         livello = "bassa"
-    elif n >= 16 and storia >= 120 and not str(soglia.get("origine", "")).startswith("stima") and notti >= 20 and con_carico >= 0.8 * n:
+    elif n >= 16 and storia >= 120 and not analisi.stimata(soglia) and notti >= 20 and con_carico >= 0.8 * n:
         livello = "buona"
     else:
         livello = "media"
@@ -434,7 +435,7 @@ def fattore_gara(giorno: date, future: list[dict], corse: list[dict]) -> float:
 def _tipo_a_mano(p: dict) -> tuple[bool, bool]:
     """(dura, lunga) di un piano scritto a mano: contano le parole e la durata."""
     testo = f"{p['titolo']} {p.get('note') or ''}"
-    return p["sport"] != "forza" and bool(PAROLE_DURE.search(testo)), bool(re.search(r"\blung[oa]\b", testo, re.I))
+    return p["sport"] != "forza" and bool(PAROLE_DURE.search(testo)), bool(re.search(r"\b(lung[oa]|long)\b", testo, re.I))
 
 
 def _durata_piano(p: dict, d: dict) -> float:
@@ -613,9 +614,9 @@ def con_settimana(d: dict, lunedi: date) -> dict:
         preferenze = {**preferenze, "giorni": x["giorni"], "lungo": preferenze["lungo"] if preferenze["lungo"] in x["giorni"] else None}
     if x.get("ore_max_s"):
         regole["ore_max_s"] = min(x["ore_max_s"], regole["ore_max_s"] or x["ore_max_s"])
-        regole["avvisi"] = [*regole["avvisi"], f"Questa settimana hai al massimo {tempo(x['ore_max_s'])}: le sedute si adattano, senza recuperare dopo."]
+        regole["avvisi"] = [*regole["avvisi"], tr("Questa settimana hai al massimo {}: le sedute si adattano, senza recuperare dopo.", tempo(x['ore_max_s']))]
     if x.get("leggera"):
-        regole["scarico"] = "Hai chiesto una settimana leggera: meno volume e niente intensità."
+        regole["scarico"] = tr("Hai chiesto una settimana leggera: meno volume e niente intensità.")
         regole["dure_max"] = 0
     return {**d, "preferenze": preferenze, "regole": regole}
 
@@ -631,7 +632,7 @@ def ideale(d: dict, lunedi: date) -> dict:
     preferenze, regole = d["preferenze"], d.get("regole") or REGOLE_VUOTE
     sport = [s for s in RESISTENZA if s in preferenze["sport"]]
     attivi = [s for s in sport if s not in regole["sospesi"]]
-    fermo = regole["fermo"] or (None if attivi else "Tutti gli sport che hai scelto sono in pausa per il dolore segnalato: niente sedute finché non scende.")
+    fermo = regole["fermo"] or (None if attivi else tr("Tutti gli sport che hai scelto sono in pausa per il dolore segnalato: niente sedute finché non scende."))
     sport = attivi or sport
     al = min(lunedi, d["oggi"])
     affid, b = affidabilita(d, al, sport), riferimento(d["attivita"], lunedi, sport)
@@ -656,15 +657,15 @@ def ideale(d: dict, lunedi: date) -> dict:
             n = max(1, min(base["volte"], n_giorni, 4))
             volume = max(volume if n >= 3 else 0, min(base["volume_s"], n * min(base["minuti"], 60) * MIN, n * preferenze["durata_max_s"]))
         tetto = max(volume, b["ref"] * CRESCITA)
-        perche.append(f"Garmin ha pochi dati recenti: parto da ciò che mi hai detto ({_quante(base['volte'], 'seduta', 'sedute')} da {base['minuti']} min), con un po' meno per prudenza." if base else f"I dati recenti sono pochi ({_quante(affid['uscite'], 'uscita', 'uscite') if affid['uscite'] else 'nessuna uscita'} in 6 settimane): questo è un inizio dolce e prudente, non un programma su misura.")
+        perche.append(tr("Garmin ha pochi dati recenti: parto da ciò che mi hai detto ({} da {} min), con un po' meno per prudenza.", _quante(base['volte'], 'seduta', 'sedute'), base['minuti']) if base else tr("I dati recenti sono pochi ({} in 6 settimane): questo è un inizio dolce e prudente, non un programma su misura.", _quante(affid['uscite'], 'uscita', 'uscite') if affid['uscite'] else tr('nessuna uscita')))
     elif b["pausa"] or (b["ripresa_da"] and b["settimane"] <= 2):
         tipo = "ripresa"
         prima = b["prima"] or b["ref"]
         partenza = prima * (0.6 if (b["pausa"] or 0) < 28 else 0.5)
         volume = partenza if b["pausa"] else min(max(b["ref"] * CRESCITA, prima * 0.5), max(prima * 0.85, b["ref"]))
         tetto = max(volume, b["tetto"])
-        perche.append(f"Dopo una pausa di {b['pausa']} giorni si riparte dal {60 if b['pausa'] < 28 else 50}% del volume di prima." if b["pausa"]
-                      else f"Le uscite sono riprese da poco ({b['ripresa_da'].day} {analisi.MESI[b['ripresa_da'].month - 1]}): per due settimane solo sedute facili.")
+        perche.append(tr("Dopo una pausa di {} giorni si riparte dal {}% del volume di prima.", b['pausa'], 60 if b['pausa'] < 28 else 50) if b["pausa"]
+                      else tr("Le uscite sono riprese da poco ({} {}): per due settimane solo sedute facili.", b['ripresa_da'].day, analisi.MESI[b['ripresa_da'].month - 1]))
         n = None
     else:
         n, tetto, volume = None, b["tetto"], b["ref"]
@@ -672,19 +673,19 @@ def ideale(d: dict, lunedi: date) -> dict:
         manca = (gara["data"] - lunedi).days if gara else None
         if qui:
             tipo, volume = "gara", b["ref"] * quota_gara
-            perche.append(f"È la settimana di {qui[0]['nome']}: volume circa a metà e riposo il giorno prima.")
+            perche.append(tr("È la settimana di {}: volume circa a metà e riposo il giorno prima.", qui[0]['nome']))
         elif gara and manca <= 14 and quota_gara < 0.97:
             tipo, volume = "avvicinamento", b["ref"] * quota_gara
-            perche.append(f"{gara['nome']} è vicina: il volume scende al {round(quota_gara * 100)}% del solito, per arrivarci con meno fatica.")
+            perche.append(tr("{} è vicina: il volume scende al {}% del solito, per arrivarci con meno fatica.", gara['nome'], round(quota_gara * 100)))
         elif lunghe:
             tipo, volume = "ripresa", b["ref"] * quota_gara
-            perche.append(f"Settimana di recupero dopo {lunghe[-1]['nome']}: poco volume e niente intensità.")
+            perche.append(tr("Settimana di recupero dopo {}: poco volume e niente intensità.", lunghe[-1]['nome']))
         elif regole["scarico"]:
             tipo, volume = "scarico", b["ref"] * SCARICO
             perche.append(regole["scarico"])
         elif b["di_fila"] >= 3 and b["ref"] >= 120 * MIN and not (manca is not None and manca <= 21):
             tipo, volume = "scarico", b["ref"] * SCARICO
-            perche.append(f"Dopo {b['di_fila']} settimane piene di fila, una leggera: circa un terzo di volume in meno e niente intensità.")
+            perche.append(tr("Dopo {} settimane piene di fila, una leggera: circa un terzo di volume in meno e niente intensità.", b['di_fila']))
         else:
             tipo = "costruzione"
             tsb = d["tsb"].get(lunedi.isoformat())
@@ -693,11 +694,11 @@ def ideale(d: dict, lunedi: date) -> dict:
                 crescita = min(crescita, 1 + regole["crescita"])
             if tsb is not None and tsb < -20:
                 crescita = 1.0
-                perche.append(f"All'inizio della settimana la fatica era alta (equilibrio {round(tsb)}): il volume non sale.")
+                perche.append(tr("All'inizio della settimana la fatica era alta (equilibrio {}): il volume non sale.", round(tsb)))
             elif regole["perche_crescita"]:
-                perche.append(f"Si parte da {tempo(b['ref'])} a settimana, il tuo volume recente. {regole['perche_crescita']}")
+                perche.append(tr("Si parte da {} a settimana, il tuo volume recente. {}", tempo(b['ref']), regole['perche_crescita']))
             else:
-                perche.append(f"Si parte da {tempo(b['ref'])} a settimana, il tuo volume recente, e si cresce al massimo del {round((crescita - 1) * 100)}%.")
+                perche.append(tr("Si parte da {} a settimana, il tuo volume recente, e si cresce al massimo del {}%.", tempo(b['ref']), round((crescita - 1) * 100)))
             volume = b["ref"] * crescita
     if regole["ore_max_s"] and volume > regole["ore_max_s"]:
         volume = float(regole["ore_max_s"])
@@ -798,18 +799,18 @@ def ideale(d: dict, lunedi: date) -> dict:
                         lavoro_libero -= secondi_duri(nuova["struttura"])
                 nuova = nuova or crea(x, s, "lungo" if posti[x] == "lungo" and durata >= LUNGO_MINIMO else "facile", durata, contesto)
                 if inizio and s == "corsa" and not base:
-                    nuova["perche"] = "Facile e breve. Alternare corsa e cammino va benissimo: conta uscire, non il passo."
+                    nuova["perche"] = tr("Facile e breve. Alternare corsa e cammino va benissimo: conta uscire, non il passo.")
                 sedute.append(nuova)
     q0 = sum(s["tipo"] in DURE for s in sedute) + sum(p["dura"] for p in fissi)
     if tipo in ("gara", "avvicinamento") and any(s["tipo"] in DURE for s in sedute):
-        perche.append("Un breve tratto intenso resta: ridurre il volume funziona se l'intensità non sparisce.")
+        perche.append(tr("Un breve tratto intenso resta: ridurre il volume funziona se l'intensità non sparisce."))
 
     previsto = sum(s["durata_s"] for s in sedute)
     obiettivo = min(volume, previsto + totale_fisso) if sedute or totale_fisso else 0
     if totale_fisso > volume * 1.02 and di_resistenza:
-        perche.append(f"Ciò che hai scritto a mano vale {tempo(totale_fisso)}, più del previsto: il coach non aggiunge altro.")
+        perche.append(tr("Ciò che hai scritto a mano vale {}, più del previsto: il coach non aggiunge altro.", tempo(totale_fisso)))
     elif volume - (previsto + totale_fisso) > max(20 * MIN, 0.15 * volume) and not inizio:
-        perche.append(f"Con i giorni e la durata massima che hai scelto si arriva a {tempo(previsto + totale_fisso)}: va bene così, il resto non si aggiunge altrove.")
+        perche.append(tr("Con i giorni e la durata massima che hai scelto si arriva a {}: va bene così, il resto non si aggiunge altrove.", tempo(previsto + totale_fisso)))
     if not fermo and "forza" not in regole["sospesi"]:
         _aggiungi_forza(d, lunedi, preferenze, tipo, inizio, sedute, fissi, occupati, no_proposte, dure_fisse, turno)
     sedute.sort(key=lambda s: s["data"])
@@ -875,7 +876,7 @@ def _su_misura(d: dict, lunedi: date, prog: dict) -> dict:
     preferenze, regole, atleta, oggi = d["preferenze"], d.get("regole") or REGOLE_VUOTE, d["atleta"], d["oggi"]
     sport = [s for s in RESISTENZA if s in preferenze["sport"]]
     attivi = [s for s in sport if s not in regole["sospesi"]]
-    fermo = regole["fermo"] or (None if attivi else "Tutti gli sport che hai scelto sono in pausa per il dolore segnalato: niente sedute finché non scende.")
+    fermo = regole["fermo"] or (None if attivi else tr("Tutti gli sport che hai scelto sono in pausa per il dolore segnalato: niente sedute finché non scende."))
     sport = attivi or sport
     affid, b = affidabilita(d, min(lunedi, oggi), sport), riferimento(d["attivita"], lunedi, sport)
     settimana = [lunedi + g(i) for i in range(7)]
@@ -919,28 +920,28 @@ def _su_misura(d: dict, lunedi: date, prog: dict) -> dict:
     tsb = d["tsb"].get(lunedi.isoformat())
     if qui:
         tipo, misura = "gara", quota_gara
-        perche.append(f"È la settimana di {qui[0]['nome']}: volume circa a metà e riposo il giorno prima.")
+        perche.append(tr("È la settimana di {}: volume circa a metà e riposo il giorno prima.", qui[0]['nome']))
     elif gara and manca <= 14 and quota_gara < 0.97:
         tipo, misura = "avvicinamento", quota_gara
-        perche.append(f"{gara['nome']} è vicina: il volume scende al {round(quota_gara * 100)}% del solito, per arrivarci con meno fatica.")
+        perche.append(tr("{} è vicina: il volume scende al {}% del solito, per arrivarci con meno fatica.", gara['nome'], round(quota_gara * 100)))
     elif lunghe_corse:
         tipo, misura = "ripresa", quota_gara
-        perche.append(f"Settimana di recupero dopo {lunghe_corse[-1]['nome']}: poco volume e niente intensità.")
+        perche.append(tr("Settimana di recupero dopo {}: poco volume e niente intensità.", lunghe_corse[-1]['nome']))
     elif appena:
         tipo, misura = "ripresa", 0.75
-        perche.append(f"Settimana dopo {appena['nome']}: sedute facili e un po' più corte, per recuperare davvero.")
+        perche.append(tr("Settimana dopo {}: sedute facili e un po' più corte, per recuperare davvero.", appena['nome']))
     elif regole["scarico"]:
         tipo, misura = "scarico", SCARICO
         perche.append(regole["scarico"])
     elif pausa and not nuovo:
         tipo, misura = "ripresa", 0.85 if pausa < 28 else 0.75
-        perche.append(f"Sono {pausa} giorni senza uscite: le sedute ripartono un po' più corte del tuo solito e solo facili. In due settimane si torna a regime.")
+        perche.append(tr("Sono {} giorni senza uscite: le sedute ripartono un po' più corte del tuo solito e solo facili. In due settimane si torna a regime.", pausa))
     elif b["ripresa_da"] and b["settimane"] <= 1 and not nuovo:
         tipo, misura = "ripresa", 0.95
-        perche.append("Seconda settimana dopo la pausa: durate quasi normali, ancora niente intensità.")
+        perche.append(tr("Seconda settimana dopo la pausa: durate quasi normali, ancora niente intensità."))
     elif prog["assorbe"] and b["di_fila"] >= 2 and ritmo["volte"] >= 2.5 and ritmo["volume"] >= 120 * MIN:
         tipo, misura = "scarico", 0.85
-        perche.append("Quarta settimana del ciclo: un po' meno tempo e niente intensità. È qui che il corpo mette a frutto le tre precedenti.")
+        perche.append(tr("Quarta settimana del ciclo: un po' meno tempo e niente intensità. È qui che il corpo mette a frutto le tre precedenti."))
     else:
         tipo, misura = "costruzione", 1.0
 
@@ -952,7 +953,7 @@ def _su_misura(d: dict, lunedi: date, prog: dict) -> dict:
     n = min(n, volute)
     if tipo == "costruzione" and ritmo["volte"] and n > ritmo["picco"] and n > 1:  # una cosa per volta: o una seduta in più, o sedute più lunghe
         normale.update({s: min(max(v["tipica_s"], SEDUTA_MINIMA + 5 * MIN), limite) for s, v in note.items()})
-        perche.append("Rispetto alle ultime settimane c'è una seduta in più: per questo le altre restano alla durata solita.")
+        perche.append(tr("Rispetto alle ultime settimane c'è una seduta in più: per questo le altre restano alla durata solita."))
     if tipo in ("gara", "avvicinamento", "scarico") and n >= 4:
         n -= 1
 
@@ -983,7 +984,7 @@ def _su_misura(d: dict, lunedi: date, prog: dict) -> dict:
     if tipo == "costruzione":
         ferma = tsb is not None and tsb < -20
         if ferma:
-            perche.append(f"All'inizio della settimana la fatica era alta (equilibrio {round(tsb)}): il volume non sale.")
+            perche.append(tr("All'inizio della settimana la fatica era alta (equilibrio {}): il volume non sale.", round(tsb)))
         cresce = 0.0 if ferma else min(crescita, 0.06 if prudente else 0.10)
         volume = min(max(abitudine * (1 + cresce), abitudine + (10 * MIN if cresce else 0)), max(pieno, abitudine))
         volume = max(volume, n * medio) if not ferma else volume  # una seduta in più, di durata normale
@@ -1007,7 +1008,7 @@ def _su_misura(d: dict, lunedi: date, prog: dict) -> dict:
         focus = [t for t, _ in prog["focus"]]
         rientro = prog["n"] == 1 and ritmo["vuote"] >= 2
         if rientro and focus and tipo == "costruzione":
-            perche.append("Vieni da settimane quasi vuote: la prima resta tutta facile, dalla seconda arriva la seduta intensa.")
+            perche.append(tr("Vieni da settimane quasi vuote: la prima resta tutta facile, dalla seconda arriva la seduta intensa."))
         if not dolce and focus and not rientro:
             q0 = 1 if n_tutte >= 3 or tipo != "costruzione" or (prog["n"] > 1 if n_tutte == 2 else prog["nel_giro"] % 2 == 0) else 0
             lunga_viva = bool(gara) and prog["nome"] == "Preparare la gara" and gara["distanza_m"] >= 15_000 and prog["in_fase"] % 2 == 0 and tipo == "costruzione"
@@ -1056,8 +1057,8 @@ def _su_misura(d: dict, lunedi: date, prog: dict) -> dict:
                         voluto = "soglia"
                     tetto_lavoro = min(lavoro_libero, (10 * MIN if tipo == "gara" else 20 * MIN if prudente else 40 * MIN) * regole["lavoro"])
                     di_prova = prog["prova"] and tipo == "costruzione" and not any(y["formato"] == "prova" for y in sedute)
-                    nuova = crea(x, s, voluto, durata, {**contesto, "forme": {**contesto["forme"], "soglia": "prova"}} if di_prova else contesto, tetto_lavoro, f"È la seduta che conta di più in questa fase: allena {prog['allena']}." if tipo == "costruzione" and not di_prova
-                                 else "Serve un punto fermo: la rifarai fra qualche settimana e il confronto dirà se il programma funziona." if di_prova else "")
+                    nuova = crea(x, s, voluto, durata, {**contesto, "forme": {**contesto["forme"], "soglia": "prova"}} if di_prova else contesto, tetto_lavoro, tr("È la seduta che conta di più in questa fase: allena {}.", prog['allena']) if tipo == "costruzione" and not di_prova
+                                 else tr("Serve un punto fermo: la rifarai fra qualche settimana e il confronto dirà se il programma funziona.") if di_prova else "")
                     if nuova:
                         lavoro_libero -= secondi_duri(nuova["struttura"])
                 if not nuova:
@@ -1070,7 +1071,7 @@ def _su_misura(d: dict, lunedi: date, prog: dict) -> dict:
                 sedute.append(nuova)
     dure = sum(s["tipo"] in DURE for s in sedute) + sum(p["dura"] for p in fissi)
     if tipo in ("gara", "avvicinamento") and any(s["tipo"] in DURE for s in sedute):
-        perche.append("Un breve tratto intenso resta: ridurre il volume funziona se l'intensità non sparisce.")
+        perche.append(tr("Un breve tratto intenso resta: ridurre il volume funziona se l'intensità non sparisce."))
     partenza = [] if fermo else _partenza(note, normale, sport, ritmo, nuovo, regole, (atleta.get("minuti") or 0) * MIN)
     if not fermo:
         perche += partenza
@@ -1079,7 +1080,7 @@ def _su_misura(d: dict, lunedi: date, prog: dict) -> dict:
 
     previsto = sum(s["durata_s"] for s in sedute)
     if totale_fisso > volume * 1.02 and di_resistenza:
-        perche.append(f"Ciò che hai scritto a mano vale {tempo(totale_fisso)}, più del previsto: il coach non aggiunge altro.")
+        perche.append(tr("Ciò che hai scritto a mano vale {}, più del previsto: il coach non aggiunge altro.", tempo(totale_fisso)))
     if not fermo and "forza" not in regole["sospesi"]:
         _aggiungi_forza(d, lunedi, preferenze, tipo, nuovo, sedute, fissi, occupati, no_proposte, dure_fisse, turno)
     sedute.sort(key=lambda s: s["data"])
@@ -1090,20 +1091,20 @@ def _su_misura(d: dict, lunedi: date, prog: dict) -> dict:
 def _partenza(note: dict, normale: dict, sport: list[str], ritmo: dict, nuovo: bool, regole: dict, dichiarata: float) -> list[str]:
     """Da dove vengono le durate: ciò che il coach ha capito guardando le uscite."""
     if nuovo:
-        return [f"Garmin non ha ancora abbastanza uscite: parto da ciò che mi hai detto ({_quante(regole['base']['volte'], 'seduta', 'sedute')} da {regole['base']['minuti']} min), con un po' meno per prudenza." if regole["base"]
-                else "Garmin non ha ancora abbastanza uscite per conoscere le tue durate: si parte breve e facile, e dopo due uscite per sport il piano si regola su quelle."]
-    nomi = {"corsa": "di corsa", "bici": "in bici", "nuoto": "a nuoto", "cammino": "a piedi"}
+        return [tr("Garmin non ha ancora abbastanza uscite: parto da ciò che mi hai detto ({} da {} min), con un po' meno per prudenza.", _quante(regole['base']['volte'], 'seduta', 'sedute'), regole['base']['minuti']) if regole["base"]
+                else tr("Garmin non ha ancora abbastanza uscite per conoscere le tue durate: si parte breve e facile, e dopo due uscite per sport il piano si regola su quelle.")]
+    nomi = {"corsa": tr("di corsa"), "bici": tr("in bici"), "nuoto": tr("a nuoto"), "cammino": tr("a piedi")}
     if not note:
         return []
-    voci = [f"{nomi[s]} {tempo(v['tipica_s'])} (la più lunga {tempo(v['lunga_s'])})" for s, v in note.items()]
-    esito = [f"Le tue uscite di solito durano {_elenco(voci)}: le sedute partono da lì."]
+    voci = [tr("{} {} (la più lunga {})", nomi[s], tempo(v['tipica_s']), tempo(v['lunga_s'])) for s, v in note.items()]
+    esito = [tr("Le tue uscite di solito durano {}: le sedute partono da lì.", _elenco(voci))]
     if nuovi := [s for s in sport if s not in note]:
-        esito.append(f"{_elenco([nomi[s].capitalize() for s in nuovi])} non vedo ancora abbastanza uscite: lì si comincia da {tempo(cinque(normale[nuovi[0]]))}.")
+        esito.append(tr("{} non vedo ancora abbastanza uscite: lì si comincia da {}.", _elenco([nomi[s].capitalize() for s in nuovi]), tempo(cinque(normale[nuovi[0]]))))
     if corte := [s for s in note if s != "nuoto" and dichiarata >= 1.3 * note[s]["tipica_s"]]:
         solo_corsa = corte == ["corsa"]
-        esito.append(f"Mi hai detto {tempo(dichiarata)} a seduta: {_elenco([nomi[s] for s in corte])} ci si avvicina poco per volta" + (", perché lì il corpo si abitua più lentamente." if solo_corsa else ", più in fretta in bici che di corsa, dove l'impatto è maggiore." if {"corsa", "bici"} <= {*corte} else "."))
+        esito.append(tr("Mi hai detto {} a seduta: {} ci si avvicina poco per volta", tempo(dichiarata), _elenco([nomi[s] for s in corte])) + (tr(", perché lì il corpo si abitua più lentamente.") if solo_corsa else tr(", più in fretta in bici che di corsa, dove l'impatto è maggiore.") if {"corsa", "bici"} <= {*corte} else "."))
     if ritmo["vuote"] >= 2:
-        esito.append(f"Nelle ultime 8 settimane {ritmo['vuote']} sono vuote: per questo le sedute aumentano una alla volta, ma non partono più corte del tuo solito.")
+        esito.append(tr("Nelle ultime 8 settimane {} sono vuote: per questo le sedute aumentano una alla volta, ma non partono più corte del tuo solito.", ritmo['vuote']))
     return esito
 
 
@@ -1213,63 +1214,63 @@ def segnali(d: dict) -> list[dict]:
     if sento and (sento.get("energia") or sento.get("dolore") is not None or sento.get("sintomi")):
         energia, dolore = sento.get("energia"), sento.get("dolore") or 0
         if sento.get("sintomi"):
-            voce("sensazioni", "attenzione", "Hai segnalato un sintomo da far vedere", 3)
+            voce("sensazioni", "attenzione", tr("Hai segnalato un sintomo da far vedere"), 3)
         elif dolore >= 4:
-            voce("sensazioni", "attenzione", f"Hai segnalato dolore {dolore} su 10", 3)
+            voce("sensazioni", "attenzione", tr("Hai segnalato dolore {} su 10", dolore), 3)
         elif energia is not None and energia <= 2:
-            voce("sensazioni", "attenzione", f"Dici di avere {'pochissime' if energia == 1 else 'poche'} energie", 2 if energia == 1 else 1)
+            voce("sensazioni", "attenzione", tr("Dici di avere {} energie", tr('pochissime') if energia == 1 else tr('poche')), 2 if energia == 1 else 1)
         elif energia is not None:
-            voce("sensazioni", "bene" if energia >= 4 else "neutro", {3: "Dici di stare così così", 4: "Dici di stare bene", 5: "Dici di avere molte energie"}[energia])
+            voce("sensazioni", "bene" if energia >= 4 else "neutro", {3: tr("Dici di stare così così"), 4: tr("Dici di stare bene"), 5: tr("Dici di avere molte energie")}[energia])
 
     hrv, basso, alto = leggi("hrv_ms", 0), leggi("hrv_base_min", 0), leggi("hrv_base_max", 0)
     prima, ultime = solito("hrv_ms"), [v for i in range(7) if (v := leggi("hrv_ms", i)) is not None]
     scesa = len(prima) >= 14 and len(ultime) >= 4 and mean(ultime) < mean(prima) - stdev(prima)
     if hrv is None:
-        voce("hrv", "assente", "HRV di stanotte: dato assente")
+        voce("hrv", "assente", tr("HRV di stanotte: dato assente"))
     elif basso and alto:
-        fascia = f"fascia di Garmin {round(basso)}–{round(alto)}"
+        fascia = tr("fascia di Garmin {}–{}", round(basso), round(alto))
         if hrv < basso:
-            voce("hrv", "attenzione", f"HRV {round(hrv)} ms, sotto la {fascia}", 1)
+            voce("hrv", "attenzione", tr("HRV {} ms, sotto la {}", round(hrv), fascia), 1)
         elif scesa:
-            voce("hrv", "attenzione", f"HRV {round(hrv)} ms, ma la media di 7 giorni è scesa sotto il tuo solito", 1)
+            voce("hrv", "attenzione", tr("HRV {} ms, ma la media di 7 giorni è scesa sotto il tuo solito", round(hrv)), 1)
         elif hrv > alto:
-            voce("hrv", "neutro", f"HRV {round(hrv)} ms, sopra la {fascia}: insolita, non per forza un vantaggio")
+            voce("hrv", "neutro", tr("HRV {} ms, sopra la {}: insolita, non per forza un vantaggio", round(hrv), fascia))
         else:
-            voce("hrv", "bene", f"HRV {round(hrv)} ms, dentro la {fascia}")
+            voce("hrv", "bene", tr("HRV {} ms, dentro la {}", round(hrv), fascia))
     elif len(prima) >= 14:
         sotto = scesa or hrv < mean(prima) - stdev(prima)
-        voce("hrv", "attenzione" if sotto else "bene", f"HRV {round(hrv)} ms, {'sotto il' if sotto else 'in linea con il'} tuo solito ({round(mean(prima))})", 1)
+        voce("hrv", "attenzione" if sotto else "bene", tr("HRV {} ms, {} tuo solito ({})", round(hrv), tr('sotto il') if sotto else tr('in linea con il'), round(mean(prima))), 1)
     else:
-        voce("hrv", "neutro", f"HRV {round(hrv)} ms: mancano ancora notti per un confronto")
+        voce("hrv", "neutro", tr("HRV {} ms: mancano ancora notti per un confronto", round(hrv)))
 
     riposo, prima = leggi("fc_riposo", 0), solito("fc_riposo")
     if riposo is None:
-        voce("fc_riposo", "assente", "Battito a riposo di oggi: dato assente")
+        voce("fc_riposo", "assente", tr("Battito a riposo di oggi: dato assente"))
     elif len(prima) < 7:
-        voce("fc_riposo", "neutro", f"Battito a riposo {round(riposo)}: mancano ancora giorni per un confronto")
+        voce("fc_riposo", "neutro", tr("Battito a riposo {}: mancano ancora giorni per un confronto", round(riposo)))
     else:
         m, diff = median(prima), riposo - median(prima)
         stato = "attenzione" if diff >= 5 else "neutro" if diff >= 3 else "bene"
-        voce("fc_riposo", stato, f"Battito a riposo {round(riposo)}, " + (f"{round(diff)} sopra il tuo solito" if diff >= 3 else f"in linea con il tuo solito ({round(m)})"
-             if diff > -3 else f"sotto il tuo solito ({round(m)})"), 1)
+        voce("fc_riposo", stato, tr("Battito a riposo {}, ", round(riposo)) + (tr("{} sopra il tuo solito", round(diff)) if diff >= 3 else tr("in linea con il tuo solito ({})", round(m))
+             if diff > -3 else tr("sotto il tuo solito ({})", round(m))), 1)
 
     sonno, prima = leggi("sonno_s", 0), solito("sonno_s")
     if sonno is None:
-        voce("sonno", "assente", "Sonno di stanotte: dato assente")
+        voce("sonno", "assente", tr("Sonno di stanotte: dato assente"))
     else:
         m = mean(prima) if len(prima) >= 7 else None
         poco = sonno < 6 * 3600 or (m is not None and sonno < 0.8 * m)
         stato = "attenzione" if poco else "bene" if sonno >= 7 * 3600 or (m and sonno >= 0.95 * m) else "neutro"
-        coda = f", il tuo solito è {tempo(m)}" if m else ""
-        voce("sonno", stato, f"Sonno {tempo(sonno)}{coda}", 2 if sonno < 4.5 * 3600 else 1)
+        coda = tr(", il tuo solito è {}", tempo(m)) if m else ""
+        voce("sonno", stato, tr("Sonno {}{}", tempo(sonno), coda), 2 if sonno < 4.5 * 3600 else 1)
 
     tsb = d["tsb"].get(a.isoformat())
     if tsb is None or d["giorni_storico"] < 42:
-        voce("tsb", "assente", "Freschezza: servono 6 settimane di storico con la frequenza cardiaca" if d["giorni_storico"] < 42 else "Freschezza: non calcolabile senza frequenza cardiaca")
+        voce("tsb", "assente", tr("Freschezza: servono 6 settimane di storico con la frequenza cardiaca") if d["giorni_storico"] < 42 else tr("Freschezza: non calcolabile senza frequenza cardiaca"))
     else:
         numero = f"{'+' if round(tsb) > 0 else '−' if round(tsb) < 0 else ''}{abs(round(tsb))}"
         stato = "attenzione" if tsb < -20 else "neutro" if tsb < -10 else "bene"
-        voce("tsb", stato, f"Freschezza {numero}: " + ("fatica alta" if tsb < -20 else "fatica un po' sopra il solito" if tsb < -10 else "fatica sotto controllo"), 2 if tsb < -35 else 1)
+        voce("tsb", stato, tr("Freschezza {}: ", numero) + (tr("fatica alta") if tsb < -20 else tr("fatica un po' sopra il solito") if tsb < -10 else tr("fatica sotto controllo")), 2 if tsb < -35 else 1)
 
     ieri = [r for r in d["attivita"] if r["giorno"] == a - g(1) and not r.get("virtuale")]
     allenati = {r["giorno"] for r in d["attivita"] if not r.get("virtuale") and (r["durata_s"] or 0) >= SEDUTA_MINIMA}
@@ -1277,20 +1278,20 @@ def segnali(d: dict) -> list[dict]:
     while a - g(fila + 1) in allenati:
         fila += 1
     if not allenati:
-        voce("ieri", "assente", "Carico di ieri: nessuna attività scaricata")
+        voce("ieri", "assente", tr("Carico di ieri: nessuna attività scaricata"))
     elif not ieri:
-        voce("ieri", "bene", "Ieri nessun allenamento registrato")
+        voce("ieri", "bene", tr("Ieri nessun allenamento registrato"))
     else:
         carichi = [r["carico"] for r in ieri if r.get("carico") is not None]
-        peso = f"carico {round(sum(carichi))}" if carichi else tempo(sum(r["durata_s"] or 0 for r in ieri))
+        peso = tr("carico {}", round(sum(carichi))) if carichi else tempo(sum(r["durata_s"] or 0 for r in ieri))
         if any(dura(r) for r in ieri):
-            voce("ieri", "attenzione", f"Ieri uscita impegnativa, {peso}", 1)
+            voce("ieri", "attenzione", tr("Ieri uscita impegnativa, {}", peso), 1)
         elif fila >= 4:
-            voce("ieri", "attenzione", f"{fila} giorni di allenamento di fila", 1)
+            voce("ieri", "attenzione", tr("{} giorni di allenamento di fila", fila), 1)
         elif any(dura(r) is None for r in ieri):
-            voce("ieri", "neutro", f"Ieri {peso}, senza frequenza cardiaca: l'intensità non si conosce")
+            voce("ieri", "neutro", tr("Ieri {}, senza frequenza cardiaca: l'intensità non si conosce", peso))
         else:
-            voce("ieri", "neutro" if fila >= 2 else "bene", f"Ieri uscita moderata, {peso}")
+            voce("ieri", "neutro" if fila >= 2 else "bene", tr("Ieri uscita moderata, {}", peso))
     return voci
 
 
@@ -1311,15 +1312,15 @@ def attenua(s: dict, n: int, contesto: dict) -> dict | None:
     if n == 1:
         if s["tipo"] in DURE:
             ridotta = crea(giorno, s["sport"], s["tipo"], max(cinque(durata * 0.85), 30 * MIN), contesto, secondi_duri(s["struttura"]) * 0.7,
-                           "Un segnale consiglia prudenza: stesso tipo di seduta, con meno ripetute.")
+                           tr("Un segnale consiglia prudenza: stesso tipo di seduta, con meno ripetute."))
             if ridotta:
                 return ridotta
-            return crea(giorno, s["sport"], "facile", max(cinque(min(durata, 40 * MIN)), SEDUTA_MINIMA), contesto, perche="Un segnale consiglia prudenza: oggi niente intensità.")
+            return crea(giorno, s["sport"], "facile", max(cinque(min(durata, 40 * MIN)), SEDUTA_MINIMA), contesto, perche=tr("Un segnale consiglia prudenza: oggi niente intensità."))
         corta = max(cinque(durata * 0.8), min(durata, SEDUTA_MINIMA))
-        return crea(giorno, s["sport"], s["tipo"], corta, contesto, perche="Un segnale consiglia prudenza: stessa uscita, un po' più corta.")
+        return crea(giorno, s["sport"], s["tipo"], corta, contesto, perche=tr("Un segnale consiglia prudenza: stessa uscita, un po' più corta."))
     if s["tipo"] in DURE or s["tipo"] == "lungo":
-        return crea(giorno, s["sport"], "facile", max(cinque(min(durata, 40 * MIN)), min(durata, SEDUTA_MINIMA)), contesto, perche="Più segnali insieme: oggi solo un'uscita facile e breve.")
-    return crea(giorno, s["sport"], "recupero", max(cinque(min(durata * 0.7, 30 * MIN)), min(durata, SEDUTA_MINIMA)), contesto, perche="Più segnali insieme: oggi basta muoversi piano, oppure riposare.")
+        return crea(giorno, s["sport"], "facile", max(cinque(min(durata, 40 * MIN)), min(durata, SEDUTA_MINIMA)), contesto, perche=tr("Più segnali insieme: oggi solo un'uscita facile e breve."))
+    return crea(giorno, s["sport"], "recupero", max(cinque(min(durata * 0.7, 30 * MIN)), min(durata, SEDUTA_MINIMA)), contesto, perche=tr("Più segnali insieme: oggi basta muoversi piano, oppure riposare."))
 
 
 # --- La settimana reale -------------------------------------------------------------------------
@@ -1398,9 +1399,9 @@ def settimana(d: dict, lunedi: date) -> dict:
     if prima_del_taglio > resto + 60:
         proposte = _taglia(proposte, resto, contesto)
         if svolto and proposte:
-            perche.append("Hai già fatto più del previsto: le prossime sedute sono più corte.")
+            perche.append(tr("Hai già fatto più del previsto: le prossime sedute sono più corte."))
         elif svolto and prima_del_taglio:
-            perche.append("Tra uscite fatte e sedute in calendario la settimana è già piena: il coach non aggiunge altro.")
+            perche.append(tr("Tra uscite fatte e sedute in calendario la settimana è già piena: il coach non aggiunge altro."))
 
     # Il lungo già fatto, o già in calendario, non si ripete.
     lungo = next((s for s in p0["sedute"] if s["tipo"] == "lungo"), None)
@@ -1409,7 +1410,7 @@ def settimana(d: dict, lunedi: date) -> dict:
                     and (r["durata_s"] or 0) >= max(0.85 * lungo["durata_s"], 1.15 * altre.get(r["giorno"].isoformat(), 0))}
     lunghe = lunghe_fatte | {date.fromisoformat(s["data"]) for s in fisse if s["tipo"] == "lungo" and s["stato"] != "saltata"} | {p["giorno"] for p in p0["fissi"] if p["lunga"]}
     if lunghe:
-        proposte = [_facile(s, contesto, "Il lungo di questa settimana c'è già: qui basta un'uscita facile.") if s["tipo"] == "lungo" else s for s in proposte]
+        proposte = [_facile(s, contesto, tr("Il lungo di questa settimana c'è già: qui basta un'uscita facile.")) if s["tipo"] == "lungo" else s for s in proposte]
 
     dure = {r["giorno"] for r in d["attivita"] if lunedi - g(1) <= r["giorno"] <= a and _forse_dura(r)}
     # Una seduta intensa svolta come da programma vale come intensa anche se il battito non lo conferma.
@@ -1445,10 +1446,10 @@ def settimana(d: dict, lunedi: date) -> dict:
 
     scontri = sorted(x for x in dure_fisse if x + g(1) in dure_fisse)
     if scontri:
-        perche.append(f"In calendario ci sono due sedute intense di fila, {GIORNI[scontri[0].weekday()]} e {GIORNI[(scontri[0].weekday() + 1) % 7]}: meglio lasciare un giorno in mezzo.")
+        perche.append(tr("In calendario ci sono due sedute intense di fila, {} e {}: meglio lasciare un giorno in mezzo.", GIORNI[scontri[0].weekday()], GIORNI[(scontri[0].weekday() + 1) % 7]))
     saltate = sum(s["stato"] == "saltata" for s in fisse)
     if saltate:
-        perche.append(f"{'Una seduta saltata resta saltata' if saltate == 1 else 'Le sedute saltate restano saltate'}: il tempo perso non si somma ai giorni dopo.")
+        perche.append(tr("{}: il tempo perso non si somma ai giorni dopo.", tr('Una seduta saltata resta saltata') if saltate == 1 else tr('Le sedute saltate restano saltate')))
 
     sedute = sorted([*fisse, *riconosciute, *proposte], key=lambda s: (s["data"], s["tipo"] == "forza"))
     return {"p0": p0, "inizio": lunedi, "fine": fine, "sedute": sedute, "fatte": fatte, "svolte": svolte, "piani": piani, "perche": perche, "contesto": contesto, "sospesi": (d.get("regole") or REGOLE_VUOTE)["sospesi"],
@@ -1467,7 +1468,7 @@ def _entro_tempo(s: dict, massimo: int, contesto: dict) -> dict | None:
         return None
     giorno, tipo = date.fromisoformat(s["data"]), "facile" if s["tipo"] == "lungo" and durata < LUNGO_MINIMO else s["tipo"]
     return (crea(giorno, s["sport"], tipo, durata, contesto, secondi_duri(s["struttura"]) * durata / s["durata_s"], s["perche"] if tipo == s["tipo"] else "")
-            or crea(giorno, s["sport"], "facile", durata, contesto, perche="Il tempo è poco per un lavoro intenso fatto bene: meglio un'uscita facile."))
+            or crea(giorno, s["sport"], "facile", durata, contesto, perche=tr("Il tempo è poco per un lavoro intenso fatto bene: meglio un'uscita facile.")))
 
 
 def _taglia(proposte: list[dict], resto: float, contesto: dict) -> list[dict]:
@@ -1519,7 +1520,7 @@ def _intensita(proposte: list[dict], q: int, vietati: set[date], lunghe: set[dat
             prese.add(giorno(s))
             voluti.remove(s["tipo"])
         else:
-            esito[s["chiave"]] = _facile(s, contesto, "Vicino c'è già un giorno impegnativo: qui serve un'uscita facile.")
+            esito[s["chiave"]] = _facile(s, contesto, tr("Vicino c'è già un giorno impegnativo: qui serve un'uscita facile."))
     if len(prese) < q and voluti and p0["sedute"]:
         lavoro = max((secondi_duri(s["struttura"]) for s in p0["sedute"]), default=0)
         totale = sum(s["durata_s"] for s in proposte) + altro_s
@@ -1529,7 +1530,7 @@ def _intensita(proposte: list[dict], q: int, vietati: set[date], lunghe: set[dat
             if s["tipo"] != "facile" or s["sport"] == "cammino" or not va_bene(giorno(s)):
                 continue
             tipo = "soglia" if voluti[0] == "ritmo_gara" and s["sport"] != "corsa" else voluti[0]
-            spostata = crea(giorno(s), s["sport"], tipo, s["durata_s"], contesto, min(lavoro, contesto.get("quota", QUOTA_DURA) * totale), "Prende il posto della seduta intensa che questa settimana non c'è stata, senza aggiungere tempo.")
+            spostata = crea(giorno(s), s["sport"], tipo, s["durata_s"], contesto, min(lavoro, contesto.get("quota", QUOTA_DURA) * totale), tr("Prende il posto della seduta intensa che questa settimana non c'è stata, senza aggiungere tempo."))
             if spostata:
                 esito[s["chiave"]] = spostata
                 prese.add(giorno(s))
@@ -1543,26 +1544,26 @@ def _in_testa(s: dict) -> str:
     if s.get("testa"):
         return s["testa"]
     nome = {
-        "facile": {"corsa": "di corsa facile", "bici": "in bici, facile", "nuoto": "di nuoto facile", "cammino": "di cammino"},
-        "lungo": {"corsa": "di corsa lunga", "bici": "in bici, uscita lunga", "nuoto": "di nuoto, seduta lunga", "cammino": "di cammino lungo"},
-        "recupero": {"corsa": "di corsa pianissimo", "bici": "in bici, pianissimo", "nuoto": "di nuoto sciolto", "cammino": "di passeggiata"},
+        "facile": {"corsa": tr("di corsa facile"), "bici": tr("in bici, facile"), "nuoto": tr("di nuoto facile"), "cammino": tr("di cammino")},
+        "lungo": {"corsa": tr("di corsa lunga"), "bici": tr("in bici, uscita lunga"), "nuoto": tr("di nuoto, seduta lunga"), "cammino": tr("di cammino lungo")},
+        "recupero": {"corsa": tr("di corsa pianissimo"), "bici": tr("in bici, pianissimo"), "nuoto": tr("di nuoto sciolto"), "cammino": tr("di passeggiata")},
     }.get(s["tipo"], {}).get(s["sport"])
     if s["tipo"] == "forza":
-        return f"Riposo, oppure {tempo(s['durata_s'])} di forza"
+        return tr("Riposo, oppure {} di forza", tempo(s['durata_s']))
     if nome:
         return f"{tempo(s['durata_s'])} {nome}"
-    sport = {"corsa": " di corsa", "bici": " in bici", "nuoto": " a nuoto"}.get(s["sport"], "")
+    sport = {"corsa": tr(" di corsa"), "bici": tr(" in bici"), "nuoto": tr(" a nuoto")}.get(s["sport"], "")
     n = sum((b["zona"] or 0) >= 3 for b in s["struttura"])
     if not n:
         return s["titolo"]
     minuti = tempo(next(b["durata_s"] for b in s["struttura"] if (b["zona"] or 0) >= 3))
-    return {"soglia": f"Soglia{sport}, {n} volte {minuti}", "ripetute": f"Ripetute{sport}, {n} volte {minuti}", "ritmo_gara": f"Ritmo gara{sport}, {n} volte {minuti}"}[s["tipo"]]
+    return {"soglia": tr("Soglia{}, {} volte {}", sport, n, minuti), "ripetute": tr("Ripetute{}, {} volte {}", sport, n, minuti), "ritmo_gara": tr("Ritmo gara{}, {} volte {}", sport, n, minuti)}[s["tipo"]]
 
 
 def decisione(d: dict, w: dict, voci: list[dict]) -> dict:
     """Che cosa fare oggi. `w` è la settimana che contiene oggi; le proposte di oggi vengono sostituite da quelle adattate."""
     a, iso = d["oggi"], d["oggi"].isoformat()
-    esito = {"data": iso, "consiglio": "riposo", "titolo": "Oggi riposo", "perche": [], "seduta": None, "fatto": False, "attivita_id": None, "a_mano": False}
+    esito = {"data": iso, "consiglio": "riposo", "titolo": tr("Oggi riposo"), "perche": [], "seduta": None, "fatto": False, "attivita_id": None, "a_mano": False}
     fatte = [r for r in w["fatte"] if r["giorno"] == a and (r["durata_s"] or 0) >= 10 * MIN]
     gara_oggi = next((x for x in d["gare"] if x["data"] == a), None)
     gara_domani = next((x for x in d["gare"] if x["data"] == a + g(1)), None)
@@ -1571,25 +1572,25 @@ def decisione(d: dict, w: dict, voci: list[dict]) -> dict:
 
     if w["p0"]["fermo"]:  # viene prima di tutto, anche di una gara o di un'uscita già fatta
         restano = [p for p in w["p0"]["fissi"] if p["giorno"] >= a and p["id"] not in w["svolte"]] or [s for s in w["sedute"] if s["data"] >= iso and s["stato"] == "in_calendario"] or gara_oggi or gara_domani
-        esito.update(titolo="Per ora ci si ferma", fatto=bool(fatte), attivita_id=max(fatte, key=lambda r: r["durata_s"])["id"] if fatte else None)
-        esito["perche"] += [w["p0"]["fermo"], *(["Ciò che è già in calendario può aspettare: rimandalo."] if restano else []), "Quando cambia qualcosa, dimmelo qui: riparto con calma da dove sei."]
+        esito.update(titolo=tr("Per ora ci si ferma"), fatto=bool(fatte), attivita_id=max(fatte, key=lambda r: r["durata_s"])["id"] if fatte else None)
+        esito["perche"] += [w["p0"]["fermo"], *([tr("Ciò che è già in calendario può aspettare: rimandalo.")] if restano else []), tr("Quando cambia qualcosa, dimmelo qui: riparto con calma da dove sei.")]
         return esito
     if fatte:
         r = max(fatte, key=lambda r: r["durata_s"])
         nomi = _elenco([x["nome"] for x in fatte])
         totale = f"{tempo(sum(x['durata_s'] for x in fatte))}"
-        esito.update(titolo="Per oggi basta così", fatto=True, attivita_id=r["id"])
-        esito["perche"].append(f"Hai già fatto {nomi}, {totale}." if not gara_oggi else f"{gara_oggi['nome']} è fatta. Da adesso conta solo recuperare.")
+        esito.update(titolo=tr("Per oggi basta così"), fatto=True, attivita_id=r["id"])
+        esito["perche"].append(tr("Hai già fatto {}, {}.", nomi, totale) if not gara_oggi else tr("{} è fatta. Da adesso conta solo recuperare.", gara_oggi['nome']))
         if any(dura(x) for x in fatte):
-            esito["perche"].append("È stata un'uscita impegnativa: domani niente intensità.")
+            esito["perche"].append(tr("È stata un'uscita impegnativa: domani niente intensità."))
         else:
-            esito["perche"].append("Il recupero fa parte dell'allenamento: il resto della settimana ne tiene già conto.")
+            esito["perche"].append(tr("Il recupero fa parte dell'allenamento: il resto della settimana ne tiene già conto."))
         return esito
     if gara_oggi:
-        esito.update(consiglio="intenso", titolo=f"Oggi c'è {gara_oggi['nome']}")
-        esito["perche"] += [f"{_migliaia(gara_oggi['distanza_m'])} km. Riscaldamento breve, primi chilometri con calma."]
+        esito.update(consiglio="intenso", titolo=tr("Oggi c'è {}", gara_oggi['nome']))
+        esito["perche"] += [tr("{} km. Riscaldamento breve, primi chilometri con calma.", _migliaia(gara_oggi['distanza_m']))]
         if negativi:
-            esito["perche"].append(f"{negativi[0]}. Parti con prudenza e decidi strada facendo.")
+            esito["perche"].append(tr("{}. Parti con prudenza e decidi strada facendo.", negativi[0]))
         return esito
 
     oggi_ = [s for s in w["sedute"] if s["data"] == iso and s["stato"] in ("proposta", "in_calendario")]
@@ -1603,24 +1604,24 @@ def decisione(d: dict, w: dict, voci: list[dict]) -> dict:
                   "distanza_m": a_mano.get("distanza_m"), "zona": zona_di("soglia" if e_dura else "facile", (d["soglie"] or {}).get(a_mano["sport"])) if a_mano["sport"] in RESISTENZA and not e_dura else None,
                   "struttura": [], "perche": a_mano.get("note") or "", "sensazione": SENSAZIONE[tipo], "dettaglio": "", "stato": "in_calendario", "pianificato_id": a_mano["id"], "svolta_id": None}
     if gara_domani:
-        esito.update(titolo="Oggi riposo, domani si gareggia")
-        esito["perche"].append(f"Domani c'è {gara_domani['nome']}: niente di ciò che fai oggi può migliorarla, la stanchezza sì che può rovinarla.")
+        esito.update(titolo=tr("Oggi riposo, domani si gareggia"))
+        esito["perche"].append(tr("Domani c'è {}: niente di ciò che fai oggi può migliorarla, la stanchezza sì che può rovinarla.", gara_domani['nome']))
         if seduta:
-            esito["perche"].append(f"In calendario c'è «{seduta['titolo']}»: meglio saltarla.")
+            esito["perche"].append(tr("In calendario c'è «{}»: meglio saltarla.", seduta['titolo']))
         return esito
     if seduta is None:
         x = w["p0"]
         if not d["ha_storico"]:
-            esito["perche"].append("Per proposte tue servono le prime attività: intanto la settimana mostra un inizio dolce.")
+            esito["perche"].append(tr("Per proposte tue servono le prime attività: intanto la settimana mostra un inizio dolce."))
         elif a.weekday() not in d["preferenze"]["giorni"]:
-            esito["perche"].append(f"{GIORNI[a.weekday()].capitalize()} non è tra i tuoi giorni di allenamento.")
+            esito["perche"].append(tr("{} non è tra i tuoi giorni di allenamento.", tr(GIORNI[a.weekday()]).capitalize()))
         elif a in x["no_proposte"]:
-            esito["perche"].append("Dopo una gara i primi giorni servono a recuperare.")
+            esito["perche"].append(tr("Dopo una gara i primi giorni servono a recuperare."))
         else:
-            esito["perche"].append("La settimana prevede almeno un giorno libero tra le sedute: è nel recupero che il corpo si adatta.")
+            esito["perche"].append(tr("La settimana prevede almeno un giorno libero tra le sedute: è nel recupero che il corpo si adatta."))
         prossima = next((s for s in w["sedute"] if s["data"] > iso and s["stato"] in ("proposta", "in_calendario")), None)
         if prossima:
-            esito["perche"].append(f"Prossima seduta: {prossima['titolo'][0].lower() + prossima['titolo'][1:]}, {GIORNI[date.fromisoformat(prossima['data']).weekday()]}.")
+            esito["perche"].append(tr("Prossima seduta: {}, {}.", minuscola(tr(prossima['titolo'])), GIORNI[date.fromisoformat(prossima['data']).weekday()]))
         return esito
 
     if seduta["stato"] == "proposta" and seduta["tipo"] == "facile" and allarmi(voci, True) >= 2:
@@ -1640,26 +1641,26 @@ def decisione(d: dict, w: dict, voci: list[dict]) -> dict:
         elif corta:
             corta = {**corta, "stato": "in_calendario", "pianificato_id": seduta["pianificato_id"], "chiave": seduta["chiave"]}
         if corta is None:
-            esito.update(consiglio="facile", titolo=f"{tempo(minuti_oggi)} di mobilità")
-            esito["perche"] += [f"Con {tempo(minuti_oggi)} non ci sta una seduta utile: bastano movimenti lenti, o una camminata.", f"«{seduta['titolo']}» si salta senza recuperarla."]
+            esito.update(consiglio="facile", titolo=tr("{} di mobilità", tempo(minuti_oggi)))
+            esito["perche"] += [tr("Con {} non ci sta una seduta utile: bastano movimenti lenti, o una camminata.", tempo(minuti_oggi)), tr("«{}» si salta senza recuperarla.", seduta['titolo'])]
             return esito
-        esito["perche"].append(f"Hai {tempo(minuti_oggi)}: «{seduta['titolo']}» diventa più corta, senza recuperare domani.")
+        esito["perche"].append(tr("Hai {}: «{}» diventa più corta, senza recuperare domani.", tempo(minuti_oggi), seduta['titolo']))
         seduta, ridotta = corta, True
     e_dura = seduta["tipo"] in DURE
     n = max(allarmi(voci, e_dura), 3 if seduta["sport"] in w["sospesi"] else 0)
     if seduta["sport"] in w["sospesi"] and not negativi:
-        negativi = [f"{'La' if seduta['sport'] in ('corsa', 'bici', 'forza') else 'Il'} {seduta['sport']} è in pausa per il dolore segnalato"]
+        negativi = [tr("{} {} è in pausa per il dolore segnalato", tr('La') if seduta['sport'] in ('corsa', 'bici', 'forza') else tr('Il'), seduta['sport'])]
     if a_mano:
         esito["seduta"] = seduta
         if n >= 3:
-            esito.update(consiglio="riposo", titolo="Oggi meglio riposare")
-            esito["perche"].append(f"{'; '.join(negativi)}. «{a_mano['titolo']}» può aspettare.")
+            esito.update(consiglio="riposo", titolo=tr("Oggi meglio riposare"))
+            esito["perche"].append(tr("{}. «{}» può aspettare.", '; '.join(negativi), a_mano['titolo']))
         elif n:
-            esito.update(consiglio="facile", titolo=f"{a_mano['titolo']}, ma con prudenza")
-            esito["perche"].append(f"{'; '.join(negativi)}. " + ("Meglio un'uscita facile e breve." if n == 2 or e_dura else "Accorciala di un quarto e resta sul facile."))
+            esito.update(consiglio="facile", titolo=tr("{}, ma con prudenza", a_mano['titolo']))
+            esito["perche"].append(f"{'; '.join(negativi)}. " + (tr("Meglio un'uscita facile e breve.") if n == 2 or e_dura else tr("Accorciala di un quarto e resta sul facile.")))
         else:
             esito.update(consiglio="intenso" if e_dura else "normale" if seduta["tipo"] in ("lungo", "forza") else "facile", titolo=a_mano["titolo"])
-            esito["perche"].append("È l'allenamento che hai scritto in calendario.")
+            esito["perche"].append(tr("È l'allenamento che hai scritto in calendario."))
         _coda_assenti(esito, assenti)
         return esito
     nuova = attenua(seduta, n, w["contesto"])
@@ -1672,9 +1673,9 @@ def decisione(d: dict, w: dict, voci: list[dict]) -> dict:
         w["sedute"][:] = _entro_quota(w["sedute"], w["altro_s"], sum(secondi_duri(s["struttura"]) for s in in_calendario), w["contesto"])
         nuova = next((s for s in w["sedute"] if s["data"] == iso and s["stato"] == "proposta" and s["tipo"] != "forza"), nuova) if nuova else None
     if nuova is None:
-        esito.update(titolo="Oggi meglio riposare")
+        esito.update(titolo=tr("Oggi meglio riposare"))
         esito["perche"].append(f"{'; '.join(negativi)}." if negativi else "")
-        esito["perche"].append(f"Era prevista «{seduta['titolo']}»: si salta senza recuperarla.")
+        esito["perche"].append(tr("Era prevista «{}»: si salta senza recuperarla.", seduta['titolo']))
         esito["perche"] = [x for x in esito["perche"] if x]
         return esito
     if nuova is not seduta and seduta["stato"] == "in_calendario":
@@ -1682,24 +1683,24 @@ def decisione(d: dict, w: dict, voci: list[dict]) -> dict:
     esito.update(seduta=nuova, titolo=_in_testa(nuova),
                  consiglio="intenso" if nuova["tipo"] in DURE else "normale" if nuova["tipo"] == "lungo" else "facile")
     if n:
-        esito["perche"].append(f"{'; '.join(negativi)}: rispetto a «{seduta['titolo']}» di {tempo(seduta['durata_s'])}, oggi " + ("un po' meno." if n == 1 else "solo un'uscita leggera."))
+        esito["perche"].append(tr("{}: rispetto a «{}» di {}, oggi ", '; '.join(negativi), seduta['titolo'], tempo(seduta['durata_s'])) + (tr("un po' meno.") if n == 1 else tr("solo un'uscita leggera.")))
     else:
         if not ridotta:
             esito["perche"].append(nuova["perche"])
         presenti = [v for v in voci if v["stato"] in ("bene", "neutro") and v["chiave"] != "ieri"]
         if negativi:  # solo il carico di ieri
-            esito["perche"].append(f"{negativi[0]}: per questo oggi non c'è intensità.")
+            esito["perche"].append(tr("{}: per questo oggi non c'è intensità.", negativi[0]))
         elif presenti:
-            esito["perche"].append("Nessun segnale contrario tra quelli disponibili." if assenti else "Nessun segnale contrario questa mattina.")
+            esito["perche"].append(tr("Nessun segnale contrario tra quelli disponibili.") if assenti else tr("Nessun segnale contrario questa mattina."))
     _coda_assenti(esito, assenti)
     return esito
 
 
 def _coda_assenti(esito: dict, assenti: list[dict]) -> None:
-    nomi = {"hrv": "HRV", "fc_riposo": "battito a riposo", "sonno": "sonno", "tsb": "freschezza"}
+    nomi = {"hrv": "HRV", "fc_riposo": tr("battito a riposo"), "sonno": "sonno", "tsb": "freschezza"}
     mancano = [nomi[v["chiave"]] for v in assenti if v["chiave"] in nomi]
     if len(mancano) >= 2:
-        esito["perche"].append(f"Mancano {_elenco(mancano)}: decidi anche in base a come ti senti.")
+        esito["perche"].append(tr("Mancano {}: decidi anche in base a come ti senti.", _elenco(mancano)))
 
 
 # --- Tutto insieme ---------------------------------------------------------------------------------------

@@ -10,8 +10,30 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from statistics import median
 
-from strade import (CICLABILE, DIFFICILE, GALLERIA, IPPOVIA, MINORE, PAVIMENTATO, PEDONALE, PIAZZA, PONTE, PRIMARIA, SCALE, SECONDARIA, SENTIERO,
-                    SERVIZIO, STERRATA, STERRATO, TERZIARIA, Quote, Rete, metri_unita, unita)
+from lingua import tr, virgola
+from strade import (
+    CICLABILE,
+    DIFFICILE,
+    GALLERIA,
+    IPPOVIA,
+    MINORE,
+    PAVIMENTATO,
+    PEDONALE,
+    PIAZZA,
+    PONTE,
+    PRIMARIA,
+    SCALE,
+    SECONDARIA,
+    SENTIERO,
+    SERVIZIO,
+    STERRATA,
+    STERRATO,
+    TERZIARIA,
+    Quote,
+    Rete,
+    metri_unita,
+    unita,
+)
 
 # k = metri in piano che costano quanto un metro di salita. A piedi 8 (regola di Naismith, riveduta da Scarf);
 # in bici 15 è una stima prudente, perché la discesa restituisce solo in parte.
@@ -153,7 +175,7 @@ def esplorato(rete: Rete, usati: list[int], x: float, y: float, raggio_m: float,
             totali[s] += rete.metri[e]
             fatti[s] += rete.metri[e] if usati[e] else 0
     return {"raggio_m": raggio_m, "quota": sum(fatti) / sum(totali) if sum(totali) else None, "strade_m": round(sum(totali)), "percorse_m": round(sum(fatti)),
-            "direzioni": [{"nome": VENTI[i], "strade_m": round(totali[i]), "percorse_m": round(fatti[i])} for i in range(8)]}
+            "direzioni": [{"nome": tr(VENTI[i]), "strade_m": round(totali[i]), "percorse_m": round(fatti[i])} for i in range(8)]}
 
 
 def terreno_percorso(rete: Rete, usati: list[int]) -> dict | None:
@@ -672,11 +694,11 @@ def battezza(p: dict, tipo: str, x0: float, y0: float, usati: set[str], meta: st
     candidati = sorted((l for l in p["luoghi"] if l["nome"] and l["tipo"] in PESO_LUOGO), key=lambda l: -PESO_LUOGO[l["tipo"]] - 3 * math.hypot(l["x"] - x0, l["y"] - y0) / lontano)
     forme = []
     if meta:
-        forme.append(f"Fino alla stazione {re.sub(r'^stazione( ferroviaria)?( di)? ', '', meta, flags=re.I)}" if p["meta"]["stazione"] else f"Fino a {meta}")
+        forme.append(tr("Fino alla stazione {}", re.sub(r'^stazione( ferroviaria)?( di)? ', '', meta, flags=re.I)) if p["meta"]["stazione"] else tr("Fino a {}", meta))
     for l in candidati:
-        forme.append({"variante": f"Variante da {l['nome']}", "sfida": f"Il giro lungo di {l['nome']}", "natura": f"Il verde di {l['nome']}", "destinazione": f"Verso {l['nome']}"}.get(tipo, f"Anello di {l['nome']}"))
-    articolo = f"a {vento}"
-    forme += [{"variante": f"Variante {articolo}", "sfida": f"Giro lungo {articolo}", "natura": f"Il verde {articolo}", "destinazione": f"Traversata {articolo}"}.get(tipo, f"Anello {articolo}")]
+        forme.append({"variante": tr("Variante da {}", l['nome']), "sfida": tr("Il giro lungo di {}", l['nome']), "natura": tr("Il verde di {}", l['nome']), "destinazione": tr("Verso {}", l['nome'])}.get(tipo, tr("Anello di {}", l['nome'])))
+    articolo = tr("a {}", vento)
+    forme += [{"variante": tr("Variante {}", articolo), "sfida": tr("Giro lungo {}", articolo), "natura": tr("Il verde {}", articolo), "destinazione": tr("Traversata {}", articolo)}.get(tipo, tr("Anello {}", articolo))]
     for t in forme:
         if t not in usati:
             usati.add(t)
@@ -689,11 +711,12 @@ def battezza(p: dict, tipo: str, x0: float, y0: float, usati: set[str], meta: st
 
 
 def _km(m: float) -> str:
-    return f"{m / 1000:.1f} km".replace(".", ",") if m >= 950 else f"{round(m / 50) * 50} m"
+    return virgola(f"{m / 1000:.1f} km") if m >= 950 else f"{round(m / 50) * 50} m"
 
 
 def _elenco(voci: list[str]) -> str:
-    return voci[0] if len(voci) == 1 else f"{', '.join(voci[:-1])} e {voci[-1]}"
+    voci = [tr(v) for v in voci]
+    return voci[0] if len(voci) == 1 else tr("{} e {}", ', '.join(voci[:-1]), voci[-1])
 
 
 def descrivi(p: dict, rete: Rete) -> str:
@@ -706,20 +729,20 @@ def descrivi(p: dict, rete: Rete) -> str:
     vie = [n for n, l in strade_.most_common(3) if l > max(250, m * 0.05)]
     nomi = list(dict.fromkeys(l["nome"] for l in sorted(p["luoghi"], key=lambda l: -PESO_LUOGO.get(l["tipo"], 0))[:6] if l["nome"] and l["tipo"] in PESO_LUOGO))[:3]
     if nomi:
-        frasi.append(f"Tocca {_elenco(nomi)}.")
+        frasi.append(tr("Tocca {}.", _elenco(nomi)))
     if vie:
-        frasi.append(f"Tratti principali: {_elenco(vie)}.")
+        frasi.append(tr("Tratti principali: {}.", _elenco(vie)))
     if p["verde"] >= 0.25:
-        frasi.append(f"{_km(p['verde'] * m)} tra boschi, prati o parchi.")
+        frasi.append(tr("{} tra boschi, prati o parchi.", _km(p['verde'] * m)))
     if p["acqua"] >= 0.12:
-        frasi.append(f"{_km(p['acqua'] * m)} vicino all'acqua.")
+        frasi.append(tr("{} vicino all'acqua.", _km(p['acqua'] * m)))
     belvedere = [l for l in p["luoghi"] if l["tipo"] == "belvedere"]
     if belvedere:
-        frasi.append("Passa da un punto panoramico segnato sulla mappa." if len(belvedere) == 1 else f"Passa da {len(belvedere)} punti panoramici segnati sulla mappa.")
+        frasi.append(tr("Passa da un punto panoramico segnato sulla mappa.") if len(belvedere) == 1 else tr("Passa da {} punti panoramici segnati sulla mappa.", len(belvedere)))
     if p["trafficate_m"] >= 200:
-        frasi.append(f"Attenzione: {_km(p['trafficate_m'])} su strade principali o provinciali.")
+        frasi.append(tr("Attenzione: {} su strade principali o provinciali.", _km(p['trafficate_m'])))
     if not frasi:
-        frasi.append("Strade secondarie e tranquille, senza luoghi particolari segnati sulla mappa.")
+        frasi.append(tr("Strade secondarie e tranquille, senza luoghi particolari segnati sulla mappa."))
     return " ".join(frasi)
 
 
@@ -727,20 +750,20 @@ def perche(p: dict, tipo: str, tipica_m: float | None, base: dict | None, pesi: 
     """Le ragioni concrete della proposta, la prima è la principale."""
     voci = []
     if tipo == "variante" and base:
-        voci.append(f"Parte come «{base['nome']}», poi dopo {_km(base['da_m'])} cambia strada: {_km(p['nuovi_m'])} mai percorsi.")
+        voci.append(tr("Parte come «{}», poi dopo {} cambia strada: {} mai percorsi.", base['nome'], _km(base['da_m']), _km(p['nuovi_m'])))
     elif p["nuovo"] >= 0.995:
-        voci.append("Nessuno di questi tratti compare nelle tue uscite.")
+        voci.append(tr("Nessuno di questi tratti compare nelle tue uscite."))
     elif p["nuovi_m"] >= 100:
-        voci.append(f"{_km(p['nuovi_m'])} su {_km(p['distanza_m'])} mai percorsi.")
+        voci.append(tr("{} su {} mai percorsi.", _km(p['nuovi_m']), _km(p['distanza_m'])))
     if tipica_m:
         scarto = p["distanza_m"] / tipica_m - 1
-        voci.append("Lunghezza simile alle tue uscite abituali." if abs(scarto) <= 0.12 else f"{abs(round(scarto * 100))}% più {'lungo' if scarto > 0 else 'corto'} della tua uscita tipica.")
+        voci.append(tr("Lunghezza simile alle tue uscite abituali.") if abs(scarto) <= 0.12 else tr("{}% più {} della tua uscita tipica.", abs(round(scarto * 100)), tr('lungo') if scarto > 0 else tr('corto')))
     if tipo == "natura":
-        voci.append(f"{round(p['natura'] * 100)}% nel verde o vicino all'acqua.")
+        voci.append(tr("{}% nel verde o vicino all'acqua.", round(p['natura'] * 100)))
     gusti = caratteri(p, tipica_m or p["distanza_m"])
     concordi = [GUSTI[k][2 if v > 0 else 3] for k, v in pesi.items() if abs(v) >= 0.12 and gusti[k] * v > 0.05]
     if concordi:
-        voci.append(f"In linea con i tuoi giudizi: {_elenco(concordi[:2])}.")
+        voci.append(tr("In linea con i tuoi giudizi: {}.", _elenco(concordi[:2])))
     return voci
 
 
@@ -851,9 +874,9 @@ def completa(p: dict, ric: Ricerca, tipica_m: float | None, pesi: dict[str, floa
     p["descrizione"] = descrivi(p, ric.rete)
     p["perche"] = perche(p, p["tipo"], tipica_m, p.get("base"), pesi)
     if (p.get("meta") or {}).get("stazione"):
-        p["perche"].append("Arriva a una stazione: per tornare controlla gli orari dei treni.")
+        p["perche"].append(tr("Arriva a una stazione: per tornare controlla gli orari dei treni."))
     elif p["forma"] == "linea":
-        p["perche"].append("Arrivo lontano dalla partenza: serve un modo per tornare.")
+        p["perche"].append(tr("Arrivo lontano dalla partenza: serve un modo per tornare."))
 
 
 def _mete(ric: Ricerca, centro: float, da: float, a: float, caso: random.Random) -> list[tuple[int, str, bool]]:

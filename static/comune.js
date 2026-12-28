@@ -1,7 +1,8 @@
 // Funzioni condivise da tutte le pagine.
+import { inglese, LOCALE, tr } from "./lingua.js";
 
 export const SPORT = {
-  corsa: "Corsa", bici: "Bici", nuoto: "Nuoto", cammino: "Cammino", forza: "Forza", altro: "Altro",
+  corsa: tr("Corsa"), bici: tr("Bici"), nuoto: tr("Nuoto"), cammino: tr("Cammino"), forza: tr("Forza"), altro: tr("Altro"),
 };
 export const ASSENTE = "—";
 const stile = getComputedStyle(document.documentElement);
@@ -41,10 +42,10 @@ export async function api(percorso, { metodo = "GET", dati, segnale } = {}) {
     });
   } catch (errore) {
     if (errore.name === "AbortError") throw errore;
-    throw new Error("L'app è spenta. Riaprila con Avvia.command e ricarica la pagina.");
+    throw new Error(tr("L'app è spenta. Riaprila con Avvia.command e ricarica la pagina."));
   }
   const corpo = await risposta.json().catch(() => ({}));
-  if (!risposta.ok) throw new Error(corpo.errore ?? "Qualcosa è andato storto.");
+  if (!risposta.ok) throw new Error(corpo.errore ?? tr("Qualcosa è andato storto."));
   return corpo;
 }
 
@@ -65,7 +66,9 @@ export function mostraAvviso(el) {
 // --- Formati ---------------------------------------------------------------
 
 export const numero = (v, decimali = 0) =>
-  v == null || !Number.isFinite(v) ? ASSENTE : v.toLocaleString("it-IT", { minimumFractionDigits: decimali, maximumFractionDigits: decimali, useGrouping: "always" }).replace(/^-(?=[0,]+$)/, "");
+  v == null || !Number.isFinite(v) ? ASSENTE : v.toLocaleString(LOCALE, { minimumFractionDigits: decimali, maximumFractionDigits: decimali, useGrouping: "always" }).replace(/^-(?=[0,]+$)/, "");
+/** Il numero scritto in un campo. La virgola è il segno dei decimali; in inglese, prima di tre cifre, separa le migliaia (e così il punto in italiano, se `migliaia`). */
+export const numeroScritto = (t, migliaia = false) => Number(t.trim().replace(inglese ? /,(?=\d{3}(\D|$))/g : migliaia ? /\.(?=\d{3}$)/ : /$^/, "").replace(",", "."));
 export const conUnita = (v, unita, decimali = 0) => (v == null ? ASSENTE : `${numero(v, decimali)} ${unita}`);
 export const km = (m, decimali = 2) => (m == null ? ASSENTE : `${numero(m / 1000, decimali)} km`);
 
@@ -87,15 +90,15 @@ export function ritmo(ms, sport) {
   if (!ms) return { valore: ASSENTE, unita: "" };
   if (sport === "corsa" || sport === "cammino") return { valore: tempo(1000 / ms), unita: "/km" };
   if (sport === "nuoto") return { valore: tempo(100 / ms), unita: "/100 m" };
-  return { valore: numero(ms * 3.6, 1), unita: "km/h" };
+  return { valore: numero(ms * 3.6, 1), unita: tr("km/h") };
 }
 export const ritmoTesto = (ms, sport) => { const r = ritmo(ms, sport); return `${r.valore} ${r.unita}`.trim(); };
 
 /** Una data "2026-12-27" vale come giorno locale, non UTC. */
 export const comeData = (iso) => new Date(iso.length === 10 ? `${iso}T00:00:00` : iso);
 export const data = (iso, opzioni = { day: "numeric", month: "short", year: "numeric" }) =>
-  iso ? comeData(iso).toLocaleDateString("it-IT", opzioni) : ASSENTE;
-export const ora = (iso) => (iso ? comeData(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : ASSENTE);
+  iso ? comeData(iso).toLocaleDateString(LOCALE, opzioni) : ASSENTE;
+export const ora = (iso) => (iso ? comeData(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }) : ASSENTE);
 export const isoGiorno = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // --- Mattoni ---------------------------------------------------------------
@@ -106,7 +109,7 @@ let spiegazioni;
 /** Pulsante "?" che apre formula, dati usati e limiti di un indice. */
 export function perche(chiave) {
   return h("button.perche", {
-    type: "button", "aria-label": "Come si calcola",
+    type: "button", "aria-label": tr("Come si calcola"),
     onclick: async (e) => {
       e.preventDefault(); e.stopPropagation();
       try {
@@ -116,8 +119,8 @@ export function perche(chiave) {
       if (!s) return;
       const finestra = h("dialog", { onclose: () => finestra.remove(), onclick: (ev) => ev.target === finestra && finestra.close() },
         h("h2", s.titolo), h("p.tenue", { style: { marginTop: "8px" } }, s.breve),
-        h("dl", [["Formula", s.formula], ["Dati usati", s.dati], ["Limiti", s.limiti]].map(([t, v]) => h("div", h("dt", t), h("dd", v)))),
-        h("button.bottone", { onclick: () => finestra.close() }, "Chiudi"));
+        h("dl", [[tr("Formula"), s.formula], [tr("Dati usati"), s.dati], [tr("Limiti"), s.limiti]].map(([t, v]) => h("div", h("dt", t), h("dd", v)))),
+        h("button.bottone", { onclick: () => finestra.close() }, tr("Chiudi")));
       document.body.append(finestra);
       finestra.showModal();
     },
@@ -172,7 +175,7 @@ export function miniatura(punti, colore, lato = 64) {
 
 /** Opzioni di base coerenti: assi discreti, tooltip leggibile. Unire con ...baseGrafico(). */
 export function baseGrafico() {
-  const testo = { color: token("testo-2"), fontFamily: "Archivo", fontSize: 12 };
+  const testo = { color: token("testo-2"), fontFamily: tr("Archivo"), fontSize: 12 };
   return {
     animation: !movimentoRidotto, animationDuration: 700, animationEasing: "cubicOut",
     textStyle: testo,

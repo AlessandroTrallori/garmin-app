@@ -16,6 +16,7 @@ import segmenti
 from analisi import _s, numero
 from api_analisi import Storico, _corpo, storico
 from archivio import ErroreApp
+from lingua import tr, virgola
 
 api = Blueprint("segmenti", __name__)
 
@@ -224,7 +225,7 @@ def elenco():
         try:
             quale = int(quale)
         except ValueError:
-            raise ErroreApp("L'attività indicata non è valida.") from None
+            raise ErroreApp(tr("L'attività indicata non è valida.")) from None
     s, salvati = storico(), _elenco_salvati()
     trovati, mancano = _passaggi(s, salvati, quale)
     voci = []
@@ -255,19 +256,19 @@ def dettaglio(codice: int):
 def _tratto(c: dict) -> tuple[int, float, float]:
     codice, da, a = c.get("attivita_id"), numero(c.get("da_m")), numero(c.get("a_m"))
     if isinstance(codice, bool) or not isinstance(codice, int):
-        raise ErroreApp("Manca l'attività da cui prendere il tratto.")
+        raise ErroreApp(tr("Manca l'attività da cui prendere il tratto."))
     if da is None or a is None or da < 0 or a > 1e7:
-        raise ErroreApp("L'inizio e la fine del tratto non sono validi.")
+        raise ErroreApp(tr("L'inizio e la fine del tratto non sono validi."))
     if a <= da:
-        raise ErroreApp("La fine del tratto deve venire dopo l'inizio.")
+        raise ErroreApp(tr("La fine del tratto deve venire dopo l'inizio."))
     return codice, float(da), float(a)
 
 
 def _nome(v: object) -> str:
     if not isinstance(v, str) or not (nome := " ".join(v.split())):
-        raise ErroreApp("Dai un nome al segmento.")
+        raise ErroreApp(tr("Dai un nome al segmento."))
     if len(nome) > NOME_MASSIMO:
-        raise ErroreApp(f"Il nome è troppo lungo: al massimo {NOME_MASSIMO} caratteri.")
+        raise ErroreApp(tr("Il nome è troppo lungo: al massimo {} caratteri.", NOME_MASSIMO))
     return nome
 
 
@@ -275,7 +276,7 @@ def _prepara(s: Storico, codice: int, da: float, a: float) -> dict:
     """Riferimento e passaggi già trovati di un tratto non ancora salvato."""
     r = s.per_id.get(codice)
     if r is None:
-        raise ErroreApp("Questa attività non c'è più.")
+        raise ErroreApp(tr("Questa attività non c'è più."))
     with archivio.database() as db:
         riga = db.execute("SELECT length(dati) FROM tracce WHERE id = ? AND stato = 'ok'", (codice,)).fetchone()
     chiave = (str(archivio.FILE_DB), codice, riga[0] if riga else None, round(da), round(a))
@@ -285,7 +286,7 @@ def _prepara(s: Storico, codice: int, da: float, a: float) -> dict:
             return _anteprime[chiave]
     flussi, _ = _leggi_flussi(codice)
     if not flussi:
-        raise ErroreApp("Questa attività non ha una traccia: per un segmento serve un percorso GPS.")
+        raise ErroreApp(tr("Questa attività non ha una traccia: per un segmento serve un percorso GPS."))
     dati = {**segmenti.riferimento(flussi, da, a, r["sport"]), "gruppo": _gruppo(r)}
     voce = {"dati": dati, "sport": r["sport"], "attivita_id": codice, "ricerca": segmenti.Ricerca(dati, r["sport"]), "passaggi": {}}
     with _lucchetto:
@@ -347,7 +348,7 @@ def nuovo():
         db.execute("BEGIN IMMEDIATE")
         uguale = db.execute("SELECT nome FROM segmenti WHERE attivita_id = ? AND ABS(da_m - ?) < 5 AND ABS(a_m - ?) < 5", (codice, dati["da_m"], dati["a_m"])).fetchone()
         if uguale:
-            raise ErroreApp(f"Questo tratto è già tra i segmenti: «{uguale['nome']}».")
+            raise ErroreApp(tr("Questo tratto è già tra i segmenti: «{}».", uguale['nome']))
         nuovo_id = db.execute("INSERT INTO segmenti(nome, sport, attivita_id, da_m, a_m, dati, creato_il) VALUES (?,?,?,?,?,?,?)", riga).lastrowid
         # I passaggi visti nell'anteprima non si cercano di nuovo.
         db.executemany("INSERT INTO passaggi(segmento_id, attivita_id, firma, dati) VALUES (?,?,?,?)",
@@ -424,9 +425,9 @@ def _suggerimenti(s: Storico, salvati: list[dict]) -> tuple[list[dict], int]:
         if not n or (p["tipo"] == "ripetuto" and n < 2 and not resto):
             return False
         gia.append((r["sport"], dati["rif"]))
-        volte, dove = f"{n} passaggi" if n > 1 else "un passaggio", f"{dati['da_m'] / 1000:.1f}".replace(".", ",")
-        motivo = f"{round(p['dislivello_m'])} m di salita, {volte}" if p["tipo"] == "salita" else volte
-        nome = f"{r['nome'][:50]}, {'salita ' if p['tipo'] == 'salita' else ''}dal km {dove}"
+        volte, dove = tr("{} passaggi", n) if n > 1 else tr("un passaggio"), virgola(f"{dati['da_m'] / 1000:.1f}")
+        motivo = tr("{} m di salita, {}", round(p['dislivello_m']), volte) if p["tipo"] == "salita" else volte
+        nome = tr("{}, {}dal km {}", r['nome'][:50], tr('salita ') if p['tipo'] == 'salita' else '', dove)
         scelti.append({
             "attivita_id": r["id"], "da_m": dati["da_m"], "a_m": dati["a_m"], "motivo": motivo, "tipo": p["tipo"], "sport": r["sport"], "nome": nome,
             **{k: dati[k] for k in ("distanza_m", "dislivello_m", "pendenza", "linea", "quota")}, "n": n,

@@ -77,9 +77,11 @@ def database() -> Iterator[sqlite3.Connection]:
 def prepara() -> None:
     with database() as db:
         db.executescript(SCHEMA)
-        # Colonna aggiunta dopo la prima versione: dice se un allenamento l'ha proposto il coach.
-        if "origine" not in {r["name"] for r in db.execute("PRAGMA table_info(pianificati)")}:
-            db.execute("ALTER TABLE pianificati ADD COLUMN origine TEXT")
+        # Colonne aggiunte dopo la prima versione: se un allenamento l'ha proposto il coach e in che lingua è scritto.
+        presenti = {r["name"] for r in db.execute("PRAGMA table_info(pianificati)")}
+        for colonna in ("origine", "lingua"):
+            if colonna not in presenti:
+                db.execute(f"ALTER TABLE pianificati ADD COLUMN {colonna} TEXT")
 
 
 def impacca(dati: object) -> bytes:

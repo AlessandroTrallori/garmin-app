@@ -17,6 +17,7 @@ import efficienza
 from analisi import _s
 from api_analisi import Storico, elenco_percorsi, storico
 from archivio import ErroreApp
+from lingua import tr
 
 api = Blueprint("efficienza", __name__)
 
@@ -248,21 +249,21 @@ def _risposta(s: Storico, pronti: dict[int, dict], sport: str, terreno: str | No
 
 @api.get("/efficienza")
 def leggi():
-    sport = api_analisi._scelta(request.args.get("sport") or "corsa", SPORT, "Sport")
+    sport = api_analisi._scelta(request.args.get("sport") or "corsa", SPORT, tr("Sport"))
     terreno, fc = request.args.get("terreno") or None, request.args.get("fc") or None
     if terreno is not None:
-        api_analisi._scelta(terreno, GRUPPI[sport], "Terreno")
+        api_analisi._scelta(terreno, GRUPPI[sport], tr("Terreno"))
     if fc is not None:
         try:
             fc = int(fc)
         except ValueError:
             fc = 0
         if not 80 <= fc <= 210:
-            raise ErroreApp("Il battito di riferimento deve essere un numero tra 80 e 210.")
+            raise ErroreApp(tr("Il battito di riferimento deve essere un numero tra 80 e 210."))
     try:
         percorso = int(request.args["percorso"]) if request.args.get("percorso") else None
     except ValueError:
-        raise ErroreApp("Percorso non valido.") from None
+        raise ErroreApp(tr("Percorso non valido.")) from None
     s, pronti = _aggiorna()
     mancanti = _firme(s).keys() - pronti.keys()
     if sport == "bici":  # i percorsi ripetuti dipendono anche dai calcoli generali

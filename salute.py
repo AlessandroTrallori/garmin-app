@@ -13,7 +13,9 @@ from datetime import date, timedelta
 from statistics import mean, median, stdev
 
 import coach
+import lingua
 from fonti_salute import FONTI, SOLIDITA  # noqa: F401  (li leggono le prove)
+from lingua import tr, virgola
 
 G = timedelta
 GIORNI = coach.GIORNI
@@ -59,9 +61,11 @@ def valore(x: float, metrica: str, differenza: bool = False) -> str:
     if unita == "ora" and not differenza:
         return ora(x)
     if unita == "ora":
-        return f"{round(x)} minuti"
-    n = f"{round(x):,}".replace(",", ".")
-    return f"{n} {'minuti' if unita == 'min' else 'punti' if unita == 'su 100' and differenza else unita}"
+        return tr("{} minuti", round(x))
+    n = f"{round(x):,}"
+    if lingua.attuale() == "it":
+        n = n.replace(",", ".")
+    return f"{n} {tr('minuti' if unita == 'min' else 'punti' if unita == 'su 100' and differenza else unita)}"
 
 
 def _al(x: float, passo: int) -> int:
@@ -193,17 +197,17 @@ def abitudine(p: Periodo, m: str) -> dict:
     c = confronta(prima, mese, m)
     esito["tendenza"] = c
     if len(mese) < MINIMO:
-        esito["frase"] = f"Servono almeno {MINIMO} giorni di misure sugli ultimi 28: ce ne sono {len(mese)}." if mese else "Garmin non ha fornito questo dato negli ultimi 28 giorni."
+        esito["frase"] = tr("Servono almeno {} giorni di misure sugli ultimi 28: ce ne sono {}.", MINIMO, len(mese)) if mese else tr("Garmin non ha fornito questo dato negli ultimi 28 giorni.")
     elif c is None:
-        esito["frase"] = f"Di solito {valore(mean(mese), m)}. Manca ancora un mese precedente con cui confrontarlo."
+        esito["frase"] = tr("Di solito {}. Manca ancora un mese precedente con cui confrontarlo.", valore(mean(mese), m))
     elif c["chiaro"]:
         if unita == "ora":
-            verso = "più tardi" if c["differenza"] > 0 else "più presto"
-            esito["frase"] = f"Cambiamento che dura: {valore(abs(c['differenza']), m, True)} {verso} rispetto alle 4 settimane prima."
+            verso = tr("più tardi") if c["differenza"] > 0 else tr("più presto")
+            esito["frase"] = tr("Cambiamento che dura: {} {} rispetto alle 4 settimane prima.", valore(abs(c['differenza']), m, True), verso)
         else:
-            esito["frase"] = f"Cambiamento che dura: {valore(abs(c['differenza']), m, True)} in {'più' if c['differenza'] > 0 else 'meno'} rispetto alle 4 settimane prima."
+            esito["frase"] = tr("Cambiamento che dura: {} in {} rispetto alle 4 settimane prima.", valore(abs(c['differenza']), m, True), tr('più') if c['differenza'] > 0 else tr('meno'))
     else:
-        esito["frase"] = "Stabile rispetto alle 4 settimane prima."
+        esito["frase"] = tr("Stabile rispetto alle 4 settimane prima.")
     # Una media a settimana, dalla più vecchia: mostra la tendenza senza il rumore dei singoli giorni.
     esito["settimane"] = [{"fine": (f := ultimo - G(7 * i)).isoformat(), "valore": _media(p.valori(m, f - G(6), f), 3)} for i in range(25, -1, -1)]
     while esito["settimane"] and esito["settimane"][0]["valore"] is None:
@@ -317,14 +321,14 @@ def relazioni(p: Periodo) -> tuple[list[dict], int]:
         d = mean(k[1] for k in ordinati[-terzo:]) - mean(k[1] for k in ordinati[:terzo])
         if abs(d) < METRICHE[q["y"]][2] / 2 or d * q["r"] <= 0:
             continue
-        cosa = {"sonno_s": f"il sonno è {'più lungo' if d > 0 else 'più corto'} di {coach.tempo(abs(d))}", "hrv_ms": f"la HRV è {'più alta' if d > 0 else 'più bassa'} di {round(abs(d))} ms",
-                "fc_riposo": f"il battito a riposo è {'più alto' if d > 0 else 'più basso'} di {abs(d):.1f}".replace(".", ",") + " battiti",
-                "stress": f"l'indice di stress è {'più alto' if d > 0 else 'più basso'} di {round(abs(d))} punti"}[q["y"]]
+        cosa = {"sonno_s": tr("il sonno è {} di {}", tr('più lungo') if d > 0 else tr('più corto'), coach.tempo(abs(d))), "hrv_ms": tr("la HRV è {} di {} ms", tr('più alta') if d > 0 else tr('più bassa'), round(abs(d))),
+                "fc_riposo": virgola(tr("il battito a riposo è {} di {}", tr('più alto') if d > 0 else tr('più basso'), f"{abs(d):.1f}")) + tr(" battiti"),
+                "stress": tr("l'indice di stress è {} di {} punti", tr('più alto') if d > 0 else tr('più basso'), round(abs(d)))}[q["y"]]
         esito.append({"chiave": q["chiave"], "tipo": "relazione", "titolo": f"{q['testa']} {cosa}",
-                      "misurato": f"{len(q['punti'])} giorni confrontati con il loro solito: il terzo più alto contro il terzo più basso.",
-                      "interpretazione": f"È un'associazione {'netta' if abs(q['r']) >= 0.5 else 'moderata' if abs(q['r']) >= 0.35 else 'debole'}, non una causa. {q['nota']}",
+                      "misurato": tr("{} giorni confrontati con il loro solito: il terzo più alto contro il terzo più basso.", len(q['punti'])),
+                      "interpretazione": tr("È un'associazione {}, non una causa. {}", tr('netta') if abs(q['r']) >= 0.5 else tr('moderata') if abs(q['r']) >= 0.35 else tr('debole'), q['nota']),
                       "forza": round(abs(q["r"]), 2),
-                      "grafico": {"x": METRICHE.get(q["x"], ("Carico di allenamento", "carico"))[:2], "y": METRICHE[q["y"]][:2], "punti": [[round(k[2], 1), round(k[3], 1), k[4].isoformat()] for k in q["punti"]]}})
+                      "grafico": {"x": METRICHE.get(q["x"], (tr("Carico di allenamento"), "carico"))[:2], "y": METRICHE[q["y"]][:2], "punti": [[round(k[2], 1), round(k[3], 1), k[4].isoformat()] for k in q["punti"]]}})
     return esito, len(provate)
 
 
@@ -336,9 +340,9 @@ def scoperte(p: Periodo) -> tuple[list[dict], int]:
 
     reg = regolarita(p, 56)
     if reg and reg["weekend"] is not None and abs(reg["weekend"]) >= 45:
-        aggiungi("weekend", f"Nel fine settimana il sonno si sposta di {round(abs(reg['weekend']))} minuti {'in avanti' if reg['weekend'] > 0 else 'indietro'}",
-                 f"Metà della notte, {reg['n']} notti: giorni feriali contro sabato e domenica.",
-                 "È come cambiare fuso orario ogni settimana. Recuperare un po' di sonno va bene; aiuta spostare soprattutto l'ora in cui si va a letto, meno quella del risveglio.", fonti=["nsf2023"])
+        aggiungi("weekend", tr("Nel fine settimana il sonno si sposta di {} minuti {}", round(abs(reg['weekend'])), tr('in avanti') if reg['weekend'] > 0 else tr('indietro')),
+                 tr("Metà della notte, {} notti: giorni feriali contro sabato e domenica.", reg['n']),
+                 tr("È come cambiare fuso orario ogni settimana. Recuperare un po' di sonno va bene; aiuta spostare soprattutto l'ora in cui si va a letto, meno quella del risveglio."), fonti=["nsf2023"])
     for r in settimana_tipo(p):
         v = [(x, i) for i, x in enumerate(r["valori"]) if x is not None]
         if len(v) == 7 and r["chiave"] != "sonno_s":
@@ -347,10 +351,10 @@ def scoperte(p: Periodo) -> tuple[list[dict], int]:
             tutti = [x for x in tutti if x is not None]
             estremo = basso if r["chiave"] == "passi" else alto
             if abs(estremo[0] - mean(tutti)) > max(METRICHE[r["chiave"]][2], 0.6 * stdev(tutti)):
-                aggiungi(f"giorno_{r['chiave']}", f"Di {GIORNI[estremo[1]]} {'cammini meno' if r['chiave'] == 'passi' else 'l’indice di stress è più alto'}",
-                         f"In media {valore(estremo[0], r['chiave'])}, contro i {valore(mean(tutti), r['chiave'])} della media generale. Ultime 8 settimane.",
-                         "Potrebbe dipendere da impegni fissi di quel giorno: è il momento giusto in cui inserire una piccola abitudine." if r["chiave"] == "passi" else
-                         "L'indice sale anche per caffè, pasti, caldo o entusiasmo: solo tu sai cosa succede quel giorno.", **({"fonti": ["siepe2025"]} if r["chiave"] == "stress" else {}))
+                aggiungi(f"giorno_{r['chiave']}", tr("Di {} cammini meno", GIORNI[estremo[1]]) if r["chiave"] == "passi" else tr("Di {} l’indice di stress è più alto", GIORNI[estremo[1]]),
+                         tr("In media {}, contro i {} della media generale. Ultime 8 settimane.", valore(estremo[0], r['chiave']), valore(mean(tutti), r['chiave'])),
+                         tr("Potrebbe dipendere da impegni fissi di quel giorno: è il momento giusto in cui inserire una piccola abitudine.") if r["chiave"] == "passi" else
+                         tr("L'indice sale anche per caffè, pasti, caldo o entusiasmo: solo tu sai cosa succede quel giorno."), **({"fonti": ["siepe2025"]} if r["chiave"] == "stress" else {}))
     minuti = {}
     for i in range(1, 29):
         g = p.oggi - G(i)
@@ -358,14 +362,14 @@ def scoperte(p: Periodo) -> tuple[list[dict], int]:
             minuti.setdefault(coach.lunedi_di(g), []).append(v)
     concentrate = [w for w in minuti.values() if sum(w) >= 60 and sum(sorted(w)[-2:]) / sum(w) >= 0.7]
     if len(concentrate) >= 3:
-        aggiungi("concentrata", "Quasi tutta la tua attività sta in due giorni a settimana", f"In {len(concentrate)} delle ultime settimane almeno il 70% dei minuti attivi è in due giorni.",
-                 "Per il cuore sembra contare soprattutto il totale: non è un difetto da correggere per forza. Distribuirla può però essere più comodo da mantenere.", fonti=["khurshid2023"])
+        aggiungi("concentrata", tr("Quasi tutta la tua attività sta in due giorni a settimana"), tr("In {} delle ultime settimane almeno il 70% dei minuti attivi è in due giorni.", len(concentrate)),
+                 tr("Per il cuore sembra contare soprattutto il totale: non è un difetto da correggere per forza. Distribuirla può però essere più comodo da mantenere."), fonti=["khurshid2023"])
     for m in ("sonno_s", "fc_riposo", "hrv_ms", "passi", "stress"):
         a = abitudine(p, m)
         if a["insolito"]:
-            quando = "Ieri" if METRICHE[m][4] else "Stanotte"
-            aggiungi(f"oggi_{m}", f"{quando}: {METRICHE[m][0][0].lower() + METRICHE[m][0][1:] if m != 'hrv_ms' else 'HRV'} {a['insolito']} il tuo solito", f"{valore(a['giorno'], m)}, di solito tra {valore(a['fascia'][0], m)} e {valore(a['fascia'][1], m)}.",
-                     "Un solo giorno fuori dal solito è normale: conta se dura.", giornaliera=True, fonti=["buchheit2014"] if m == "hrv_ms" else [])
+            quando = tr("Ieri") if METRICHE[m][4] else tr("Stanotte")
+            aggiungi(f"oggi_{m}", tr("{}: {} {} il tuo solito", quando, coach.minuscola(tr(METRICHE[m][0])), a['insolito']), tr("{}, di solito tra {} e {}.", valore(a['giorno'], m), valore(a['fascia'][0], m), valore(a['fascia'][1], m)),
+                     tr("Un solo giorno fuori dal solito è normale: conta se dura."), giornaliera=True, fonti=["buchheit2014"] if m == "hrv_ms" else [])
     return esito, provate
 
 
@@ -380,25 +384,25 @@ def attenzioni(p: Periodo) -> list[dict]:
         n = sum(1 for x in v if prova(x))
         return n if len(v) >= 10 and n >= minimo else None
 
-    chiusa = " Non è una diagnosi e l'orologio può sbagliare: se continua, o se non ti senti bene, parlane con il medico e portagli questi dati."
+    chiusa = tr(" Non è una diagnosi e l'orologio può sbagliare: se continua, o se non ti senti bene, parlane con il medico e portagli questi dati.")
     if n := ripetuto("fc_riposo", lambda x: x > 100, 8):
-        esito.append({"chiave": "battito_alto", "testo": f"Battito a riposo sopra 100 in {n} degli ultimi 14 giorni." + chiusa})
+        esito.append({"chiave": "battito_alto", "testo": tr("Battito a riposo sopra 100 in {} degli ultimi 14 giorni.", n) + chiusa})
     else:
         solito = p.valori("fc_riposo", p.oggi - G(104), p.oggi - G(15))
         if len(solito) >= 30:
             m = median(solito)
             if n := ripetuto("fc_riposo", lambda x: x >= m + 10, 10):
-                esito.append({"chiave": "battito_salito", "testo": f"Battito a riposo almeno 10 battiti sopra il tuo solito ({round(m)}) in {n} degli ultimi 14 giorni." + chiusa})
+                esito.append({"chiave": "battito_salito", "testo": tr("Battito a riposo almeno 10 battiti sopra il tuo solito ({}) in {} degli ultimi 14 giorni.", round(m), n) + chiusa})
     if n := ripetuto("spo2", lambda x: x < 90, 8):
-        esito.append({"chiave": "spo2_bassa", "testo": f"Ossigenazione media nel sonno sotto 90% in {n} delle ultime 14 notti. Al polso basta un cinturino lento per abbassarla." + chiusa})
+        esito.append({"chiave": "spo2_bassa", "testo": tr("Ossigenazione media nel sonno sotto 90% in {} delle ultime 14 notti. Al polso basta un cinturino lento per abbassarla.", n) + chiusa})
     notti = p.ultimi("sonno_s", 28)
     if len(notti) >= 20 and mean(notti) < 5 * 3600:
-        esito.append({"chiave": "sonno_molto_corto", "testo": f"Sonno medio di {coach.tempo(mean(notti))} nelle ultime 4 settimane." + chiusa})
+        esito.append({"chiave": "sonno_molto_corto", "testo": tr("Sonno medio di {} nelle ultime 4 settimane.", coach.tempo(mean(notti))) + chiusa})
     pesi = [(g, x["peso_kg"]) for g, x in sorted(p.giorni.items()) if x.get("peso_kg") and (p.oggi - g).days <= 183]
     if len(pesi) >= 4 and (pesi[-1][0] - pesi[0][0]).days >= 28:
         prima, dopo = median(v for _, v in pesi[:2]), median(v for _, v in pesi[-2:])
         if dopo <= 0.95 * prima:
-            esito.append({"chiave": "peso_sceso", "testo": f"Peso sceso di oltre il 5% in meno di sei mesi ({prima:.1f} → {dopo:.1f} kg).".replace(".", ",", 1) + " Se non era voluto, parlane con il medico."})
+            esito.append({"chiave": "peso_sceso", "testo": virgola(tr("Peso sceso di oltre il 5% in meno di sei mesi ({} → {} kg).", f"{prima:.1f}", f"{dopo:.1f}"), 1) + tr(" Se non era voluto, parlane con il medico.")})
     return esito
 
 
@@ -462,108 +466,108 @@ def osserva(p: Periodo, risposte: dict) -> tuple[dict[str, dict], list[dict], li
         ignoto.append({"chiave": k, "area": CATALOGO[k]["area"], "testo": testo})
 
     def manca(k: str, gruppo: str, cosa: str, n: int):
-        boh(k, f"{cosa}: dato escluso per tua scelta." if gruppo in p.esclusi else f"{cosa}: {n} giorni validi negli ultimi 28, ne servono {MINIMO}." if n else f"{cosa}: Garmin non fornisce il dato.")
+        boh(k, tr("{}: dato escluso per tua scelta.", cosa) if gruppo in p.esclusi else tr("{}: {} giorni validi negli ultimi 28, ne servono {}.", cosa, n, MINIMO) if n else tr("{}: Garmin non fornisce il dato.", cosa))
 
     v = p.ultimi("passi", 28)
     if len(v) < MINIMO:
-        manca("passi", "movimento", "Passi", len(v))
+        manca("passi", "movimento", tr("Passi"), len(v))
     elif mean(v) < 6700:  # sotto 7.000 oltre l'errore dell'orologio
-        si("passi", (7000 - mean(v)) / 4000, f"In media {valore(mean(v), 'passi')} al giorno nelle ultime 4 settimane, allenamenti compresi.", base=mean(v))
+        si("passi", (7000 - mean(v)) / 4000, tr("In media {} al giorno nelle ultime 4 settimane, allenamenti compresi.", valore(mean(v), 'passi')), base=mean(v))
     else:
-        no("passi", f"In media {valore(mean(v), 'passi')} al giorno: già intorno o sopra i 7.000.")
+        no("passi", tr("In media {} al giorno: già intorno o sopra i 7.000.", valore(mean(v), 'passi')))
 
     m = minuti_settimana(p)
     if m is None:
-        manca("minuti", "movimento", "Minuti attivi", len(p.ultimi("minuti_eq", 28)))
+        manca("minuti", "movimento", tr("Minuti attivi"), len(p.ultimi("minuti_eq", 28)))
     elif m["equivalenti"] < 150:
-        si("minuti", (150 - m["equivalenti"]) / 120, f"In una settimana tipica {m['moderati']} minuti moderati e {m['vigorosi']} vigorosi: valgono {m['equivalenti']} dei 150 consigliati.", base=m["equivalenti"])
+        si("minuti", (150 - m["equivalenti"]) / 120, tr("In una settimana tipica {} minuti moderati e {} vigorosi: valgono {} dei 150 consigliati.", m['moderati'], m['vigorosi'], m['equivalenti']), base=m["equivalenti"])
     else:
-        no("minuti", f"In una settimana tipica l'equivalente di {m['equivalenti']} minuti moderati: dentro le linee guida (almeno 150).")
+        no("minuti", tr("In una settimana tipica l'equivalente di {} minuti moderati: dentro le linee guida (almeno 150).", m['equivalenti']))
 
     fatte, dichiarata = len({r["giorno"] for r in _allenamenti(p) if r["sport"] == "forza"}) / 4, risposte.get("forza")
     if "attivita" in p.esclusi:
-        boh("forza", "Forza: allenamenti esclusi per tua scelta.")
+        boh("forza", tr("Forza: allenamenti esclusi per tua scelta."))
     elif not p.attivita:
-        boh("forza", "Forza: nessun allenamento scaricato.")
+        boh("forza", tr("Forza: nessun allenamento scaricato."))
     else:
         tot = fatte + {"1": 1, "2": 2}.get(dichiarata, 0)
         if tot >= 1.75:
-            no("forza", "Forza circa due volte a settimana: come consigliano le linee guida.")
+            no("forza", tr("Forza circa due volte a settimana: come consigliano le linee guida."))
         else:
-            si("forza", (2 - tot) / 2, ((f"{round(4 * fatte)} sedute" if fatte > 0.25 else "Una seduta") + " di forza in tutto nelle ultime 4 settimane, contro le 8 consigliate." if fatte else "Nessuna seduta di forza registrata nelle ultime 4 settimane.")
-               + (" Più quella che fai senza registrarla." if dichiarata == "1" else "" if dichiarata else " Se la fai senza registrarla, dimmelo in Abitudini."), base=tot)
+            si("forza", (2 - tot) / 2, ((tr("{} sedute", round(4 * fatte)) if fatte > 0.25 else tr("Una seduta")) + tr(" di forza in tutto nelle ultime 4 settimane, contro le 8 consigliate.") if fatte else tr("Nessuna seduta di forza registrata nelle ultime 4 settimane."))
+               + (tr(" Più quella che fai senza registrarla.") if dichiarata == "1" else "" if dichiarata else tr(" Se la fai senza registrarla, dimmelo in Abitudini.")), base=tot)
 
     notti, reg = p.ultimi("sonno_s", 28), regolarita(p)
     if len(notti) < MINIMO:
-        manca("sonno_durata", "sonno", "Durata del sonno", len(notti))
+        manca("sonno_durata", "sonno", tr("Durata del sonno"), len(notti))
     elif mean(notti) < 6.9 * 3600:
         corte = sum(1 for x in notti if x < 6 * 3600)
-        si("sonno_durata", (7 * 3600 - mean(notti)) / 5400 + 0.15, f"In media {coach.tempo(mean(notti))} a notte in {len(notti)} notti" + (f", {corte} sotto le 6 ore." if corte else "."), base=reg["inizio"] if reg else None)
+        si("sonno_durata", (7 * 3600 - mean(notti)) / 5400 + 0.15, tr("In media {} a notte in {} notti", coach.tempo(mean(notti)), len(notti)) + (tr(", {} sotto le 6 ore.", corte) if corte else "."), base=reg["inizio"] if reg else None)
     else:
-        no("sonno_durata", f"In media {coach.tempo(mean(notti))} a notte: almeno 7 ore, come consigliato. L'orologio può contarne un po' di più del vero.")
+        no("sonno_durata", tr("In media {} a notte: almeno 7 ore, come consigliato. L'orologio può contarne un po' di più del vero.", coach.tempo(mean(notti))))
     if reg is None:
-        manca("sonno_regolare", "sonno", "Orari del sonno", len(p.ultimi("fine_min", 28)))
+        manca("sonno_regolare", "sonno", tr("Orari del sonno"), len(p.ultimi("fine_min", 28)))
     elif reg["var_fine"] >= 45 or reg["var_inizio"] >= 60:
-        si("sonno_regolare", max(reg["var_fine"] / 100, reg["var_inizio"] / 130), f"Il risveglio oscilla di circa {round(reg['var_fine'])} minuti intorno alle {ora(reg['fine'])}, l'ora di addormentarsi di circa {round(reg['var_inizio'])} intorno alle {ora(reg['inizio'])}.", base=reg["sveglia"])
+        si("sonno_regolare", max(reg["var_fine"] / 100, reg["var_inizio"] / 130), tr("Il risveglio oscilla di circa {} minuti intorno alle {}, l'ora di addormentarsi di circa {} intorno alle {}.", round(reg['var_fine']), ora(reg['fine']), round(reg['var_inizio']), ora(reg['inizio'])), base=reg["sveglia"])
     else:
-        no("sonno_regolare", f"Orari stabili: risveglio intorno alle {ora(reg['fine'])}, con oscillazioni di circa {round(reg['var_fine'])} minuti.")
+        no("sonno_regolare", tr("Orari stabili: risveglio intorno alle {}, con oscillazioni di circa {} minuti.", ora(reg['fine']), round(reg['var_fine'])))
 
     letto = reg["inizio"] + 1440 if reg else None  # minuti dalla mezzanotte del giorno prima
     if (c := risposte.get("caffe")) is None:
-        boh("caffe", "Caffeina: non so a che ora bevi l'ultimo caffè.")
+        boh("caffe", tr("Caffeina: non so a che ora bevi l'ultimo caffè."))
     elif c in ("mai", "12") or letto is None or letto - int(c) * 60 >= 530:
-        no("caffe", "Ultimo caffè abbastanza lontano dal sonno, per quanto mi hai detto.") if letto is not None or c in ("mai", "12") else boh("caffe", "Caffeina: senza gli orari del sonno non posso calcolare la distanza.")
+        no("caffe", tr("Ultimo caffè abbastanza lontano dal sonno, per quanto mi hai detto.")) if letto is not None or c in ("mai", "12") else boh("caffe", tr("Caffeina: senza gli orari del sonno non posso calcolare la distanza."))
     else:
         ore = (letto - int(c) * 60) / 60
-        si("caffe", min(1, (9 - ore) / 6) + (0.2 if "sonno_durata" in serve else 0), f"Mi hai detto che l'ultimo caffè è intorno alle {c}; di solito il sonno inizia alle {ora(letto)}, circa {round(ore)} ore dopo.", "riferito", base=letto)
+        si("caffe", min(1, (9 - ore) / 6) + (0.2 if "sonno_durata" in serve else 0), tr("Mi hai detto che l'ultimo caffè è intorno alle {}; di solito il sonno inizia alle {}, circa {} ore dopo.", c, ora(letto), round(ore)), "riferito", base=letto)
     if (c := risposte.get("alcol")) is None:
-        boh("alcol", "Alcol: non mi hai detto nulla, quindi non ne tengo conto.")
+        boh("alcol", tr("Alcol: non mi hai detto nulla, quindi non ne tengo conto."))
     elif c == "0":
-        no("alcol", "Alcol al massimo una sera a settimana, per quanto mi hai detto.")
+        no("alcol", tr("Alcol al massimo una sera a settimana, per quanto mi hai detto."))
     else:
-        si("alcol", 0.8 if c == "4" else 0.45, f"Mi hai detto che bevi alcol {'4 o più' if c == '4' else '2–3'} sere a settimana.", "riferito", base=int(c))
+        si("alcol", 0.8 if c == "4" else 0.45, tr("Mi hai detto che bevi alcol {} sere a settimana.", tr('4 o più') if c == '4' else '2–3'), "riferito", base=int(c))
     sere = tarde(p)
     if len(sere) >= 2:
-        si("sera", 0.3 + 0.1 * len(sere), f"In {len(sere)} sere delle ultime 4 settimane una seduta impegnativa è finita a meno di un'ora dal sonno.")
+        si("sera", 0.3 + 0.1 * len(sere), tr("In {} sere delle ultime 4 settimane una seduta impegnativa è finita a meno di un'ora dal sonno.", len(sere)))
 
     if (c := risposte.get("sedere")) is None:
-        boh("pause", "Ore a sedere: Garmin non le fornisce. Puoi dirmelo tu in Abitudini.")
+        boh("pause", tr("Ore a sedere: Garmin non le fornisce. Puoi dirmelo tu in Abitudini."))
     elif c == "poche":
-        no("pause", "Meno di 6 ore a sedere al giorno, per quanto mi hai detto.")
+        no("pause", tr("Meno di 6 ore a sedere al giorno, per quanto mi hai detto."))
     else:
-        si("pause", (0.8 if c == "tante" else 0.4) + (0.1 if "passi" in serve else 0), f"Mi hai detto che passi {'più di 8' if c == 'tante' else 'da 6 a 8'} ore al giorno a sedere.", "riferito")
+        si("pause", (0.8 if c == "tante" else 0.4) + (0.1 if "passi" in serve else 0), tr("Mi hai detto che passi {} ore al giorno a sedere.", tr('più di 8') if c == 'tante' else tr('da 6 a 8')), "riferito")
     if (c := risposte.get("luce")) is None:
-        boh("luce", "Luce naturale: l'orologio non la misura. Puoi dirmelo tu in Abitudini.")
+        boh("luce", tr("Luce naturale: l'orologio non la misura. Puoi dirmelo tu in Abitudini."))
     elif c == "tanta":
-        no("luce", "Più di un'ora al giorno alla luce naturale, per quanto mi hai detto.")
+        no("luce", tr("Più di un'ora al giorno alla luce naturale, per quanto mi hai detto."))
     else:
-        si("luce", (0.7 if c == "poca" else 0.35) + (0.15 if "sonno_regolare" in serve else 0), f"Mi hai detto che passi all'aperto {'meno di mezz’ora' if c == 'poca' else 'tra 30 e 60 minuti'} con la luce del giorno.", "riferito")
+        si("luce", (0.7 if c == "poca" else 0.35) + (0.15 if "sonno_regolare" in serve else 0), tr("Mi hai detto che passi all'aperto {} con la luce del giorno.", tr('meno di mezz’ora') if c == 'poca' else tr('tra 30 e 60 minuti')), "riferito")
 
     quote = [((x.get("stress_medio_s") or 0) + (x.get("stress_alto_s") or 0)) / x["stress_totale_s"] for i in range(1, 29) if (x := p.giorni.get(p.oggi - G(i))) and x.get("stress_totale_s")]
     livelli = p.ultimi("stress", 28)
     cambio = confronta(p.ultimi("stress", 28, 28), livelli, "stress")
     if len(livelli) < MINIMO:
-        manca("stress", "stress", "Indice di stress", len(livelli))
+        manca("stress", "stress", tr("Indice di stress"), len(livelli))
     elif (len(quote) >= MINIMO and mean(quote) >= 0.25) or (cambio and cambio["chiaro"] and cambio["differenza"] > 0):
-        testo = (f"Il {round(100 * mean(quote))}% del tempo misurato è a livello medio o alto nell'indice Garmin." if len(quote) >= MINIMO and mean(quote) >= 0.25
-                 else f"L'indice di stress è salito di {round(cambio['differenza'])} punti rispetto alle 4 settimane prima, e il cambiamento dura.")
+        testo = (tr("Il {}% del tempo misurato è a livello medio o alto nell'indice Garmin.", round(100 * mean(quote))) if len(quote) >= MINIMO and mean(quote) >= 0.25
+                 else tr("L'indice di stress è salito di {} punti rispetto alle 4 settimane prima, e il cambiamento dura.", round(cambio['differenza'])))
         si("stress", 0.5 if not quote else min(1, mean(quote) * 2), testo)
     else:
-        no("stress", f"Indice di stress medio {round(mean(livelli))} su 100, senza un aumento che duri.")
+        no("stress", tr("Indice di stress medio {} su 100, senza un aumento che duri.", round(mean(livelli))))
 
     # Recupero: servono almeno due segnali che restano peggiori del solito, non una notte storta.
     segnali, confronti = [], 0
-    for k, frase, verso in (("hrv_ms", "HRV più bassa", -1), ("fc_riposo", "battito a riposo più alto", 1), ("sonno_s", "sonno più corto", -1)):
+    for k, frase, verso in (("hrv_ms", tr("HRV più bassa"), -1), ("fc_riposo", tr("battito a riposo più alto"), 1), ("sonno_s", tr("sonno più corto"), -1)):
         c = confronta(p.ultimi(k, 42, 14), p.ultimi(k, 14), k, 10)
         confronti += c is not None
         if c and c["chiaro"] and c["differenza"] * verso > 0:
             segnali.append(frase)
     if len(segnali) >= 2:
-        si("recupero", 0.4 + 0.25 * len(segnali), f"Da due settimane, rispetto alle sei precedenti: {', '.join(segnali)}.")
+        si("recupero", 0.4 + 0.25 * len(segnali), tr("Da due settimane, rispetto alle sei precedenti: {}.", ', '.join(segnali)))
     elif confronti >= 2:
-        no("recupero", "Nessun peggioramento che duri in HRV, battito a riposo e sonno.")
+        no("recupero", tr("Nessun peggioramento che duri in HRV, battito a riposo e sonno."))
     else:
-        boh("recupero", "Recupero: servono 10 giorni validi sugli ultimi 14, e altrettanti prima, di almeno due misure tra HRV, battito a riposo e sonno.")
+        boh("recupero", tr("Recupero: servono 10 giorni validi sugli ultimi 14, e altrettanti prima, di almeno due misure tra HRV, battito a riposo e sonno."))
     return serve, bene, ignoto
 
 
@@ -572,34 +576,34 @@ def azione(chiave: str, base: float | None, livello: int, p: Periodo) -> dict | 
     piu = livello
     if chiave == "passi":
         meta = min(10000, _al((base or 4000) + 1000 + 500 * piu, 500))
-        return {"titolo": f"Almeno {valore(meta, 'passi')}", "come": f"Circa {max(5, round((meta - (base or 4000)) / 100))} minuti di cammino in più. Il modo più semplice: una passeggiata subito dopo pranzo, sempre allo stesso momento.", "volte": 5, "prova": {"metrica": "passi", "min": meta}}
+        return {"titolo": tr("Almeno {}", valore(meta, 'passi')), "come": tr("Circa {} minuti di cammino in più. Il modo più semplice: una passeggiata subito dopo pranzo, sempre allo stesso momento.", max(5, round((meta - (base or 4000)) / 100))), "volte": 5, "prova": {"metrica": "passi", "min": meta}}
     if chiave == "minuti":
-        return {"titolo": f"{10 + 5 * max(0, piu)} minuti di camminata a passo svelto", "come": "Passo che accorcia il respiro ma lascia parlare. Se vuoi vere sedute di allenamento, le prepara il Coach.", "volte": 3 if piu <= 0 else 4, "prova": {"metrica": "minuti_eq", "min": 10 + 5 * max(0, piu)}, "coach": True}
+        return {"titolo": tr("{} minuti di camminata a passo svelto", 10 + 5 * max(0, piu)), "come": tr("Passo che accorcia il respiro ma lascia parlare. Se vuoi vere sedute di allenamento, le prepara il Coach."), "volte": 3 if piu <= 0 else 4, "prova": {"metrica": "minuti_eq", "min": 10 + 5 * max(0, piu)}, "coach": True}
     if chiave == "forza":
-        return {"titolo": "Una seduta di forza", "come": "Attiva «Forza» tra gli sport del Coach: prepara lui esercizi, serie e giorni, senza intralciare le altre sedute.", "volte": 1 if (base or 0) < 0.75 and piu <= 0 else 2, "prova": {"sport": "forza"}, "coach": True}
+        return {"titolo": tr("Una seduta di forza"), "come": tr("Attiva «Forza» tra gli sport del Coach: prepara lui esercizi, serie e giorni, senza intralciare le altre sedute."), "volte": 1 if (base or 0) < 0.75 and piu <= 0 else 2, "prova": {"sport": "forza"}, "coach": True}
     if chiave == "sonno_regolare":
         meta, largo = _al(base if base is not None else 420, 15), 30 - 10 * max(-1, min(1, piu))
-        return {"titolo": f"Risveglio tra le {ora(meta - largo)} e le {ora(meta + largo)}", "come": "Anche nei giorni liberi. Dopo una notte corta, meglio andare a letto prima la sera che spostare la sveglia.", "volte": 6, "prova": {"metrica": "fine_min", "min": meta - largo, "max": meta + largo}}
+        return {"titolo": tr("Risveglio tra le {} e le {}", ora(meta - largo), ora(meta + largo)), "come": tr("Anche nei giorni liberi. Dopo una notte corta, meglio andare a letto prima la sera che spostare la sveglia."), "volte": 6, "prova": {"metrica": "fine_min", "min": meta - largo, "max": meta + largo}}
     if chiave == "sonno_durata":
         if base is None:
             return None
         meta = _al(base - (20 + 10 * piu if piu > -1 else 10), 5)
-        return {"titolo": f"Luci spente entro le {ora(meta)}", "come": f"Mezz'ora prima, alle {ora(meta - 30)}: luci basse e telefono lontano dal letto. Se il sonno non arriva, alzati e riprova più tardi invece di restare a rigirarti.", "volte": 5, "prova": {"metrica": "inizio_min", "max": meta + 20}}
+        return {"titolo": tr("Luci spente entro le {}", ora(meta)), "come": tr("Mezz'ora prima, alle {}: luci basse e telefono lontano dal letto. Se il sonno non arriva, alzati e riprova più tardi invece di restare a rigirarti.", ora(meta - 30)), "volte": 5, "prova": {"metrica": "inizio_min", "max": meta + 20}}
     if chiave == "caffe":
         limite = (base if base is not None else 1380) - 540 + (60 if piu < 0 else 0)
-        return {"titolo": f"Ultimo caffè entro le {ora(_al(limite, 30))}", "come": "Poi decaffeinato o una tisana. Vale anche per tè, cola ed energy drink.", "volte": 6, "prova": None}
+        return {"titolo": tr("Ultimo caffè entro le {}", ora(_al(limite, 30))), "come": tr("Poi decaffeinato o una tisana. Vale anche per tè, cola ed energy drink."), "volte": 6, "prova": None}
     if chiave == "alcol":
         volte = min(7, 7 - (4 if (base or 2) >= 4 else 3) + 1 + max(0, piu))
-        return {"titolo": "Una sera senza alcol", "come": "Decidi prima quali sere: è più facile che scegliere al momento. Se smettere di colpo ti fa stare male, parlane con un medico.", "volte": max(volte, 4), "prova": None}
+        return {"titolo": tr("Una sera senza alcol"), "come": tr("Decidi prima quali sere: è più facile che scegliere al momento. Se smettere di colpo ti fa stare male, parlane con un medico."), "volte": max(volte, 4), "prova": None}
     if chiave == "sera":
-        return {"titolo": "Seduta intensa finita almeno un'ora e mezza prima di dormire", "come": "Se l'unico orario è quello, tieni la seduta facile o spostala a un altro giorno dal Coach.", "volte": 2, "prova": None, "coach": True}
+        return {"titolo": tr("Seduta intensa finita almeno un'ora e mezza prima di dormire"), "come": tr("Se l'unico orario è quello, tieni la seduta facile o spostala a un altro giorno dal Coach."), "volte": 2, "prova": None, "coach": True}
     if chiave == "pause":
         n = 3 + max(-1, piu)
-        return {"titolo": f"{n} pause di cammino da 3 minuti", "come": "Aggancia ogni pausa a qualcosa che succede già: una telefonata, la fine di una riunione, il dopo pranzo.", "volte": 5, "prova": None}
+        return {"titolo": tr("{} pause di cammino da 3 minuti", n), "come": tr("Aggancia ogni pausa a qualcosa che succede già: una telefonata, la fine di una riunione, il dopo pranzo."), "volte": 5, "prova": None}
     if chiave == "luce":
-        return {"titolo": f"{20 + 10 * max(-1, piu)} minuti all'aperto entro mezzogiorno", "come": "A piedi, senza occhiali da sole se la luce non dà fastidio. Mai guardare il sole. Con sole forte, proteggi la pelle.", "volte": 5, "prova": None}
+        return {"titolo": tr("{} minuti all'aperto entro mezzogiorno", 20 + 10 * max(-1, piu)), "come": tr("A piedi, senza occhiali da sole se la luce non dà fastidio. Mai guardare il sole. Con sole forte, proteggi la pelle."), "volte": 5, "prova": None}
     if chiave == "stress":
-        return {"titolo": f"{5 + 2 * max(-1, piu)} minuti di respiro lento", "come": "A sedere, inspira dal naso per 4 secondi ed espira per 6. Se gira la testa, torna al respiro normale. Sempre alla stessa ora, per esempio prima di cena.", "volte": 5, "prova": None}
+        return {"titolo": tr("{} minuti di respiro lento", 5 + 2 * max(-1, piu)), "come": tr("A sedere, inspira dal naso per 4 secondi ed espira per 6. Se gira la testa, torna al respiro normale. Sempre alla stessa ora, per esempio prima di cena."), "volte": 5, "prova": None}
     return None
 
 
@@ -634,13 +638,13 @@ def opportunita(p: Periodo, risposte: dict, imparato: dict[str, dict], attive: s
             a = {**a, "giorni": _giorni_adatti(k, a["volte"], p)}
         righe.append({"chiave": k, "area": c["area"], "titolo": c["titolo"], "osservazione": o["osservazione"], "origine": o["origine"], "interpretazione": c["perche"], "azione": a, "atteso": c["atteso"],
                       "fonti": c["fonti"], "solidita": c["solidita"], "punti": round(100 * punti), "voti": {x: round(y, 1) for x, y in voti.items()}, "imparato": imparato.get(k, {}).get("testo"),
-                      "priorita": "alta" if punti >= 0.75 else "media" if punti >= 0.6 else "bassa", "verifica": [METRICHE[m][0] for m in c["esiti"]] or (["Sedute registrate a settimana"] if k == "forza" else ["HRV, battito a riposo e sonno di due settimane"]),
+                      "priorita": "alta" if punti >= 0.75 else "media" if punti >= 0.6 else "bassa", "verifica": [METRICHE[m][0] for m in c["esiti"]] or ([tr("Sedute registrate a settimana")] if k == "forza" else [tr("HRV, battito a riposo e sonno di due settimane")]),
                       "stato": "in_corso" if k in attive else "proposta", "sospesa": sospesa(k, guida)})
     # Il recupero viene prima di ciò che aggiunge allenamento.
     if "recupero" in serve:
         for r in righe:
             if CATALOGO[r["chiave"]]["sforzo"] == "allenamento":
-                r["sospesa"] = r["sospesa"] or "Prima il recupero: riprendo questa proposta quando i segnali tornano al solito."
+                r["sospesa"] = r["sospesa"] or tr("Prima il recupero: riprendo questa proposta quando i segnali tornano al solito.")
     righe.sort(key=lambda r: (r["sospesa"] is not None, r["chiave"] != "recupero", -r["punti"]))
     # Ciò che è già nel piano non si ripropone: resta a parte.
     in_corso, scelte, altre, per_area = [r for r in righe if r["stato"] == "in_corso"], [], [], {}
@@ -659,9 +663,9 @@ def sospesa(chiave: str, guida: dict) -> str | None:
     if sforzo and guida.get("fermo"):
         return guida["fermo"]
     if sforzo and guida.get("serve_medico"):
-        return "Hai segnalato qualcosa da far vedere a un medico: finché non c'è il suo parere non propongo più movimento."
+        return tr("Hai segnalato qualcosa da far vedere a un medico: finché non c'è il suo parere non propongo più movimento.")
     if sforzo and guida.get("riposa"):
-        return "Oggi più segnali insieme consigliano riposo: se ne riparla quando tornano al solito."
+        return tr("Oggi più segnali insieme consigliano riposo: se ne riparla quando tornano al solito.")
     return None
 
 
@@ -714,40 +718,40 @@ def risultato(a: dict, p: Periodo, quota: float | None, altre: list[dict]) -> di
         esiti.append({"chiave": m, "nome": METRICHE[m][0], "unita": METRICHE[m][1], "n_prima": len(prima), "n_dopo": len(dopo), "confronto": c})
     insieme = []
     if any(abs((x["iniziata"] - inizio).days) <= 28 and x["id"] != a["id"] for x in altre):
-        insieme.append("nello stesso periodo hai cambiato anche un'altra abitudine")
+        insieme.append(tr("nello stesso periodo hai cambiato anche un'altra abitudine"))
     giorni_dopo = (fine - inizio).days + 1
     if giorni_dopo >= 14:
         prima_s = sum(r["durata_s"] or 0 for r in p.attivita if inizio - G(28) <= r["giorno"] < inizio) / 28
         dopo_s = sum(r["durata_s"] or 0 for r in p.attivita if inizio <= r["giorno"] <= fine) / giorni_dopo
         if max(prima_s, dopo_s) > 600 and abs(dopo_s - prima_s) > 0.35 * max(prima_s, dopo_s):
-            insieme.append(f"il tempo di allenamento è {'aumentato' if dopo_s > prima_s else 'diminuito'} molto")
+            insieme.append(tr("il tempo di allenamento è {} molto", tr('aumentato') if dopo_s > prima_s else tr('diminuito')))
     primo = esiti[0] if esiti else None
     n = primo["n_dopo"] if primo else giorni_dopo
     giudizio, testo = "presto", ""
     if primo is None:
         giudizio = "abitudine" if giorni_dopo >= GIUDIZIO else "presto"
-        testo = "Qui conta l'abitudine: l'orologio non misura un effetto diretto." if giudizio == "abitudine" else f"Giorno {giorni_dopo}: per ora conta solo ripeterla."
+        testo = tr("Qui conta l'abitudine: l'orologio non misura un effetto diretto.") if giudizio == "abitudine" else tr("Giorno {}: per ora conta solo ripeterla.", giorni_dopo)
     elif primo["n_prima"] < MINIMO:
-        giudizio, testo = "senza_confronto", f"Prima dell'inizio ci sono solo {primo['n_prima']} giorni di misure: manca un «prima» affidabile, quindi non do un giudizio."
+        giudizio, testo = "senza_confronto", tr("Prima dell'inizio ci sono solo {} giorni di misure: manca un «prima» affidabile, quindi non do un giudizio.", primo['n_prima'])
     elif n < PRIMI_SEGNALI:
-        testo = f"{n} giorni di misure: ne servono almeno {PRIMI_SEGNALI} per i primi segnali e {GIUDIZIO} per un giudizio."
+        testo = tr("{} giorni di misure: ne servono almeno {} per i primi segnali e {} per un giudizio.", n, PRIMI_SEGNALI, GIUDIZIO)
     elif quota is not None and quota < 0.5:
-        giudizio, testo = "poca_aderenza", "Fatta meno di metà delle volte previste: non si può dire se funziona. Forse va resa più facile."
+        giudizio, testo = "poca_aderenza", tr("Fatta meno di metà delle volte previste: non si può dire se funziona. Forse va resa più facile.")
     else:
         c = primo["confronto"]
         if c["chiaro"]:
             giudizio = "funziona" if c["bene"] else "peggiora"
-            testo = f"{primo['nome']}: {valore(c['prima'], primo['chiave'], True)} prima, {valore(c['dopo'], primo['chiave'], True)} dopo. È oltre le tue normali oscillazioni."
+            testo = tr("{}: {} prima, {} dopo. È oltre le tue normali oscillazioni.", primo['nome'], valore(c['prima'], primo['chiave'], True), valore(c['dopo'], primo['chiave'], True))
         else:
-            giudizio, testo = "nessuna_differenza", f"{primo['nome']}: {valore(c['prima'], primo['chiave'], True)} prima, {valore(c['dopo'], primo['chiave'], True)} dopo. È dentro le tue normali oscillazioni."
+            giudizio, testo = "nessuna_differenza", tr("{}: {} prima, {} dopo. È dentro le tue normali oscillazioni.", primo['nome'], valore(c['prima'], primo['chiave'], True), valore(c['dopo'], primo['chiave'], True))
         if n < GIUDIZIO:
-            giudizio, testo = "primi_segnali", f"Primi segnali, non ancora un giudizio. {testo}"
+            giudizio, testo = "primi_segnali", tr("Primi segnali, non ancora un giudizio. {}", testo)
     if insieme and giudizio in ("funziona", "peggiora", "nessuna_differenza", "primi_segnali"):
-        testo += f" Attenzione: {' e '.join(insieme)}, quindi non si può attribuire tutto a questa azione."
+        testo += tr(" Attenzione: {}, quindi non si può attribuire tutto a questa azione.", tr(' e ').join(insieme))
     serie = [[g.isoformat(), v] for i in range((fine - inizio).days + 29) if (v := p.leggi(primo["chiave"], g := inizio - G(28) + G(i))) is not None] if primo and primo["chiave"] != "scarto_sveglia" else []
     if primo and primo["chiave"] == "scarto_sveglia":
         serie = [[g.isoformat(), v] for i in range((fine - inizio).days + 29) if (v := p.leggi("fine_min", g := inizio - G(28) + G(i))) is not None]
-    return {"giudizio": giudizio, "testo": testo, "serie": serie, "serie_di": ["Ora del risveglio", "ora"] if primo and primo["chiave"] == "scarto_sveglia" else [primo["nome"], primo["unita"]] if primo else None, "esiti": esiti, "insieme": insieme, "giorni": giorni_dopo}
+    return {"giudizio": giudizio, "testo": testo, "serie": serie, "serie_di": [tr("Ora del risveglio"), "ora"] if primo and primo["chiave"] == "scarto_sveglia" else [primo["nome"], primo["unita"]] if primo else None, "esiti": esiti, "insieme": insieme, "giorni": giorni_dopo}
 
 
 def prossimo_passo(a: dict, ad: dict, r: dict, p: Periodo) -> dict | None:
@@ -757,14 +761,14 @@ def prossimo_passo(a: dict, ad: dict, r: dict, p: Periodo) -> dict | None:
         return None
     ultime = [min(1, s["fatte"] / s["volte"]) for s in intere[-2:]]
     if mean(ultime) < 0.5 and gradino(a, -1, p):
-        return {"tipo": "facile", "testo": "Due settimane sotto la metà: non è mancanza di volontà, forse l'obiettivo è troppo alto adesso.", "tasto": "Rendila più facile"}
+        return {"tipo": "facile", "testo": tr("Due settimane sotto la metà: non è mancanza di volontà, forse l'obiettivo è troppo alto adesso."), "tasto": tr("Rendila più facile")}
     if r["giudizio"] == "peggiora":
-        return {"tipo": "ferma", "testo": "I dati vanno nella direzione opposta a quella sperata: meglio fermarla e provare altro.", "tasto": "Chiudi l'azione"}
+        return {"tipo": "ferma", "testo": tr("I dati vanno nella direzione opposta a quella sperata: meglio fermarla e provare altro."), "tasto": tr("Chiudi l'azione")}
     if r["giudizio"] == "nessuna_differenza":
-        return ({"tipo": "piu", "testo": "Quattro settimane fatte bene senza una differenza visibile: puoi provare un gradino in più o chiuderla.", "tasto": "Sali di un gradino"} if gradino(a, 1, p)
-                else {"tipo": "ferma", "testo": "Quattro settimane fatte bene e non c'è un gradino più alto da provare: per te questa leva sembra contare poco.", "tasto": "Chiudi l'azione"})
+        return ({"tipo": "piu", "testo": tr("Quattro settimane fatte bene senza una differenza visibile: puoi provare un gradino in più o chiuderla."), "tasto": tr("Sali di un gradino")} if gradino(a, 1, p)
+                else {"tipo": "ferma", "testo": tr("Quattro settimane fatte bene e non c'è un gradino più alto da provare: per te questa leva sembra contare poco."), "tasto": tr("Chiudi l'azione")})
     if min(ultime) >= 0.8 and gradino(a, 1, p) and (a["azione"].get("prova") or {}).get("metrica") != "fine_min":
-        return {"tipo": "piu", "testo": "Due settimane sopra l'80%: se ti viene facile, puoi salire di un gradino. Anche restare qui va bene.", "tasto": "Sali di un gradino"}
+        return {"tipo": "piu", "testo": tr("Due settimane sopra l'80%: se ti viene facile, puoi salire di un gradino. Anche restare qui va bene."), "tasto": tr("Sali di un gradino")}
     return None
 
 
@@ -793,13 +797,13 @@ def impara(righe: list[dict]) -> dict[str, dict]:
     for r in sorted(righe, key=lambda r: r["iniziata"]):
         g = r["risultato"]["giudizio"]
         if g == "funziona":
-            esito[r["chiave"]] = {"fattore": 1.1, "testo": "L'hai già provata e i dati sono migliorati.", "segno": "bene"}
+            esito[r["chiave"]] = {"fattore": 1.1, "testo": tr("L'hai già provata e i dati sono migliorati."), "segno": "bene"}
         elif g == "nessuna_differenza":
-            esito[r["chiave"]] = {"fattore": 0.75, "testo": "L'hai già provata per almeno 4 settimane senza una differenza visibile.", "segno": "neutro"}
+            esito[r["chiave"]] = {"fattore": 0.75, "testo": tr("L'hai già provata per almeno 4 settimane senza una differenza visibile."), "segno": "neutro"}
         elif g == "peggiora":
-            esito[r["chiave"]] = {"fattore": 0.6, "testo": "L'hai già provata e i dati sono peggiorati.", "segno": "male"}
+            esito[r["chiave"]] = {"fattore": 0.6, "testo": tr("L'hai già provata e i dati sono peggiorati."), "segno": "male"}
         elif r["stato"] == "chiusa" and g == "poca_aderenza":
-            esito[r["chiave"]] = {"fattore": 0.85, "testo": "L'hai già provata, ma non è entrata nella routine.", "segno": "neutro"}
+            esito[r["chiave"]] = {"fattore": 0.85, "testo": tr("L'hai già provata, ma non è entrata nella routine."), "segno": "neutro"}
     return esito
 
 
@@ -821,7 +825,7 @@ def quadro(p: Periodo, opp: dict) -> list[dict]:
         elif ignoto:
             stato, testo = "ignoto", ignoto[0]["testo"]
         else:
-            stato, testo = "ignoto", "Dati insufficienti."
+            stato, testo = "ignoto", tr("Dati insufficienti.")
         esito.append({"area": area, "nome": nome, "stato": stato, "testo": testo, "punti_forti": [b["testo"] for b in bene]})
     return esito
 
@@ -829,19 +833,19 @@ def quadro(p: Periodo, opp: dict) -> list[dict]:
 def copertura(p: Periodo) -> list[dict]:
     """Quanti giorni degli ultimi 28 hanno ogni misura, e quanto ci si può fidare."""
     voci = [
-        ("movimento", "Passi", "passi", "Contati spesso per difetto; in bici quasi non si muovono."),
-        ("movimento", "Minuti moderati e vigorosi", "minuti_eq", "Stimati dal battito e dal movimento."),
-        ("cuore", "Battito a riposo", "fc_riposo", "Tra le misure più affidabili al polso."),
-        ("cuore", "HRV notturna", "hrv_ms", "Buona a riposo, ma cambia molto da un giorno all'altro."),
-        ("sonno", "Durata del sonno", "sonno_s", "Spesso sovrastimata: la veglia tranquilla sembra sonno."),
-        ("sonno", "Orari del sonno", "inizio_min", "Buoni per vedere la regolarità."),
-        ("sonno", "Fasi del sonno", "rem_s", "Poco affidabili: l'app non le usa per dare consigli."),
-        ("stress", "Indice di stress", "stress", "Attivazione del corpo, non emozioni."),
-        ("stress", "Body Battery", "bb_max", "Calcolata da Garmin mescolando altre misure: l'app non la usa per dare consigli."),
-        ("respiro", "Ossigenazione nel sonno", "spo2", "Molto sensibile alla posizione dell'orologio."),
-        ("respiro", "Frequenza del respiro", "respiro", "L'app non la usa per dare consigli."),
-        ("peso", "Peso", "peso_kg", "Solo se lo registri tu."),
-        ("movimento", "Calorie attive", "kcal_attive", "Poco affidabili: l'app non le usa."),
+        ("movimento", tr("Passi"), "passi", tr("Contati spesso per difetto; in bici quasi non si muovono.")),
+        ("movimento", tr("Minuti moderati e vigorosi"), "minuti_eq", tr("Stimati dal battito e dal movimento.")),
+        ("cuore", tr("Battito a riposo"), "fc_riposo", tr("Tra le misure più affidabili al polso.")),
+        ("cuore", tr("HRV notturna"), "hrv_ms", tr("Buona a riposo, ma cambia molto da un giorno all'altro.")),
+        ("sonno", tr("Durata del sonno"), "sonno_s", tr("Spesso sovrastimata: la veglia tranquilla sembra sonno.")),
+        ("sonno", tr("Orari del sonno"), "inizio_min", tr("Buoni per vedere la regolarità.")),
+        ("sonno", tr("Fasi del sonno"), "rem_s", tr("Poco affidabili: l'app non le usa per dare consigli.")),
+        ("stress", tr("Indice di stress"), "stress", tr("Attivazione del corpo, non emozioni.")),
+        ("stress", tr("Body Battery"), "bb_max", tr("Calcolata da Garmin mescolando altre misure: l'app non la usa per dare consigli.")),
+        ("respiro", tr("Ossigenazione nel sonno"), "spo2", tr("Molto sensibile alla posizione dell'orologio.")),
+        ("respiro", tr("Frequenza del respiro"), "respiro", tr("L'app non la usa per dare consigli.")),
+        ("peso", tr("Peso"), "peso_kg", tr("Solo se lo registri tu.")),
+        ("movimento", tr("Calorie attive"), "kcal_attive", tr("Poco affidabili: l'app non le usa.")),
     ]
     esito = [{"gruppo": g, "nome": n, "giorni": sum(1 for i in range(28) if (p.giorni.get(p.oggi - G(i)) or {}).get(m) is not None), "nota": nota, "escluso": g in p.esclusi} for g, n, m, nota in voci]
     return esito

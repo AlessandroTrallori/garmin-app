@@ -1,5 +1,6 @@
 // Una scena è un elenco di tratti e testi in unità proprie. La stessa scena diventa SVG (anteprima e stampa)
 // o canvas (file PNG): per questo l'immagine salvata coincide con quella vista.
+import { tr } from "../lingua.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const LARGHEZZE = [62, 78, 100, 122];
@@ -151,10 +152,10 @@ export async function inPng(scena, larghezze, larghezzaMm) {
       const { width, height } = canvas;
       return { file: larghezzaMm ? await conMisura(file, width / (larghezzaMm / 1000)) : file, larghezza: width, altezza: height };
     } catch (errore) {
-      console.warn("Poster: provo una misura più piccola", errore.message);
+      console.warn(tr("Poster: provo una misura più piccola"), errore.message);
     } finally { canvas.width = canvas.height = 0; }
   }
-  throw new Error("Il browser non ha abbastanza memoria per questa immagine. Chiudi qualche finestra e riprova, oppure usa «Stampa o PDF».");
+  throw new Error(tr("Il browser non ha abbastanza memoria per questa immagine. Chiudi qualche finestra e riprova, oppure usa «Stampa o PDF»."));
 }
 
 /** Scrive nel PNG solo la misura di stampa (blocco pHYs), così si apre già a 50 × 70 cm. */

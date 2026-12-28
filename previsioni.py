@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 import analisi
 from analisi import MARATONA, MEZZA
+from lingua import tr, virgola
 
 RIF = 10_000
 DISTANZE = [(5000, "5 km"), (10_000, "10 km"), (MEZZA, "Mezza maratona"), (MARATONA, "Maratona")]
@@ -222,7 +223,7 @@ def riferimenti(soglie: dict | None) -> dict | None:
     if not soglie or not soglie.get("fc"):
         return None
     fc, riposo = soglie["fc"], soglie.get("riposo")
-    dubbio = 0.03 if str(soglie.get("origine", "")).startswith("stima") else 0.01
+    dubbio = 0.03 if analisi.stimata(soglie) else 0.01
     if riposo is None:
         riposo, dubbio = 0.33 * fc, dubbio + 0.02
     return {"fc": fc, "riposo": riposo, "dubbio": dubbio} if fc - riposo >= 40 else None
@@ -385,23 +386,23 @@ def basta(s: dict | None) -> bool:
 def manca_per(s: dict, distanza: float, volume_settimana: float) -> str | None:
     """None se la distanza è sostenibile, altrimenti che cosa manca."""
     if distanza < 1500:
-        return "Sotto 1,5 km contano di più velocità pura e partenza: questo metodo non vale."
+        return tr("Sotto 1,5 km contano di più velocità pura e partenza: questo metodo non vale.")
     if distanza > 1.05 * MARATONA:
-        return "Oltre la maratona pesano alimentazione, sonno e terreno: questo metodo non vale."
+        return tr("Oltre la maratona pesano alimentazione, sonno e terreno: questo metodo non vale.")
     serve = max(SFORZO_MIN_M, 0.45 * distanza)
     if distanza > 1.2 * MEZZA:
         serve = 21_000 * min(1.0, distanza / MARATONA + 0.25)
         if volume_settimana < 25_000:
-            return (f"Serve una base di almeno 25 km a settimana nelle ultime otto: ora la media è {_it(volume_settimana / 1000)} km."
-                    + (f" E una corsa di almeno {_it(serve / 1000)} km." if s["lunga_m"] < serve else ""))
+            return (tr("Serve una base di almeno 25 km a settimana nelle ultime otto: ora la media è {} km.", _it(volume_settimana / 1000))
+                    + (tr(" E una corsa di almeno {} km.", _it(serve / 1000)) if s["lunga_m"] < serve else ""))
     if s["lunga_m"] < serve:
-        return f"Serve una corsa di almeno {_it(serve / 1000)} km negli ultimi quattro mesi: la più lunga è di {_it(s['lunga_m'] / 1000)} km."
+        return tr("Serve una corsa di almeno {} km negli ultimi quattro mesi: la più lunga è di {} km.", _it(serve / 1000), _it(s['lunga_m'] / 1000))
     return None
 
 
 def _it(v: float) -> str:
     testo = f"{v:.1f}".rstrip("0").rstrip(".")
-    return testo.replace(".", ",")
+    return virgola(testo)
 
 
 def prevedi(s: dict, distanza: float, salita: float = 0, giorni: int = 0) -> dict:

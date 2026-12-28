@@ -8,6 +8,8 @@ from datetime import datetime, timedelta
 
 from garmin_fit_sdk import Decoder, Stream
 
+from lingua import tr
+
 MAX_ZIP = 64 * 1024 * 1024
 MAX_FIT = 40 * 1024 * 1024
 MAX_FILE_NELLO_ZIP = 100
@@ -36,40 +38,40 @@ def leggi(contenuto: bytes) -> dict | None:
         # Un file troncato (orologio scarico) resta utile per la parte leggibile.
         if not punti:
             if errori:
-                raise FileIlleggibile("FIT non valido")
+                raise FileIlleggibile(tr("FIT non valido"))
             return None
         return _converti(messaggi, punti)
     except FileIlleggibile:
         raise
     except Exception as errore:
-        raise FileIlleggibile(f"FIT non valido ({type(errore).__name__})") from None
+        raise FileIlleggibile(tr("FIT non valido ({})", type(errore).__name__)) from None
 
 
 def _estrai(contenuto: bytes) -> bytes | None:
     """Il FIT più grande dentro lo ZIP, letto in memoria e con un tetto alla dimensione."""
     if len(contenuto) > MAX_ZIP:
-        raise FileIlleggibile("File troppo grande")
+        raise FileIlleggibile(tr("File troppo grande"))
     if contenuto[8:12] == b".FIT":
         return contenuto
     try:
         with zipfile.ZipFile(io.BytesIO(contenuto)) as archivio_zip:
             voci = archivio_zip.infolist()
             if len(voci) > MAX_FILE_NELLO_ZIP:
-                raise FileIlleggibile("Troppi file nello ZIP")
+                raise FileIlleggibile(tr("Troppi file nello ZIP"))
             voci = [v for v in voci if v.filename.lower().endswith(".fit")]
             if not voci:
                 return None
             voce = max(voci, key=lambda v: v.file_size)
             if voce.file_size > MAX_FIT:
-                raise FileIlleggibile("File troppo grande")
+                raise FileIlleggibile(tr("File troppo grande"))
             with archivio_zip.open(voce) as file:
                 dati = file.read(MAX_FIT + 1)  # la dimensione dichiarata può essere falsa
     except FileIlleggibile:
         raise
     except Exception as errore:
-        raise ZipIlleggibile(f"ZIP non valido ({type(errore).__name__})") from None
+        raise ZipIlleggibile(tr("ZIP non valido ({})", type(errore).__name__)) from None
     if len(dati) > MAX_FIT:
-        raise FileIlleggibile("File troppo grande")
+        raise FileIlleggibile(tr("File troppo grande"))
     return dati
 
 

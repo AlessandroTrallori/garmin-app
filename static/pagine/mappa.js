@@ -4,8 +4,9 @@ import {
   ritmoTesto, scelte, tempo, token, vuoto,
 } from "../comune.js";
 import { NOTA_MAPPA, calorePiatto, comandiMappa, creaMappa, fonti, limitiDi, mescola } from "../mappe.js";
+import { LOCALE, tr } from "../lingua.js";
 
-export const titolo = "Mappa";
+export const titolo = tr("Mappa");
 const GIORNO = 86_400_000;
 const giornoDi = (iso) => Math.floor(comeData(iso).getTime() / GIORNO);
 
@@ -25,9 +26,9 @@ export async function monta(el, { segnale }) {
   const tracce = calore.tracce.filter((t) => t.punti.length > 1).sort((a, b) => (a.data < b.data ? -1 : 1));
   if (!tracce.length) {
     el.classList.add("senza-dati");
-    el.append(h("h1", "Mappa"), vuoto("Ancora nessun percorso", elenco.attivita.length
-      ? "Le attività ci sono, le tracce GPS non ancora. Premi Aggiorna in alto a destra e torna qui quando lo scaricamento è finito."
-      : "Premi Aggiorna in alto a destra per scaricare le attività da Garmin."));
+    el.append(h("h1", tr("Mappa")), vuoto(tr("Ancora nessun percorso"), elenco.attivita.length
+      ? tr("Le attività ci sono, le tracce GPS non ancora. Premi Aggiorna in alto a destra e torna qui quando lo scaricamento è finito.")
+      : tr("Premi Aggiorna in alto a destra per scaricare le attività da Garmin.")));
     return null;
   }
   const info = new Map(elenco.attivita.map((r) => [r.id, r]));
@@ -44,14 +45,14 @@ export async function monta(el, { segnale }) {
 
   const tela = h("div.tela"), sommario = h("p.sommario"), lista = h("div.elenco"), scheda = h("div.dettaglio", { hidden: true });
   const etichettaTempo = h("output.quando");
-  const cursore = h("input", { type: "range", min: primo, max: ultimo, value: ultimo, "aria-label": "Mostra i percorsi fino a questa data", oninput: () => { ferma(); vaiA(+cursore.value); } });
-  const gioca = h("button.bottone.gioca", { type: "button", onclick: () => (giro ? ferma() : cresci()) }, "Guarda crescere");
-  const maniglia = h("button.maniglia", { type: "button", "aria-expanded": "true", onclick: () => { const chiuso = pannello.classList.toggle("chiuso"); maniglia.setAttribute("aria-expanded", String(!chiuso)); maniglia.textContent = chiuso ? "Apri" : "Riduci"; } }, "Riduci");
-  const pannello = h("aside.pannello", { "aria-label": "Filtri e percorsi ripetuti" },
-    h("div.testa", h("h1", "Mappa"), maniglia), sommario,
-    h("div.filtri", sport.length > 1 ? scelte([["", "Tutti"], ...sport.map((s) => [s, SPORT[s]])], "", (s) => cambia({ sport: s }), "Sport") : "",
-      h("select.campo", { "aria-label": "Periodo", onchange: (e) => cambia({ periodo: e.target.value }) }, [["", "Da sempre"], ["90", "Ultimi 90 giorni"], ["365", "Ultimi 12 mesi"], ...anni.map((a) => [`a${a}`, `Anno ${a}`])].map(([v, t]) => h("option", { value: v }, t)))),
-    inCalcolo > 0 && h("p.tenue.piccolo", `Sto ancora leggendo ${numero(inCalcolo)} tracce: riapri la pagina tra poco per vederle tutte.`), scheda, lista, h("p.tenue.nota", NOTA_MAPPA));
+  const cursore = h("input", { type: "range", min: primo, max: ultimo, value: ultimo, "aria-label": tr("Mostra i percorsi fino a questa data"), oninput: () => { ferma(); vaiA(+cursore.value); } });
+  const gioca = h("button.bottone.gioca", { type: "button", onclick: () => (giro ? ferma() : cresci()) }, tr("Guarda crescere"));
+  const maniglia = h("button.maniglia", { type: "button", "aria-expanded": "true", onclick: () => { const chiuso = pannello.classList.toggle("chiuso"); maniglia.setAttribute("aria-expanded", String(!chiuso)); maniglia.textContent = chiuso ? tr("Apri") : tr("Riduci"); } }, tr("Riduci"));
+  const pannello = h("aside.pannello", { "aria-label": tr("Filtri e percorsi ripetuti") },
+    h("div.testa", h("h1", tr("Mappa")), maniglia), sommario,
+    h("div.filtri", sport.length > 1 ? scelte([["", tr("Tutti")], ...sport.map((s) => [s, SPORT[s]])], "", (s) => cambia({ sport: s }), tr("Sport")) : "",
+      h("select.campo", { "aria-label": tr("Periodo"), onchange: (e) => cambia({ periodo: e.target.value }) }, [["", tr("Da sempre")], ["90", tr("Ultimi 90 giorni")], ["365", tr("Ultimi 12 mesi")], ...anni.map((a) => [`a${a}`, tr`Anno ${a}`])].map(([v, t]) => h("option", { value: v }, t)))),
+    inCalcolo > 0 && h("p.tenue.piccolo", tr`Sto ancora leggendo ${numero(inCalcolo)} tracce: riapri la pagina tra poco per vederle tutte.`), scheda, lista, h("p.tenue.nota", NOTA_MAPPA));
   el.append(tela, pannello, h("div.linea-tempo", gioca, cursore, etichettaTempo), h("div.fonti-riga", fonti()));
 
   const nelFiltro = (t) => (!filtro.sport || t.sport === filtro.sport) && (!filtro.periodo || (filtro.periodo[0] === "a" ? t.data.startsWith(filtro.periodo.slice(1)) : t.g > ultimo - +filtro.periodo));
@@ -65,12 +66,12 @@ export async function monta(el, { segnale }) {
       if (si !== stati[i]) { stati[i] = si; vista?.mappa.setFeatureState({ source: "tracce", id: i }, { via: !si }); }
     });
     piatta?.((i) => stati[i], scelto?.punti);
-    sommario.replaceChildren(h("strong", numero(n)), n === 1 ? " percorso" : " percorsi", ...(metri ? [", ", h("strong", numero(metri / 1000)), " km"] : []));
+    sommario.replaceChildren(h("strong", numero(n)), n === 1 ? tr(" percorso") : tr(" percorsi"), ...(metri ? [", ", h("strong", numero(metri / 1000)), " km"] : []));
     etichettaTempo.textContent = data(isoGiorno(new Date((fino + 0.5) * GIORNO)), { month: "short", year: "numeric" });
   }
   function cambia(nuovo) { filtro = { ...filtro, ...nuovo }; finestra?.remove(); scegli(null); aggiorna(); disegnaLista(); }
   function vaiA(giorno) { fino = giorno; cursore.value = giorno; cursore.style.setProperty("--fatto", `${(100 * (giorno - primo)) / (ultimo - primo || 1)}%`); aggiorna(); }
-  function ferma() { cancelAnimationFrame(giro); giro = 0; gioca.textContent = "Guarda crescere"; }
+  function ferma() { cancelAnimationFrame(giro); giro = 0; gioca.textContent = tr("Guarda crescere"); }
   function cresci() {
     scegli(null);
     const attivi = tracce.filter(nelFiltro);
@@ -78,7 +79,7 @@ export async function monta(el, { segnale }) {
     // Con poco movimento si avanza a mesi, senza scorrere.
     const da = attivi[0].g, a = Math.min(ultimo, attivi.at(-1).g + 1), tempoTotale = Math.min(16_000, 5000 + attivi.length * 40), inizio = performance.now();
     let scorso = -1;
-    gioca.textContent = "Ferma";
+    gioca.textContent = tr("Ferma");
     const passo = (ora) => {
       const q = Math.min(1, (ora - inizio) / tempoTotale), g = Math.round(da + (movimentoRidotto ? Math.floor(q * 8) / 8 : q) * (a - da));
       if (g !== scorso) vaiA((scorso = g));
@@ -91,10 +92,10 @@ export async function monta(el, { segnale }) {
   const nelPeriodo = (p) => p.uscite.filter((u) => u.tempo_s > 0 && (!filtro.periodo || (filtro.periodo[0] === "a" ? u.data.startsWith(filtro.periodo.slice(1)) : giornoDi(u.data) > ultimo - +filtro.periodo)));
   function disegnaLista() {
     const righe = ripetuti.percorsi.filter((p) => p.punti?.length > 1 && (!filtro.sport || p.sport === filtro.sport)).map((p) => ({ p, uscite: nelPeriodo(p) })).filter((r) => r.uscite.length > 1).sort((a, b) => b.uscite.length - a.uscite.length);
-    lista.replaceChildren(h("h2", "Percorsi ripetuti", perche("percorsi")), ...(righe.length ? righe.map(({ p, uscite }) => {
+    lista.replaceChildren(h("h2", tr("Percorsi ripetuti"), perche("percorsi")), ...(righe.length ? righe.map(({ p, uscite }) => {
       const m = Math.min(...uscite.map((u) => u.tempo_s));
-      return h("button.voce", { type: "button", onclick: () => scegli(p) }, forma(p), h("span", h("strong", p.nome), h("span.tenue", `${km(p.distanza_m, 1)}, migliore ${tempo(m)}`)), h("span.volte", h("strong", numero(uscite.length)), " volte"));
-    }) : [h("p.tenue", "Qui compaiono i percorsi fatti almeno due volte.")]));
+      return h("button.voce", { type: "button", onclick: () => scegli(p) }, forma(p), h("span", h("strong", p.nome), h("span.tenue", tr`${km(p.distanza_m, 1)}, migliore ${tempo(m)}`)), h("span.volte", h("strong", numero(uscite.length)), tr(" volte")));
+    }) : [h("p.tenue", tr("Qui compaiono i percorsi fatti almeno due volte."))]));
   }
   function scegli(p) {
     scelto = p;
@@ -106,14 +107,14 @@ export async function monta(el, { segnale }) {
     }
     piatta?.((i) => stati[i], p?.punti);
     if (!p) return;
-    pannello.classList.remove("chiuso"); maniglia.setAttribute("aria-expanded", "true"); maniglia.textContent = "Riduci";
+    pannello.classList.remove("chiuso"); maniglia.setAttribute("aria-expanded", "true"); maniglia.textContent = tr("Riduci");
     const uscite = nelPeriodo(p).sort((a, b) => (a.data < b.data ? -1 : 1)), migliore = uscite.reduce((m, u) => (u.tempo_s < m.tempo_s ? u : m)), ultima = uscite.at(-1), prima = uscite[0];
     const dove = h("div.andamento"), guadagno = prima.tempo_s - migliore.tempo_s;
     const link = (u, nome, extra) => h("a.uscita", { href: `#/attivita/${u.id}` }, h("span.tenue", nome), h("strong", tempo(u.tempo_s)), h("span.tenue", [ritmoTesto(u.velocita_ms, p.sport), data(u.data), extra].filter(Boolean).join(", ")));
-    scheda.replaceChildren(h("button.bottone.indietro", { type: "button", onclick: () => scegli(null) }, "Tutti i percorsi"), h("h2", p.nome),
-      h("p.tenue", etichettaSport(p.sport), h("span", `${km(p.distanza_m, 1)}${p.dislivello_m ? `, ${numero(p.dislivello_m)} m di salita` : ""}, ${uscite.length} uscite`)),
-      link(migliore, "Migliore", ""), ultima !== migliore && link(ultima, "Ultima", `${tempo(ultima.tempo_s - migliore.tempo_s)} dal migliore`), h("h3", "Tempo di ogni uscita"), dove,
-      h("p.tenue.piccolo", `Più veloce in alto. ${guadagno > 0 ? `Dalla prima volta hai tolto ${tempo(guadagno)}. ` : ""}Premi un punto per aprire l'uscita.`));
+    scheda.replaceChildren(h("button.bottone.indietro", { type: "button", onclick: () => scegli(null) }, tr("Tutti i percorsi")), h("h2", p.nome),
+      h("p.tenue", etichettaSport(p.sport), h("span", tr`${km(p.distanza_m, 1)}${p.dislivello_m ? tr`, ${numero(p.dislivello_m)} m di salita` : ""}, ${uscite.length} uscite`)),
+      link(migliore, tr("Migliore"), ""), ultima !== migliore && link(ultima, tr("Ultima"), tr`${tempo(ultima.tempo_s - migliore.tempo_s)} dal migliore`), h("h3", tr("Tempo di ogni uscita")), dove,
+      h("p.tenue.piccolo", tr`Più veloce in alto. ${guadagno > 0 ? tr`Dalla prima volta hai tolto ${tempo(guadagno)}. ` : ""}Premi un punto per aprire l'uscita.`));
     pannello.scrollTop = 0;
     andamento(dove, uscite, migliore, coloreSport(p.sport));
   }
@@ -135,14 +136,14 @@ export async function monta(el, { segnale }) {
     strati(v.mappa, tracce, sport);
     tracce.forEach((_, i) => { if (!stati[i]) v.mappa.setFeatureState({ source: "tracce", id: i }, { via: true }); });
     if (scelto) scegli(scelto);
-    el.append(comandiMappa(v.mappa, h("button.tutto", { type: "button", title: "Inquadra tutti i percorsi", "aria-label": "Inquadra tutti i percorsi", onclick: () => inquadra(limitiDi(tracce.filter((_, i) => stati[i]).flatMap((t) => t.punti)), 1400) }, h("i.cornice"))));
+    el.append(comandiMappa(v.mappa, h("button.tutto", { type: "button", title: tr("Inquadra tutti i percorsi"), "aria-label": tr("Inquadra tutti i percorsi"), onclick: () => inquadra(limitiDi(tracce.filter((_, i) => stati[i]).flatMap((t) => t.punti)), 1400) }, h("i.cornice"))));
     v.mappa.on("click", (e) => {
       const r = 7, { x, y } = e.point;
       const chi = [...new Set(v.mappa.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: ["brace"] }).map((f) => f.id))].filter((i) => stati[i]).sort((a, b) => b - a);
       finestra?.remove();
       if (!chi.length) return;
-      finestra = new v.ml.Popup({ maxWidth: "290px", closeButton: false, offset: 10 }).setLngLat(e.lngLat).setDOMContent(h("div.qui", h("strong", chi.length === 1 ? "Un'uscita passa di qui" : `${numero(chi.length)} uscite passano di qui`),
-        chi.slice(0, 5).map((i) => { const r2 = info.get(tracce[i].id); return h("a", { href: `#/attivita/${tracce[i].id}` }, h("span", r2?.nome ?? SPORT[tracce[i].sport]), h("span.tenue", data(tracce[i].data))); }), chi.length > 5 && h("span.tenue", "Le 5 più recenti."))).addTo(v.mappa);
+      finestra = new v.ml.Popup({ maxWidth: "290px", closeButton: false, offset: 10 }).setLngLat(e.lngLat).setDOMContent(h("div.qui", h("strong", chi.length === 1 ? tr("Un'uscita passa di qui") : tr`${numero(chi.length)} uscite passano di qui`),
+        chi.slice(0, 5).map((i) => { const r2 = info.get(tracce[i].id); return h("a", { href: `#/attivita/${tracce[i].id}` }, h("span", r2?.nome ?? SPORT[tracce[i].sport]), h("span.tenue", data(tracce[i].data))); }), chi.length > 5 && h("span.tenue", tr("Le 5 più recenti.")))).addTo(v.mappa);
     });
     v.mappa.on("mousemove", "brace", () => { v.mappa.getCanvas().style.cursor = "pointer"; });
     v.mappa.on("mouseleave", "brace", () => { v.mappa.getCanvas().style.cursor = ""; });
@@ -186,8 +187,8 @@ function andamento(dove, uscite, migliore, colore) {
   const passo = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find((p) => (max - min + 2 * aria) / p <= 4) ?? 7200;
   const g = grafico(dove, {
     ...baseGrafico(), grid: { left: 54, right: 12, top: 12, bottom: 24, outerBoundsMode: "none" },
-    tooltip: { ...baseGrafico().tooltip, trigger: "item", formatter: ({ dataIndex: i }) => `${tempo(v[i])}\n${data(uscite[i].data)}${uscite[i].fc_media ? `\nFC ${numero(uscite[i].fc_media)} bpm` : ""}` },
-    xAxis: asseX({ type: "time", axisLabel: { color: token("testo-2"), hideOverlap: true, formatter: (x) => new Date(x).toLocaleDateString("it-IT", { month: "short", year: "2-digit" }) } }),
+    tooltip: { ...baseGrafico().tooltip, trigger: "item", formatter: ({ dataIndex: i }) => `${tempo(v[i])}\n${data(uscite[i].data)}${uscite[i].fc_media ? tr`\nFC ${numero(uscite[i].fc_media)} bpm` : ""}` },
+    xAxis: asseX({ type: "time", axisLabel: { color: token("testo-2"), hideOverlap: true, formatter: (x) => new Date(x).toLocaleDateString(LOCALE, { month: "short", year: "2-digit" }) } }),
     yAxis: asseY({ type: "value", inverse: true, min: Math.floor((min - aria) / passo) * passo, max: Math.ceil((max + aria) / passo) * passo, interval: passo, axisLabel: { color: token("testo-2"), formatter: (x) => (max > 7200 ? durata(x).replace(" min", "") : tempo(x)) } }),
     series: [{ type: "line", symbol: "circle", cursor: "pointer", lineStyle: { color: colore, width: 2, opacity: 0.45 }, data: uscite.map((u) => ({ value: [comeData(u.data).getTime(), u.tempo_s], symbolSize: u === migliore ? 14 : 9, itemStyle: { color: u === migliore ? token("accento") : colore, borderColor: token("piano"), borderWidth: 2 } })) }],
   });

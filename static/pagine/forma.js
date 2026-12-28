@@ -1,18 +1,19 @@
 // Forma: base, fatica, equilibrio, carico e distribuzione nelle zone.
+import { LOCALE, minuscola, tr } from "../lingua.js";
 import {
   approfondisci, api, ASSENTE, asseX, asseY, baseGrafico, comeData, data, durata, grafico, h, isoGiorno, misura, numero, perche,
   scelte, token, vuoto,
 } from "../comune.js";
 
-export const titolo = "Forma";
+export const titolo = tr("Forma");
 
-const PERIODI = [["90", "90 giorni"], ["182", "6 mesi"], ["365", "1 anno"], ["tutto", "Tutto"]];
+const PERIODI = [["90", tr("90 giorni")], ["182", tr("6 mesi")], ["365", tr("1 anno")], ["tutto", tr("Tutto")]];
 const FASCE = [
-  [25, 60, "Riposo lungo", "Ti alleni molto meno del solito: a lungo la base scende."],
-  [5, 25, "Freschezza", "Fatica smaltita: adatto a gare e prove."],
-  [-10, 5, "In equilibrio", "Ti alleni come al solito."],
-  [-30, -10, "Carico intenso", "Più del solito: è la fascia in cui la base cresce."],
-  [-60, -30, "Carico molto alto", "Ben sopra le tue abitudini: serve recupero."],
+  [25, 60, tr("Riposo lungo"), tr("Ti alleni molto meno del solito: a lungo la base scende.")],
+  [5, 25, tr("Freschezza"), tr("Fatica smaltita: adatto a gare e prove.")],
+  [-10, 5, tr("In equilibrio"), tr("Ti alleni come al solito.")],
+  [-30, -10, tr("Carico intenso"), tr("Più del solito: è la fascia in cui la base cresce.")],
+  [-60, -30, tr("Carico molto alto"), tr("Ben sopra le tue abitudini: serve recupero.")],
 ];
 // Stessi confini usati dall'API per `stato`.
 const fascia = (tsb) => (tsb > 25 ? 0 : tsb > 5 ? 1 : tsb >= -10 ? 2 : tsb >= -30 ? 3 : 4);
@@ -21,9 +22,9 @@ const segno = (v, d = 0) => (v == null ? ASSENTE : `${+v.toFixed(d) > 0 ? "+" : 
 export async function monta(el, { segnale }) {
   const forma = await api("forma", { segnale });
   if (!forma.giorni.length || !forma.copertura?.con_carico) {
-    el.append(h("h1", "Forma"), vuoto("Ancora nessun carico da mostrare",
-      "La forma si calcola dagli allenamenti con la frequenza cardiaca. Scarica le attività con «Aggiorna»: bastano poche settimane per vedere una curva."),
-      h("p.nota-indici", "Che cosa vedrai: base", perche("ctl"), ", fatica", perche("atl"), ", equilibrio", perche("tsb")));
+    el.append(h("h1", tr("Forma")), vuoto(tr("Ancora nessun carico da mostrare"),
+      tr("La forma si calcola dagli allenamenti con la frequenza cardiaca. Scarica le attività con «Aggiorna»: bastano poche settimane per vedere una curva.")),
+      h("p.nota-indici", tr("Che cosa vedrai: base"), perche("ctl"), tr(", fatica"), perche("atl"), tr(", equilibrio"), perche("tsb")));
     return null;
   }
   attendiCalcoli(segnale, forma);
@@ -43,35 +44,35 @@ export async function monta(el, { segnale }) {
       const dati = await api(`zone?giorni=${giorni}`, { segnale });
       if (mio === periodo && !segnale.aborted) mostraZone(zone, dati);
     } catch (errore) {
-      if (errore.name !== "AbortError") zone.replaceChildren(h("h2", "Zone di frequenza cardiaca"), h("p.tenue", errore.message));
+      if (errore.name !== "AbortError") zone.replaceChildren(h("h2", tr("Zone di frequenza cardiaca")), h("p.tenue", errore.message));
     } finally { if (mio === periodo) zone.classList.remove("attesa"); }
   };
 
   const cop = forma.copertura, soglia = forma.soglia;
   el.append(
     h("section.cima",
-      h("div", h("h1", o.stato ?? "Forma"),
-        h("p.tenue.frase", f >= 0 && `${FASCE[f][3]} `, v != null && (Math.abs(v) < 0.5 ? "La base è stabile da una settimana." : `La base è ${v > 0 ? "salita" : "scesa"} di ${numero(Math.abs(v), 1)} punti in 7 giorni.`))),
+      h("div", h("h1", o.stato ?? tr("Forma")),
+        h("p.tenue.frase", f >= 0 && `${FASCE[f][3]} `, v != null && (Math.abs(v) < 0.5 ? tr("La base è stabile da una settimana.") : (v > 0 ? tr`La base è salita di ${numero(Math.abs(v), 1)} punti in 7 giorni.` : tr`La base è scesa di ${numero(Math.abs(v), 1)} punti in 7 giorni.`)))),
       h("div.indici",
-        misura("Base (CTL)", numero(o.ctl, 0), { spiega: "ctl" }),
-        misura("Fatica (ATL)", numero(o.atl, 0), { spiega: "atl" }),
-        misura("Equilibrio (TSB)", segno(o.tsb), { spiega: "tsb" }))),
-    h("div.comandi", scelte(PERIODI, periodo, (p) => { periodo = p; disegna(); caricaZone(); }, "Periodo")),
+        misura(tr("Base (CTL)"), numero(o.ctl, 0), { spiega: "ctl" }),
+        misura(tr("Fatica (ATL)"), numero(o.atl, 0), { spiega: "atl" }),
+        misura(tr("Equilibrio (TSB)"), segno(o.tsb), { spiega: "tsb" }))),
+    h("div.comandi", scelte(PERIODI, periodo, (p) => { periodo = p; disegna(); caricaZone(); }, tr("Periodo"))),
     corpo,
     zone,
-    approfondisci("Come leggere l'equilibrio", "Le cinque fasce, da riposo lungo a carico molto alto", h("section.fasce",
+    approfondisci(tr("Come leggere l'equilibrio"), tr("Le cinque fasce, da riposo lungo a carico molto alto"), h("section.fasce",
       h("ol", FASCE.map(([da, a, nome, testo], i) => h("li", { class: i === f ? "qui" : null },
-        h("b", nome), h("span.intervallo", i === 0 ? `oltre ${segno(da)}` : i === FASCE.length - 1 ? `sotto ${segno(a)}` : `da ${segno(da)} a ${segno(a)}`), h("span.tenue", testo), i === f && h("span.oggi-qui", "Tu, oggi")))))),
-    approfondisci("Su cosa si basano questi numeri", null, h("section.base-dati",
-      h("p.tenue", cop.con_carico === cop.totali ? `Il carico è calcolato per tutte le ${numero(cop.totali)} attività` : `Il carico è calcolato per ${numero(cop.con_carico)} attività su ${numero(cop.totali)}`,
-        cop.con_carico < cop.totali ? ": alle altre manca la frequenza cardiaca, quindi base e fatica possono risultare più basse del vero. " : ". ", perche("carico")),
-      h("p.tenue", soglia?.fc ? [`Soglia usata: `, h("b", `${numero(soglia.fc)} bpm`), soglia.origine ? `, ${minuscola(soglia.origine)}. ` : ". "] : "La tua soglia non è nota. ", perche("soglia")))),
+        h("b", nome), h("span.intervallo", i === 0 ? tr`oltre ${segno(da)}` : i === FASCE.length - 1 ? tr`sotto ${segno(a)}` : tr`da ${segno(da)} a ${segno(a)}`), h("span.tenue", testo), i === f && h("span.oggi-qui", tr("Tu, oggi"))))))),
+    approfondisci(tr("Su cosa si basano questi numeri"), null, h("section.base-dati",
+      h("p.tenue", cop.con_carico === cop.totali ? tr`Il carico è calcolato per tutte le ${numero(cop.totali)} attività` : tr`Il carico è calcolato per ${numero(cop.con_carico)} attività su ${numero(cop.totali)}`,
+        cop.con_carico < cop.totali ? tr(": alle altre manca la frequenza cardiaca, quindi base e fatica possono risultare più basse del vero. ") : ". ", perche("carico")),
+      h("p.tenue", soglia?.fc ? [tr`Soglia usata: `, h("b", tr`${numero(soglia.fc)} bpm`), soglia.origine ? `, ${dentroFrase(soglia.origine)}. ` : ". "] : tr("La tua soglia non è nota. "), perche("soglia")))),
   );
   disegna();
   caricaZone();
   return () => gruppo?.togli();
 }
-const minuscola = (t) => t.replace(/\.$/, "").replace(/^[A-ZÈ](?=[a-zà-ù ])/, (c) => c.toLowerCase());
+const dentroFrase = (t) => { const x = t.replace(/\.$/, ""); return /^[A-ZÈ][a-zà-ù ]/.test(x) ? minuscola(x) : x; };
 const giorniTotali = (forma) => Math.max(90, Math.ceil((Date.now() - comeData(forma.giorni[0].data)) / 864e5) + 1);
 
 function andamento(el, forma, periodo) {
@@ -86,7 +87,7 @@ function andamento(el, forma, periodo) {
     ...linea(nome, futura(campo), colore), lineStyle: { width: 2, color: colore, type: [5, 5], opacity: 0.75 }, proiezione: true,
   });
   const verticaleOggi = futuri.length ? {
-    silent: true, symbol: "none", animation: false, label: { show: true, formatter: "Oggi", color: token("testo-2"), position: "end", distance: 4, fontSize: 12 },
+    silent: true, symbol: "none", animation: false, label: { show: true, formatter: tr("Oggi"), color: token("testo-2"), position: "end", distance: 4, fontSize: 12 },
     lineStyle: { color: token("testo-3"), type: "solid", width: 1 }, data: [{ xAxis: oggi }],
   } : undefined;
   const base = token("accento"), fatica = token("z5"), neutro = token("testo");
@@ -98,76 +99,76 @@ function andamento(el, forma, periodo) {
   const destra = el.clientWidth > 800 ? 128 : 10;
   return cruscotto(el, date, [
     {
-      nome: "Base e fatica", destra, altezza: 330, oggi,
+      nome: tr("Base e fatica"), destra, altezza: 330, oggi,
       serie: [
-        { ...linea("Base", passata("ctl"), base), areaStyle: { color: base, opacity: 0.1 }, markLine: verticaleOggi },
-        tratteggio("Base, se riposi", "ctl", base),
-        linea("Fatica", passata("atl"), fatica),
-        tratteggio("Fatica, se riposi", "atl", fatica),
+        { ...linea(tr("Base"), passata("ctl"), base), areaStyle: { color: base, opacity: 0.1 }, markLine: verticaleOggi },
+        tratteggio(tr("Base, se riposi"), "ctl", base),
+        linea(tr("Fatica"), passata("atl"), fatica),
+        tratteggio(tr("Fatica, se riposi"), "atl", fatica),
       ],
-      voci: [["Base", "ctl", base], ["Fatica", "atl", fatica]], formato: (x) => numero(x, 0),
-      nota: futuri.length ? `Tratteggio: ${futuri.length} giorni di solo riposo` : null,
+      voci: [[tr("Base"), "ctl", base], [tr("Fatica"), "atl", fatica]], formato: (x) => numero(x, 0),
+      nota: futuri.length ? tr`Tratteggio: ${futuri.length} giorni di solo riposo` : null,
     },
     {
-      nome: "Equilibrio", destra, altezza: 230, oggi,
+      nome: tr("Equilibrio"), destra, altezza: 230, oggi,
       serie: [
-        { ...linea("Equilibrio", passata("tsb"), neutro),
+        { ...linea(tr("Equilibrio"), passata("tsb"), neutro),
           markLine: { silent: true, symbol: "none", animation: false, label: { show: false }, lineStyle: { color: token("testo-3"), type: "solid", width: 1 }, data: [{ yAxis: 0 }] },
           markArea: { silent: true, animation: false, data: FASCE.map(([da, a, nome], i) => [
             { yAxis: Math.max(basso, i === 4 ? basso : da), itemStyle: { color: token(tinte[i][0]), opacity: tinte[i][1] },
               label: { show: destra > 10, formatter: nome, position: "right", distance: 10, color: token("testo-2"), fontSize: 12, opacity: 1 } },
             { yAxis: i === 0 ? alto : a }]) } },
-        tratteggio("Equilibrio, se riposi", "tsb", neutro),
+        tratteggio(tr("Equilibrio, se riposi"), "tsb", neutro),
       ],
-      voci: [["Equilibrio", "tsb", neutro]], formato: (x) => segno(x), y: { min: basso, max: alto, interval: alto - basso > 100 ? 40 : 20 },
+      voci: [[tr("Equilibrio"), "tsb", neutro]], formato: (x) => segno(x), y: { min: basso, max: alto, interval: alto - basso > 100 ? 40 : 20 },
     },
     {
-      nome: "Carico giornaliero", destra, spiega: "carico", altezza: 150, oggi, asse: true,
-      serie: [{ name: "Carico", type: "bar", data: passata("carico"), itemStyle: { color: token("testo-3"), borderRadius: [3, 3, 0, 0] }, emphasis: { itemStyle: { color: token("testo") } }, barMaxWidth: 14 }],
-      voci: [["Carico", "carico", token("testo-3")]], formato: (x) => numero(x, 0),
+      nome: tr("Carico giornaliero"), destra, spiega: "carico", altezza: 150, oggi, asse: true,
+      serie: [{ name: tr("Carico"), type: "bar", data: passata("carico"), itemStyle: { color: token("testo-3"), borderRadius: [3, 3, 0, 0] }, emphasis: { itemStyle: { color: token("testo") } }, barMaxWidth: 14 }],
+      voci: [[tr("Carico"), "carico", token("testo-3")]], formato: (x) => numero(x, 0),
     },
   ]);
 }
 
 // --- Zone ------------------------------------------------------------------
 
-const NOMI_ZONE = ["Molto facile", "Facile", "Media", "Dura", "Massima"];
+const NOMI_ZONE = [tr("Molto facile"), tr("Facile"), tr("Media"), tr("Dura"), tr("Massima")];
 
 function mostraZone(el, { zone, metodo, settimane, polarizzazione }) {
   const totale = (zone ?? []).reduce((t, z) => t + z.secondi, 0);
-  const testa = h("h2", "Zone di frequenza cardiaca ", perche("zone"));
+  const testa = h("h2", tr("Zone di frequenza cardiaca "), perche("zone"));
   if (!totale) {
-    el.replaceChildren(testa, h("p.tenue", "In questo periodo nessuna attività ha la frequenza cardiaca secondo per secondo."));
+    el.replaceChildren(testa, h("p.tenue", tr("In questo periodo nessuna attività ha la frequenza cardiaca secondo per secondo.")));
     return;
   }
-  const massimo = Math.max(...zone.map((z) => z.secondi)), tela = h("div.grafico", { role: "img", "aria-label": "Ore per settimana in ogni zona" });
-  const p = polarizzazione, quote = p && [["Facile", p.facile, "z2"], ["Media", p.media, "z3"], ["Dura", p.dura, "z5"]];
+  const massimo = Math.max(...zone.map((z) => z.secondi)), tela = h("div.grafico", { role: "img", "aria-label": tr("Ore per settimana in ogni zona") });
+  const p = polarizzazione, quote = p && [[tr("Facile"), p.facile, "z2"], [tr("Media"), p.media, "z3"], [tr("Dura"), p.dura, "z5"]];
   el.replaceChildren(
-    h("header", testa, metodo && h("p.tenue.piccolo", `Limiti: ${minuscola(metodo)}`)),
+    h("header", testa, metodo && h("p.tenue.piccolo", tr`Limiti: ${dentroFrase(metodo)}`)),
     quote && h("div.polare",
-      h("p.lettura-polare", `${percento(p.facile)} del tempo è facile`, perche("polarizzazione")),
+      h("p.lettura-polare", tr`${percento(p.facile)} del tempo è facile`, perche("polarizzazione")),
       h("div.barra-tre", { role: "img", "aria-label": quote.map(([n, q]) => `${n} ${percento(q)}`).join(", ") },
         quote.filter(([, q]) => q > 0).map(([, q, c]) => h("i", { style: { flexGrow: String(q), background: `var(--${c})` } }))),
       h("ul.nomi-tre", quote.map(([n, q, c]) => h("li", h("i", { style: { background: `var(--${c})` } }), n, " ", h("b", percento(q)))))),
     h("div.zone-coppia",
       h("table.zone-tabella", h("tbody", [...zone].reverse().map((z) => h("tr",
         h("th", { scope: "row" }, `Z${z.zona} `, h("span.tenue", NOMI_ZONE[z.zona - 1])),
-        h("td.limiti", z.da != null ? (z.a != null ? `${numero(z.da)}–${numero(z.a)}` : `da ${numero(z.da)}`) : "", h("span.tenue", " bpm")),
+        h("td.limiti", z.da != null ? (z.a != null ? `${numero(z.da)}–${numero(z.a)}` : tr`da ${numero(z.da)}`) : "", h("span.tenue", tr(" bpm"))),
         h("td.lunga", h("i", { style: { width: `${(100 * z.secondi) / massimo}%`, background: `var(--z${z.zona})` } })),
         h("td.quanto", durata(z.secondi)))))),
-      settimane?.length > 1 && h("div.per-settimana", h("h3", "Ore per settimana"), tela)),
+      settimane?.length > 1 && h("div.per-settimana", h("h3", tr("Ore per settimana")), tela)),
   );
   if (!(settimane?.length > 1)) return;
   const b = baseGrafico();
   grafico(tela, {
     ...b, grid: { ...b.grid, top: 12 },
     tooltip: { ...b.tooltip, renderMode: "html", axisPointer: { type: "shadow", shadowStyle: { color: token("testo"), opacity: 0.05 } },
-      formatter: (righe) => fumetto(`Settimana del ${data(settimane[righe[0].dataIndex].inizio, { day: "numeric", month: "short" })}`,
-        [...righe].reverse().map((r) => [`Zona ${r.seriesIndex + 1}`, durata(settimane[r.dataIndex].secondi[r.seriesIndex]), r.color])) },
+      formatter: (righe) => fumetto(tr`Settimana del ${data(settimane[righe[0].dataIndex].inizio, { day: "numeric", month: "short" })}`,
+        [...righe].reverse().map((r) => [tr`Zona ${r.seriesIndex + 1}`, durata(settimane[r.dataIndex].secondi[r.seriesIndex]), r.color])) },
     xAxis: asseX({ type: "category", data: settimane.map((s) => data(s.inizio, { day: "numeric", month: "short" })) }),
     yAxis: asseY({ type: "value", axisLabel: { color: token("testo-2"), formatter: (x) => `${numero(x, x % 1 ? 1 : 0)} h` } }),
     series: [1, 2, 3, 4, 5].map((z, i) => ({
-      name: `Zona ${z}`, type: "bar", stack: "zone", barMaxWidth: 24, data: settimane.map((s) => (s.secondi[i] ? s.secondi[i] / 3600 : null)),
+      name: tr`Zona ${z}`, type: "bar", stack: "zone", barMaxWidth: 24, data: settimane.map((s) => (s.secondi[i] ? s.secondi[i] / 3600 : null)),
       itemStyle: { color: token(`z${z}`), borderColor: token("fondo"), borderWidth: settimane.length > 60 ? 0 : 1, borderRadius: 3 },
     })),
   });
@@ -193,7 +194,7 @@ export function attendiCalcoli(segnale, ...risposte) {
   const mancano = Math.max(0, ...risposte.map((r) => r?.in_calcolo ?? 0));
   if (!mancano) return;
   const nota = h("p", { role: "status", style: { position: "fixed", left: "18px", bottom: "18px", zIndex: "20", background: "var(--piano-2)", padding: "9px 14px", borderRadius: "10px", fontSize: "13px" } });
-  const scrivi = (n) => { nota.textContent = n === 1 ? "Sto analizzando l'ultima traccia…" : `Sto analizzando ancora ${numero(n)} tracce…`; };
+  const scrivi = (n) => { nota.textContent = n === 1 ? tr("Sto analizzando l'ultima traccia…") : tr`Sto analizzando ancora ${numero(n)} tracce…`; };
   scrivi(mancano);
   document.body.append(nota);
   segnale.addEventListener("abort", () => nota.remove(), { once: true });
@@ -260,7 +261,7 @@ export function cruscotto(el, date, pannelli) {
         axisLabel: { show: !!p.asse, color: token("testo-2"), hideOverlap: true, formatter: (x) => etichettaGiorno(x, lungo),
           interval: (_, x) => (lungo ? x.endsWith("-01") : date.length > 45 ? /-(01|15)$/.test(x) : comeData(x).getDay() === 1) },
       }),
-      yAxis: asseY({ type: "value", splitNumber: p.altezza < 170 ? 2 : 4, axisLabel: { color: token("testo-2"), formatter: p.etichettaY ?? ((v) => v.toLocaleString("it-IT").replace("-", "−")) }, ...p.y }),
+      yAxis: asseY({ type: "value", splitNumber: p.altezza < 170 ? 2 : 4, axisLabel: { color: token("testo-2"), formatter: p.etichettaY ?? ((v) => v.toLocaleString(LOCALE).replace("-", "−")) }, ...p.y }),
       series: p.serie.map(({ nascosta, proiezione, ...s }) => ({ ...s, silent: nascosta || undefined })),
     });
     g.group = id;

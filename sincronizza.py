@@ -15,11 +15,17 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import requests
-from garmin_personal_api import GarminPersonalApiClient, GarminPersonalApiError, HttpError, PersonalApiAuthenticator
+from garmin_personal_api import (
+    GarminPersonalApiClient,
+    GarminPersonalApiError,
+    HttpError,
+    PersonalApiAuthenticator,
+)
 
 import archivio
 import traccia_fit
 from archivio import ErroreApp
+from lingua import tr
 
 PAUSA = 0.6  # secondi fra due richieste
 ATTESE_429 = (15, 60, 180)
@@ -59,12 +65,12 @@ def avvia(completa: bool = False) -> None:
     with _blocco:
         if _stato["attiva"]:
             return
-        _stato.update(_FERMO, attiva=True, fase="Mi collego", avvisi=[])
+        _stato.update(_FERMO, attiva=True, fase=tr("Mi collego"), avvisi=[])
     try:
         threading.Thread(target=_esegui, args=(completa,), name="sincronizza", daemon=True).start()
     except RuntimeError:
         _aggiorna(attiva=False, fase=None)
-        raise ErroreApp("Non riesco ad avviare lo scaricamento. Riavvia l'app.") from None
+        raise ErroreApp(tr("Non riesco ad avviare lo scaricamento. Riavvia l'app.")) from None
 
 
 def verifica_chiave(chiave: str) -> None:
@@ -99,7 +105,7 @@ def _esegui(completa: bool) -> None:
     try:
         chiave = archivio.leggi_chiave()
         if chiave is None:
-            raise ErroreApp("Manca la chiave Garmin.")
+            raise ErroreApp(tr("Manca la chiave Garmin."))
         if completa:
             _ricorda(attivita_complete=False, salute={})
         with SessioneCortese() as sessione:
@@ -116,7 +122,7 @@ def _esegui(completa: bool) -> None:
         # Il testo dell'errore può contenere risposte di Garmin: si annota solo dove è successo.
         punto = traceback.extract_tb(imprevisto.__traceback__)[-1]
         _registro.error("Scaricamento interrotto: %s in %s:%s", type(imprevisto).__name__, Path(punto.filename).name, punto.lineno)
-        errore = "Lo scaricamento si è interrotto per un errore imprevisto. Riprova: quanto già scaricato è salvo."
+        errore = tr("Lo scaricamento si è interrotto per un errore imprevisto. Riprova: quanto già scaricato è salvo.")
     finally:
         _aggiorna(attiva=False, fase=None, fatto=0, totale=0, errore=errore)
 
@@ -166,7 +172,7 @@ class SessioneCortese(requests.Session):
     @staticmethod
     def _aspetta_garmin(secondi: float) -> None:
         fase = _stato["fase"]
-        _aggiorna(fase="Pausa chiesta da Garmin")
+        _aggiorna(fase=tr("Pausa chiesta da Garmin"))
         _dormi(secondi)
         _aggiorna(fase=fase)
 
@@ -195,14 +201,14 @@ def _retry_after(valore: str | None) -> float | None:
 
 def _ottieni_token(sessione: requests.Session, chiave: str, nuovo: bool = False) -> str:
     if not chiave.isascii() or not chiave.isprintable():
-        raise ErroreApp("La chiave contiene caratteri non validi. Copiala di nuovo da Garmin.")
+        raise ErroreApp(tr("La chiave contiene caratteri non validi. Copiala di nuovo da Garmin."))
     try:
         autenticazione = PersonalApiAuthenticator(session=sessione, bearer_token_cache_file=archivio.FILE_TOKEN)
         return autenticazione.obtain_token(chiave, force_refresh=nuovo).access_token
     except HttpError as errore:
         if errore.status_code in (400, 401, 403, 404):
             raise ErroreApp(CHIAVE_RIFIUTATA) from None
-        raise ErroreApp(f"Garmin ha un problema (codice {errore.status_code}). Riprova più tardi.") from None
+        raise ErroreApp(tr("Garmin ha un problema (codice {}). Riprova più tardi.", errore.status_code)) from None
     except (GarminPersonalApiError, requests.RequestException):
         raise ErroreApp(INATTESA) from None
 
@@ -242,7 +248,7 @@ class Garmin:
 # --- Attività --------------------------------------------------------------------------------
 
 def _scarica_attivita(garmin: Garmin) -> None:
-    _aggiorna(fase="Attività", fatto=0, totale=0)
+    _aggiorna(fase=tr("Attività"), fatto=0, totale=0)
     with archivio.database() as db:
         note = {riga["id"] for riga in db.execute("SELECT id FROM attivita")}
     limite = (date.today() - timedelta(days=GIORNI_ATTIVITA_RECENTI)).isoformat()
@@ -256,8 +262,8 @@ def _scarica_attivita(garmin: Garmin) -> None:
         except Rifiuto as rifiuto:
             if rifiuto.codice == 401:
                 raise ErroreApp(CHIAVE_RIFIUTATA) from None
-            codice = f" (codice {rifiuto.codice})" if rifiuto.codice else ""
-            raise ErroreApp(f"Garmin non ha dato l'elenco delle attività{codice}. Riprova più tardi.") from None
+            codice = tr(" (codice {})", rifiuto.codice) if rifiuto.codice else ""
+            raise ErroreApp(tr("Garmin non ha dato l'elenco delle attività{}. Riprova più tardi.", codice)) from None
         if pagina is not None and not isinstance(pagina, list):
             raise ErroreApp(INATTESA)
         attivita = {int(a["activityId"]): a for a in pagina or [] if isinstance(a, dict) and a.get("activityId")}
@@ -401,18 +407,18 @@ FONTI = (
 
 def _avvisa_rifiuto(etichetta: str, rifiuto: Rifiuto) -> None:
     motivo = {
-        401: "Garmin non dà il permesso", 403: "Garmin non dà il permesso", 404: "Garmin non li rende disponibili",
-        400: "Garmin non accetta la richiesta", None: "risposta inattesa",
-    }.get(rifiuto.codice, "problema di Garmin")
-    codice = f" (codice {rifiuto.codice})" if rifiuto.codice else ""
-    _avvisa(f"{etichetta}: dati non scaricati, {motivo}{codice}.")
+        401: tr("Garmin non dà il permesso"), 403: tr("Garmin non dà il permesso"), 404: tr("Garmin non li rende disponibili"),
+        400: tr("Garmin non accetta la richiesta"), None: tr("risposta inattesa"),
+    }.get(rifiuto.codice, tr("problema di Garmin"))
+    codice = tr(" (codice {})", rifiuto.codice) if rifiuto.codice else ""
+    _avvisa(tr("{}: dati non scaricati, {}{}.", etichetta, motivo, codice))
 
 
 def _scarica_profilo(garmin: Garmin) -> None:
-    _aggiorna(fase="Profilo", fatto=0, totale=0)
+    _aggiorna(fase=tr("Profilo"), fatto=0, totale=0)
     for chiave, etichetta, metodo, tipo in (
-        ("zone_fc", "Zone cardiache", "get_heart_rate_zones", list),
-        ("impostazioni", "Impostazioni del profilo", "get_user_profile_settings", dict),
+        ("zone_fc", tr("Zone cardiache"), "get_heart_rate_zones", list),
+        ("impostazioni", tr("Impostazioni del profilo"), "get_user_profile_settings", dict),
     ):
         try:
             dati = garmin.chiedi(metodo)
@@ -424,7 +430,7 @@ def _scarica_profilo(garmin: Garmin) -> None:
         if dati:
             archivio.salva_profilo(chiave, dati)
         else:
-            _avvisa(f"{etichetta}: Garmin non ha dati.")
+            _avvisa(tr("{}: Garmin non ha dati.", etichetta))
 
 
 def _segna_fonte(fonte: Fonte, **campi) -> dict:
@@ -473,7 +479,7 @@ def _scarica_salute_recente(garmin: Garmin) -> set[str]:
 
     negate: set[str] = set()
     fatto = 0
-    _aggiorna(fase="Salute recente", fatto=0, totale=sum(len(b) for _, _, b, _ in lavori))
+    _aggiorna(fase=tr("Salute recente"), fatto=0, totale=sum(len(b) for _, _, b, _ in lavori))
     for fonte, da, blocchi, prima_volta in lavori:
         trovati = 0
         try:
@@ -486,7 +492,7 @@ def _scarica_salute_recente(garmin: Garmin) -> set[str]:
         else:
             _segna_fonte(fonte, recente=oggi.isoformat(), **({"prossimo": (da - un_giorno).isoformat()} if prima_volta else {}))
             if prima_volta and not trovati:
-                _avvisa(f"{fonte.etichetta}: nessun dato negli ultimi {GIORNI_SALUTE_INIZIALI} giorni.")
+                _avvisa(tr("{}: nessun dato negli ultimi {} giorni.", fonte.etichetta, GIORNI_SALUTE_INIZIALI))
         fatto += len(blocchi)
         _aggiorna(fatto=fatto)
     return negate
@@ -522,7 +528,7 @@ def _scarica_salute_storica(garmin: Garmin, negate: set[str]) -> None:
     }
     fatto = 0
     while prossimi:
-        _aggiorna(fase="Salute passata", fatto=fatto,
+        _aggiorna(fase=tr("Salute passata"), fatto=fatto,
                   totale=fatto + sum(max(0, (p - limite).days // BLOCCO + 1) for p in prossimi.values()))
         # Prima chi è più indietro nel lavoro: così ciò che segue è completo per tutte le fonti.
         fonte = max(prossimi, key=prossimi.get)
@@ -535,7 +541,7 @@ def _scarica_salute_storica(garmin: Garmin, negate: set[str]) -> None:
         try:
             _scarica_blocco(garmin, fonte, inizio, fine)
         except Rifiuto as rifiuto:
-            _avvisa_rifiuto(f"{fonte.etichetta} (storico)", rifiuto)
+            _avvisa_rifiuto(tr("{} (storico)", fonte.etichetta), rifiuto)
             del prossimi[fonte]
             continue
         prossimi[fonte] = inizio - timedelta(days=1)
@@ -552,7 +558,7 @@ def _scarica_tracce(garmin: Garmin, riprova: bool) -> None:
                WHERE t.id IS NULL OR (? AND t.stato <> 'ok') ORDER BY a.inizio DESC, a.id DESC""",
             (riprova,),
         )]
-    _aggiorna(fase="Tracce", fatto=0, totale=len(codici))
+    _aggiorna(fase=tr("Tracce"), fatto=0, totale=len(codici))
     rovinate = rifiuti = di_fila = 0
     for posizione, codice in enumerate(codici, 1):
         try:
@@ -569,13 +575,13 @@ def _scarica_tracce(garmin: Garmin, riprova: bool) -> None:
             # Non si segna nulla: si riprova al prossimo aggiornamento.
             rifiuti, di_fila = rifiuti + 1, di_fila + 1
             if di_fila == RIFIUTI_DI_FILA:
-                _avvisa("Tracce: Garmin non sta dando i file delle attività. Riproverò al prossimo aggiornamento.")
+                _avvisa(tr("Tracce: Garmin non sta dando i file delle attività. Riproverò al prossimo aggiornamento."))
                 return
         _aggiorna(fatto=posizione)
     if rovinate:
-        _avvisa(f"Tracce: file illeggibili: {rovinate}. Le altre sono a posto.")
+        _avvisa(tr("Tracce: file illeggibili: {}. Le altre sono a posto.", rovinate))
     if rifiuti:
-        _avvisa(f"Tracce: file non scaricati: {rifiuti}. Riproverò al prossimo aggiornamento.")
+        _avvisa(tr("Tracce: file non scaricati: {}. Riproverò al prossimo aggiornamento.", rifiuti))
 
 
 def _percorso(codice: int) -> Path:

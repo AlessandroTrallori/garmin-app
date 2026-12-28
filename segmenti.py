@@ -13,6 +13,7 @@ from statistics import median
 
 import analisi
 from archivio import ErroreApp
+from lingua import tr
 
 # Da aumentare quando cambia il risultato di `trova` o di `riferimento`: i passaggi salvati si rifanno da soli.
 VERSIONE = 1
@@ -103,54 +104,54 @@ def _senza_vuoti(valori: list | None) -> array | None:
     return None if valori is None else array("f", (math.nan if v is None else v for v in valori))
 
 
-def _buco(tr: Traccia, i: int, j: int) -> bool:
-    return tr.t[j] - tr.t[i] > BUCO_S and analisi.metri(tr.lat[i], tr.lng[i], tr.lat[j], tr.lng[j]) > BUCO_M
+def _buco(traccia: Traccia, i: int, j: int) -> bool:
+    return traccia.t[j] - traccia.t[i] > BUCO_S and analisi.metri(traccia.lat[i], traccia.lng[i], traccia.lat[j], traccia.lng[j]) > BUCO_M
 
 
 # --- Il riferimento ---------------------------------------------------------------
 
 def riferimento(flussi: dict, da_m: float, a_m: float, sport: str) -> dict:
     """La linea del tratto con quote e misure, pronta da salvare. Rifiuta con un messaggio i tratti inadatti."""
-    tr = Traccia(flussi)
-    if len(tr) < 2 or tr.dist[-1] - tr.dist[0] < 1:
-        raise ErroreApp("Questa attività non ha un percorso GPS: per un segmento serve una traccia sulla mappa.")
-    da, a = max(da_m, tr.dist[0] + BORDO), min(a_m, tr.dist[-1] - BORDO)
+    traccia = Traccia(flussi)
+    if len(traccia) < 2 or traccia.dist[-1] - traccia.dist[0] < 1:
+        raise ErroreApp(tr("Questa attività non ha un percorso GPS: per un segmento serve una traccia sulla mappa."))
+    da, a = max(da_m, traccia.dist[0] + BORDO), min(a_m, traccia.dist[-1] - BORDO)
     lunghezza, minimo = a - da, MINIMO.get(sport, MINIMO_ALTRI)
     if lunghezza < minimo:
-        margine = f" I primi e gli ultimi {BORDO} m dell'attività non contano." if a_m - da_m >= minimo else ""
-        raise ErroreApp(f"Il tratto è troppo corto: servono almeno {minimo} m{' in bici' if sport == 'bici' else ''}.{margine}")
+        margine = tr(" I primi e gli ultimi {} m dell'attività non contano.", BORDO) if a_m - da_m >= minimo else ""
+        raise ErroreApp(tr("Il tratto è troppo corto: servono almeno {} m{}.{}", minimo, tr(' in bici') if sport == 'bici' else '', margine))
     if lunghezza > MASSIMO:
-        raise ErroreApp(f"Il tratto è troppo lungo: al massimo {MASSIMO // 1000} km.")
+        raise ErroreApp(tr("Il tratto è troppo lungo: al massimo {} km.", MASSIMO // 1000))
 
-    i0, i1 = bisect_right(tr.dist, da) - 1, bisect_left(tr.dist, a)
+    i0, i1 = bisect_right(traccia.dist, da) - 1, bisect_left(traccia.dist, a)
     persi, estremi = 0.0, False
-    for i in range(max(0, i0), min(i1, len(tr) - 1)):
-        if _buco(tr, i, i + 1):
-            persi += min(a, tr.dist[i + 1]) - max(da, tr.dist[i])
+    for i in range(max(0, i0), min(i1, len(traccia) - 1)):
+        if _buco(traccia, i, i + 1):
+            persi += min(a, traccia.dist[i + 1]) - max(da, traccia.dist[i])
             estremi |= i == i0 or i + 1 == i1
     if estremi or persi > 0.15 * lunghezza:
-        raise ErroreApp("In questo tratto il GPS si è interrotto: scegli un inizio e una fine dove la traccia è continua.")
+        raise ErroreApp(tr("In questo tratto il GPS si è interrotto: scegli un inizio e una fine dove la traccia è continua."))
 
     base = 10 if lunghezza <= 20_000 else 20
     n = max(1, round(lunghezza / base))
     passo = lunghezza / n
-    prima = min(math.ceil(CODA / passo), int((da - tr.dist[0]) / passo + 1e-6))
-    dopo = min(math.ceil(CODA / passo), int((tr.dist[-1] - a) / passo + 1e-6))
+    prima = min(math.ceil(CODA / passo), int((da - traccia.dist[0]) / passo + 1e-6))
+    dopo = min(math.ceil(CODA / passo), int((traccia.dist[-1] - a) / passo + 1e-6))
     punti, j = [], 0
     for k in range(-prima, n + dopo + 1):
         d = da + k * passo
-        while j < len(tr) - 2 and tr.dist[j + 1] < d:
+        while j < len(traccia) - 2 and traccia.dist[j + 1] < d:
             j += 1
-        largo = tr.dist[j + 1] - tr.dist[j]
-        q = min(1.0, max(0.0, (d - tr.dist[j]) / largo)) if largo > 0 else 0.0
-        punti.append((tr.lat[j] + q * (tr.lat[j + 1] - tr.lat[j]), tr.lng[j] + q * (tr.lng[j + 1] - tr.lng[j])))
+        largo = traccia.dist[j + 1] - traccia.dist[j]
+        q = min(1.0, max(0.0, (d - traccia.dist[j]) / largo)) if largo > 0 else 0.0
+        punti.append((traccia.lat[j] + q * (traccia.lat[j + 1] - traccia.lat[j]), traccia.lng[j] + q * (traccia.lng[j + 1] - traccia.lng[j])))
     # Una lisciatura leggera toglie il tremolio senza tagliare le curve.
     lisci = [punti[0], *(tuple((p[c] + 2 * q[c] + r[c]) / 4 for c in (0, 1)) for p, q, r in zip(punti, punti[1:], punti[2:])), punti[-1]]
 
     lat0, kx = lisci[prima][0], math.cos(math.radians(lisci[prima][0]))
     xy = [(p[1] * kx * 111_195, (p[0] - lat0) * 111_195) for p in lisci[prima:prima + n + 1]]
     if max(math.dist(xy[0], p) for p in xy) < 50:
-        raise ErroreApp("In questo tratto la posizione quasi non cambia: scegline uno in movimento.")
+        raise ErroreApp(tr("In questo tratto la posizione quasi non cambia: scegline uno in movimento."))
     scelti = analisi._scegli(analisi.importanza(xy), 300, 1.5)
     quota = profilo(flussi, da, passo, n)
     return {
@@ -269,22 +270,22 @@ class Ricerca:
         return True
 
     # Un attraversamento: (indice del punto prima, frazione del tratto fino al punto dopo)
-    def _partenze(self, tr: Traccia) -> list[tuple[int, float]]:
+    def _partenze(self, traccia: Traccia) -> list[tuple[int, float]]:
         x0, y0, tx, ty = self.inizio
         margine_lat, margine_lng = TOLLERANZA / self.ky, TOLLERANZA / self.kx
-        lng0, trovate, ultimo = self.lng0, [], len(tr) - 1
-        for sud, nord, ovest, est, da in tr.riquadri:
+        lng0, trovate, ultimo = self.lng0, [], len(traccia) - 1
+        for sud, nord, ovest, est, da in traccia.riquadri:
             if sud > self.lat0 + margine_lat or nord < self.lat0 - margine_lat:
                 continue
             if est - ovest < 180 and (ovest > lng0 + margine_lng or est < lng0 - margine_lng):
                 continue
             prima = None
             for i in range(da, min(da + 65, ultimo + 1)):
-                x, y = self._gradi(tr.lng[i] - lng0) * self.kx - x0, (tr.lat[i] - self.lat0) * self.ky - y0
+                x, y = self._gradi(traccia.lng[i] - lng0) * self.kx - x0, (traccia.lat[i] - self.lat0) * self.ky - y0
                 u, v = x * tx + y * ty, y * tx - x * ty
                 if prima is not None and prima[0] < 0 <= u:
                     f = -prima[0] / (u - prima[0])
-                    if abs(prima[1] + f * (v - prima[1])) <= TOLLERANZA and not _buco(tr, i - 1, i):
+                    if abs(prima[1] + f * (v - prima[1])) <= TOLLERANZA and not _buco(traccia, i - 1, i):
                         trovate.append((i - 1, f))
                 prima = (u, v)
         return trovate
@@ -315,13 +316,13 @@ class Ricerca:
                     migliore, s = d, (i + q - prima) * passo
         return s, migliore
 
-    def trova(self, tr: Traccia | None) -> list[dict]:
+    def trova(self, traccia: Traccia | None) -> list[dict]:
         """Tutti i passaggi della traccia, in ordine di tempo."""
-        if tr is None or len(tr) < 3:
+        if traccia is None or len(traccia) < 3:
             return []
         per_arrivo = {}
-        for i, f in self._partenze(tr):
-            if (p := self._segui(tr, i, f)) is not None:
+        for i, f in self._partenze(traccia):
+            if (p := self._segui(traccia, i, f)) is not None:
                 # Chi aspetta in partenza può oscillare sulla linea: vale l'ultimo attraversamento.
                 per_arrivo[p["_arrivo"]] = p
         passaggi = []
@@ -333,12 +334,12 @@ class Ricerca:
         for p in passaggi:
             del p["_arrivo"]
             p["velocita_ms"] = round(self.lunghezza / p["tempo_s"], 3)
-            p["fc_media"], p["potenza_w"] = tr.media("fc", p["inizio_s"], p["fine_s"]), tr.media("potenza", p["inizio_s"], p["fine_s"])
+            p["fc_media"], p["potenza_w"] = traccia.media("fc", p["inizio_s"], p["fine_s"]), traccia.media("potenza", p["inizio_s"], p["fine_s"])
         return passaggi
 
-    def _segui(self, tr: Traccia, i: int, f: float) -> dict | None:
-        L, dist, lat, lng = self.lunghezza, tr.dist, tr.lat, tr.lng
-        kx, ky, lat0, lng0, n = self.kx, self.ky, self.lat0, self.lng0, len(tr)
+    def _segui(self, traccia: Traccia, i: int, f: float) -> dict | None:
+        L, dist, lat, lng = self.lunghezza, traccia.dist, traccia.lat, traccia.lng
+        kx, ky, lat0, lng0, n = self.kx, self.ky, self.lat0, self.lng0, len(traccia)
         x0, y0, tx, ty = self.inizio
 
         def piano(j: int) -> tuple[float, float]:
@@ -355,14 +356,14 @@ class Ricerca:
         for j in range(i + 1, n):
             x, y = piano(j)
             corda = math.hypot(x - px, y - py)
-            fatti = dist[j] - dist[buono] if tr.misurata else corda
+            fatti = dist[j] - dist[buono] if traccia.misurata else corda
             # I metri percorsi distinguono l'andata dal ritorno sulla stessa strada, anche vicino all'inversione.
-            atteso = min(s + 1.6 * fatti + 60, max(s - fatti - 30, dist[j] + anticipo)) if tr.misurata else s + fatti
+            atteso = min(s + 1.6 * fatti + 60, max(s - fatti - 30, dist[j] + anticipo)) if traccia.misurata else s + fatti
             nuovo, lontano = self._proietta(x, y, atteso, s - fatti - 30, s + 1.6 * fatti + 60, 0.05 / (1 + fatti / 50))
             if lontano > TOLLERANZA:
                 fuori_ora += 1
                 # Con punti radi quello dopo l'arrivo può essere già lontano dalla coda: conta dove taglia il traguardo.
-                if L - s < 1.6 * fatti + 40 and (q := self._taglia(px, py, x, y)) is not None and not _buco(tr, buono, j):
+                if L - s < 1.6 * fatti + 40 and (q := self._taglia(px, py, x, y)) is not None and not _buco(traccia, buono, j):
                     arrivo = (buono, q)
                     buono = j
                     break
@@ -378,7 +379,7 @@ class Ricerca:
                     return None
             elif avanti > 1.3 * fatti + 65:
                 return None  # scorciatoia
-            if j == buono + 1 and _buco(tr, buono, j):
+            if j == buono + 1 and _buco(traccia, buono, j):
                 # Il pezzo mancante vale solo se i metri percorsi tornano con quelli del riferimento.
                 if avanti > max(400, 0.25 * L) or abs(avanti - fatti) > 0.1 * avanti + 25 or nuovo >= L:
                     return None
@@ -404,12 +405,12 @@ class Ricerca:
         if not 0.85 * L - 20 <= fine_d - inizio_d <= 1.2 * L + 80:
             return None
 
-        prima, dopo = self._intorno(tr, piano, i, -1), self._intorno(tr, piano, j, 1)
+        prima, dopo = self._intorno(traccia, piano, i, -1), self._intorno(traccia, piano, j, 1)
         vicini = sorted([*prima, *(v for v in visti if v[1] <= CODA)])
-        inizio, da_m = self._istante(tr, vicini, 0.0, i, i + 1, f, False)
+        inizio, da_m = self._istante(traccia, vicini, 0.0, i, i + 1, f, False)
         vicini = [*(v for v in visti if v[1] >= L - CODA), *dopo]
-        fine, a_m = self._istante(tr, vicini, L, k, j, g, True)
-        inizio, fine = self._senza_soste(tr, inizio, da_m, 1), self._senza_soste(tr, fine, a_m, -1)
+        fine, a_m = self._istante(traccia, vicini, L, k, j, g, True)
+        inizio, fine = self._senza_soste(traccia, inizio, da_m, 1), self._senza_soste(traccia, fine, a_m, -1)
         if fine - inizio < L / analisi.VELOCITA_MAX.get(self.sport, 35.0):
             return None
         return {"tempo_s": round(fine - inizio, 1), "inizio_s": round(inizio, 1), "fine_s": round(fine, 1),
@@ -425,13 +426,13 @@ class Ricerca:
         x, y = ax + f * (bx - ax) - x0, ay + f * (by - ay) - y0
         return f if abs(y * tx - x * ty) <= TOLLERANZA else None
 
-    def _intorno(self, tr: Traccia, piano, da: int, verso: int) -> list[tuple[int, float]]:
+    def _intorno(self, traccia: Traccia, piano, da: int, verso: int) -> list[tuple[int, float]]:
         """I punti appena fuori dal tratto, finché stanno sulla coda del riferimento."""
         g, risultato, i = (0.0 if verso < 0 else self.lunghezza), [], da + verso
         fine = -self.prima * self.passo if verso < 0 else (len(self.x) - 1 - self.prima) * self.passo
-        while 0 <= i < len(tr) and abs(tr.dist[i] - tr.dist[da]) < CODA and abs(tr.t[i] - tr.t[da]) < 60:
+        while 0 <= i < len(traccia) and abs(traccia.dist[i] - traccia.dist[da]) < CODA and abs(traccia.t[i] - traccia.t[da]) < 60:
             x, y = piano(i)
-            atteso = g + verso * abs(tr.dist[i] - tr.dist[da])
+            atteso = g + verso * abs(traccia.dist[i] - traccia.dist[da])
             s, lontano = self._proietta(x, y, atteso, min(g, fine), max(g, fine), 0.05)
             if lontano > TOLLERANZA or abs(s - fine) < 0.5:
                 break
@@ -440,13 +441,13 @@ class Ricerca:
         return risultato
 
     @staticmethod
-    def _senza_soste(tr: Traccia, ora: float, metri: float, verso: int) -> float:
+    def _senza_soste(traccia: Traccia, ora: float, metri: float, verso: int) -> float:
         """Una sosta a meno di 15 m da un traguardo resta fuori: il GPS non sa dire da che parte della linea è."""
         def quando(m: float) -> float | None:
-            if not tr.dist[0] < m < tr.dist[-1]:
+            if not traccia.dist[0] < m < traccia.dist[-1]:
                 return None
-            k = bisect_right(tr.dist, m) if verso > 0 else bisect_left(tr.dist, m)
-            return tr.t[k - 1] + (tr.t[k] - tr.t[k - 1]) * (m - tr.dist[k - 1]) / (tr.dist[k] - tr.dist[k - 1])
+            k = bisect_right(traccia.dist, m) if verso > 0 else bisect_left(traccia.dist, m)
+            return traccia.t[k - 1] + (traccia.t[k] - traccia.t[k - 1]) * (m - traccia.dist[k - 1]) / (traccia.dist[k] - traccia.dist[k - 1])
 
         vicino, lontano = quando(metri + verso * 15), quando(metri + verso * 60)
         if vicino is None or lontano is None:
@@ -455,36 +456,36 @@ class Ricerca:
         return vicino - verso * normale if abs(vicino - ora) > normale + 10 else ora
 
     @staticmethod
-    def _istante(tr: Traccia, vicini: list, g: float, i: int, j: int, f: float, arrivo: bool) -> tuple[float, float]:
+    def _istante(traccia: Traccia, vicini: list, g: float, i: int, j: int, f: float, arrivo: bool) -> tuple[float, float]:
         """Istante e metri dell'attività al traguardo `g`.
 
         Un solo punto GPS sbaglia di alcuni metri: si usano tutti quelli vicini, legati tra loro dai metri percorsi.
         """
-        metri = tr.dist[i] + f * (tr.dist[j] - tr.dist[i])
-        durata = tr.t[j] - tr.t[i]
+        metri = traccia.dist[i] + f * (traccia.dist[j] - traccia.dist[i])
+        durata = traccia.t[j] - traccia.t[i]
         if durata > BUCO_S:
             # Una sosta proprio sulla linea resta fuori dal tempo.
-            k = min(len(tr) - 1, j + 1) if not arrivo else max(0, i - 1)
+            k = min(len(traccia) - 1, j + 1) if not arrivo else max(0, i - 1)
             a, b = (j, k) if not arrivo else (k, i)
-            v = (tr.dist[b] - tr.dist[a]) / (tr.t[b] - tr.t[a]) if tr.t[b] > tr.t[a] else 0
-            durata = min(durata, abs(tr.dist[j] - tr.dist[i]) / max(1.0, v))
-            return (tr.t[i] + f * durata if arrivo else tr.t[j] - (1 - f) * durata), metri
-        grezzo = tr.t[i] + f * durata
-        if not tr.misurata or len(vicini) < 3:
+            v = (traccia.dist[b] - traccia.dist[a]) / (traccia.t[b] - traccia.t[a]) if traccia.t[b] > traccia.t[a] else 0
+            durata = min(durata, abs(traccia.dist[j] - traccia.dist[i]) / max(1.0, v))
+            return (traccia.t[i] + f * durata if arrivo else traccia.t[j] - (1 - f) * durata), metri
+        grezzo = traccia.t[i] + f * durata
+        if not traccia.misurata or len(vicini) < 3:
             return grezzo, metri
-        stima = sum(tr.dist[k] - (s - g) for k, s in vicini) / len(vicini)
+        stima = sum(traccia.dist[k] - (s - g) for k, s in vicini) / len(vicini)
         stima = min(metri + 15, max(metri - 15, stima))
-        primo, ultimo = max(0, vicini[0][0] - 1), min(len(tr) - 1, vicini[-1][0] + 1)
-        if not tr.dist[primo] <= stima <= tr.dist[ultimo]:
+        primo, ultimo = max(0, vicini[0][0] - 1), min(len(traccia) - 1, vicini[-1][0] + 1)
+        if not traccia.dist[primo] <= stima <= traccia.dist[ultimo]:
             return grezzo, metri
         # Da fermi i metri non cambiano: la partenza è l'ultimo istante utile, l'arrivo il primo.
-        k = bisect_left(tr.dist, stima, primo, ultimo + 1) if arrivo else bisect_right(tr.dist, stima, primo, ultimo + 1)
+        k = bisect_left(traccia.dist, stima, primo, ultimo + 1) if arrivo else bisect_right(traccia.dist, stima, primo, ultimo + 1)
         k = min(ultimo, max(primo + 1, k))
-        largo = tr.dist[k] - tr.dist[k - 1]
-        q = min(1.0, max(0.0, (stima - tr.dist[k - 1]) / largo)) if largo > 0 else (0.0 if arrivo else 1.0)
-        if tr.t[k] - tr.t[k - 1] > BUCO_S:
+        largo = traccia.dist[k] - traccia.dist[k - 1]
+        q = min(1.0, max(0.0, (stima - traccia.dist[k - 1]) / largo)) if largo > 0 else (0.0 if arrivo else 1.0)
+        if traccia.t[k] - traccia.t[k - 1] > BUCO_S:
             return grezzo, metri
-        return tr.t[k - 1] + q * (tr.t[k] - tr.t[k - 1]), stima
+        return traccia.t[k - 1] + q * (traccia.t[k] - traccia.t[k - 1]), stima
 
 
 # --- Suggerimenti ----------------------------------------------------------------------
@@ -502,11 +503,11 @@ def _cella(lat: float, lng: float) -> int:
 
 def salite(flussi: dict, sport: str) -> list[dict]:
     """Le salite vere di un'attività: {da_m, a_m, dislivello_m, pendenza, cella a metà}."""
-    if sport not in SALITE or len(tr := Traccia(flussi)) < 2:
+    if sport not in SALITE or len(traccia := Traccia(flussi)) < 2:
         return []
     passo, (minima, pendenza, dislivello) = 25, SALITE[sport]
-    da = tr.dist[0] + LONTANO_DA_CASA
-    n = int((tr.dist[-1] - LONTANO_DA_CASA - da) / passo)
+    da = traccia.dist[0] + LONTANO_DA_CASA
+    n = int((traccia.dist[-1] - LONTANO_DA_CASA - da) / passo)
     if n * passo < minima or (q := quote_lisce(flussi, da, passo, n, 50)) is None:
         return []
     pezzi, fondo, cima = [], 0, 0
@@ -532,13 +533,13 @@ def salite(flussi: dict, sport: str) -> list[dict]:
                 meglio, inizio, fine = somma, parte, k
         lungo, su = (fine - inizio) * passo, q[fine] - q[inizio]
         if lungo >= minima and su >= dislivello and su / lungo >= pendenza:
-            j = min(len(tr) - 1, bisect_left(tr.dist, da + (inizio + fine) / 2 * passo))
+            j = min(len(traccia) - 1, bisect_left(traccia.dist, da + (inizio + fine) / 2 * passo))
             trovate.append({"da_m": round(da + inizio * passo), "a_m": round(da + fine * passo), "dislivello_m": round(su, 1),
-                            "pendenza": round(100 * su / lungo, 1), "cella": _cella(tr.lat[j], tr.lng[j])})
+                            "pendenza": round(100 * su / lungo, 1), "cella": _cella(traccia.lat[j], traccia.lng[j])})
     return trovate
 
 
-def tratti_ripetuti(tr: Traccia, conta: dict[int, int], centro: int, sport: str) -> list[tuple[float, float, set[int]]]:
+def tratti_ripetuti(traccia: Traccia, conta: dict[int, int], centro: int, sport: str) -> list[tuple[float, float, set[int]]]:
     """I pezzi della traccia dove si passa più spesso, come (da_m, a_m, celle).
 
     Uno intorno alla cella `centro`, la più battuta; uno dove si passa almeno quanto nel resto dell'uscita.
@@ -546,13 +547,13 @@ def tratti_ripetuti(tr: Traccia, conta: dict[int, int], centro: int, sport: str)
     """
     minima, massima = RIPETUTI[sport]
     passo = 50
-    da, celle, j = tr.dist[0], [], 0
-    n = int((tr.dist[-1] - da) / passo)
+    da, celle, j = traccia.dist[0], [], 0
+    n = int((traccia.dist[-1] - da) / passo)
     for k in range(n + 1):
         d = da + k * passo
-        while j < len(tr) - 2 and tr.dist[j + 1] < d:
+        while j < len(traccia) - 2 and traccia.dist[j + 1] < d:
             j += 1
-        celle.append(_cella(tr.lat[j], tr.lng[j]))
+        celle.append(_cella(traccia.lat[j], traccia.lng[j]))
     # Il rumore sposta un punto nella cella accanto: vale il massimo dei vicini lungo la strada.
     grezze = [conta.get(c, 0) for c in celle]
     volte = [max(grezze[max(0, k - 2):k + 3]) for k in range(n + 1)]

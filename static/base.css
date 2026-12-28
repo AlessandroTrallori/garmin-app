@@ -88,6 +88,9 @@ h3 { font-size: 15px; font-weight: 620; }
 .barra-sincro i { display: block; height: 100%; width: 0; background: var(--accento); transition: width .5s; }
 
 main { max-width: var(--larghezza); margin: 0 auto; padding: clamp(20px, 3vw, 44px) var(--spazio) 90px; outline: 0; }
+.lingue { max-width: var(--larghezza); margin: 0 auto; padding: 0 var(--spazio) 34px; display: flex; gap: 18px; }
+.lingue button { border: 0; background: none; padding: 8px 0; color: var(--testo-2); font-size: 14px; cursor: pointer; }
+.lingue button[aria-pressed="true"] { color: var(--testo); font-weight: 620; cursor: default; }
 
 /* Mattoni comuni */
 .scheda { background: var(--piano); border-radius: var(--raggio); padding: clamp(16px, 1.8vw, 24px); min-width: 0; }

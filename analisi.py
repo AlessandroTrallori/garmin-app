@@ -9,6 +9,8 @@ from datetime import date, timedelta
 from operator import sub
 from statistics import median
 
+from lingua import tr
+
 # Da aumentare quando cambia il risultato di `calcola`: la cache si rifà da sola.
 VERSIONE = 1
 
@@ -71,16 +73,16 @@ def sport_e_tipo(chiave: str | None) -> tuple[str, str]:
         return TIPI[chiave]
     if "motor" not in chiave and "wheelchair" not in chiave:
         if "running" in chiave or chiave.endswith("_run"):
-            return "corsa", "Corsa"
+            return "corsa", tr("Corsa")
         if any(p in chiave for p in ("cycling", "biking", "bike", "_ride", "mtb", "gravel")):
-            return "bici", "Bici"
+            return "bici", tr("Bici")
         if "swim" in chiave:
-            return "nuoto", "Nuoto"
+            return "nuoto", tr("Nuoto")
         if "walk" in chiave or "hik" in chiave:
-            return "cammino", "Camminata"
+            return "cammino", tr("Camminata")
         if "strength" in chiave:
-            return "forza", "Forza"
-    return "altro", "Altra attività"
+            return "forza", tr("Forza")
+    return "altro", tr("Altra attività")
 
 
 # --- Tracce -----------------------------------------------------------------
@@ -418,6 +420,11 @@ def genere(impostazioni: object) -> str | None:
     return None
 
 
+def stimata(soglia: dict) -> bool:
+    """Vero se la soglia non è misurata: l'origine comincia con «stima» (in inglese «estimate»)."""
+    return str(soglia.get("origine") or "").startswith(("stima", "estimate"))
+
+
 def soglie(zone_fc: object, impostazioni: object, fc_max_viste: list[float], fc_riposo_viste: list[float],
            soglia_attivita: float | None = None) -> dict[str, dict]:
     """Per ogni sport: riposo, massima, soglia, zone e da dove arrivano."""
@@ -437,23 +444,23 @@ def soglie(zone_fc: object, impostazioni: object, fc_max_viste: list[float], fc_
                     return v
             return None
 
-        massima, origine_max = leggi("maxHeartRateUsed", 120, 230), "FC massima di Garmin"
+        massima, origine_max = leggi("maxHeartRateUsed", 120, 230), tr("FC massima di Garmin")
         if massima is None and len(viste) >= 10:
             # La terza più alta: una singola lettura sbagliata non sposta la stima.
-            massima, origine_max = viste[2], "FC massima stimata dalle tue attività"
+            massima, origine_max = viste[2], tr("FC massima stimata dalle tue attività")
         riposo = leggi("restingHeartRateUsed", 25, 110)
         if riposo is None and fc_riposo_viste:
             riposo = round(median(fc_riposo_viste))
-        fc, origine = leggi("lactateThresholdHeartRateUsed", 90, 220), "misurata o impostata in Garmin"
+        fc, origine = leggi("lactateThresholdHeartRateUsed", 90, 220), tr("misurata o impostata in Garmin")
         if fc is None and soglia_attivita and 90 <= soglia_attivita <= 220:
-            fc, origine = soglia_attivita, "rilevata da Garmin durante un'attività"
+            fc, origine = soglia_attivita, tr("rilevata da Garmin durante un'attività")
         if fc is None and massima and riposo is not None:
             fc = round(riposo + 0.85 * (massima - riposo))
-            origine = f"stima: riposo + 85% della riserva ({origine_max})"
+            origine = tr("stima: riposo + 85% della riserva ({})", origine_max)
         elif fc is None and massima:
-            fc, origine = round(0.89 * massima), f"stima: 89% della massima ({origine_max})"
+            fc, origine = round(0.89 * massima), tr("stima: 89% della massima ({})", origine_max)
         if fc is not None and riposo is None:
-            origine += "; FC a riposo assente, carico calcolato con il metodo semplice"
+            origine += tr("; FC a riposo assente, carico calcolato con il metodo semplice")
         valida = fc is not None and (riposo is None or riposo < fc) and (massima is None or riposo is None or riposo < massima)
         if not valida:
             fc = None
@@ -461,14 +468,14 @@ def soglie(zone_fc: object, impostazioni: object, fc_max_viste: list[float], fc_
             massima = round(riposo + (fc - riposo) / 0.85)
 
         limiti = [numero(zona.get(f"zone{i}Floor")) for i in range(1, 6)]
-        metodo = "Zone impostate in Garmin"
+        metodo = tr("Zone impostate in Garmin")
         if None in limiti or any(a >= b for a, b in zip(limiti, limiti[1:])):
             limiti = [round(massima * q) for q in (0.5, 0.6, 0.7, 0.8, 0.9)] if massima else None
-            metodo = f"Zone stimate dal 50% al 90% della massima ({origine_max})"
+            metodo = tr("Zone stimate dal 50% al 90% della massima ({})", origine_max)
         risultato[sport] = {
-            "fc": fc, "origine": origine if fc is not None else "non disponibile: mancano FC massima e soglia",
+            "fc": fc, "origine": origine if fc is not None else tr("non disponibile: mancano FC massima e soglia"),
             "riposo": riposo, "massima": massima, "b": 1.67 if sesso == "FEMALE" else 1.92,
-            "limiti": limiti, "metodo": metodo if limiti else "Zone non disponibili: Garmin non le fornisce e manca la FC massima",
+            "limiti": limiti, "metodo": metodo if limiti else tr("Zone non disponibili: Garmin non le fornisce e manca la FC massima"),
         }
     return risultato
 
@@ -535,16 +542,16 @@ def andamento_forma(carichi: list[float], ctl: float = 0.0, atl: float = 0.0) ->
 
 def stato_forma(tsb: float, giorni: int) -> str:
     if giorni < 42:
-        return "Storico ancora breve"
+        return tr("Storico ancora breve")
     if tsb > 25:
-        return "Riposo lungo"
+        return tr("Riposo lungo")
     if tsb > 5:
-        return "Freschezza"
+        return tr("Freschezza")
     if tsb >= -10:
-        return "In equilibrio"
+        return tr("In equilibrio")
     if tsb >= -30:
-        return "Carico intenso"
-    return "Carico molto alto"
+        return tr("Carico intenso")
+    return tr("Carico molto alto")
 
 
 # --- Periodi --------------------------------------------------------------------
@@ -570,9 +577,9 @@ def etichetta_periodo(g: date, periodo: str) -> str:
     if periodo == "anno":
         return str(g.year)
     if periodo == "mese":
-        return f"{MESI[g.month - 1]} {g.year}"
+        return f"{tr(MESI[g.month - 1])} {g.year}"
     fine = g + timedelta(days=6)
-    return f"{g.day}–{fine.day} {MESI[fine.month - 1]}" if g.month == fine.month else f"{g.day} {MESI[g.month - 1]} – {fine.day} {MESI[fine.month - 1]}"
+    return f"{g.day}–{fine.day} {tr(MESI[fine.month - 1])}" if g.month == fine.month else f"{g.day} {tr(MESI[g.month - 1])} – {fine.day} {tr(MESI[fine.month - 1])}"
 
 
 def finestre_confronto(oggi: date, periodo: str) -> tuple[date, date, int]:

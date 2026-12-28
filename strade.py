@@ -23,6 +23,7 @@ import requests
 
 import archivio
 from archivio import ErroreApp
+from lingua import tr
 
 INDICE = "https://tiles.openfreemap.org/planet"
 QUOTE = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium"
@@ -87,7 +88,7 @@ def _campi(b: bytes, i: int, fine: int):
         elif tipo == 1:
             v, i = struct.unpack_from("<d", b, i)[0], i + 8
         else:
-            raise ValueError("riquadro non leggibile")
+            raise ValueError(tr("riquadro non leggibile"))
         yield chiave >> 3, v
 
 
@@ -130,7 +131,7 @@ def _forme(comandi: list[int]) -> list[list[tuple[int, int]]]:
             if c == 1:
                 parti.append([(x, y)])
             elif not parti:
-                raise ValueError("riquadro non leggibile")
+                raise ValueError(tr("riquadro non leggibile"))
             else:
                 parti[-1].append((x, y))
     return parti
@@ -462,7 +463,7 @@ def leggi_png(b: bytes) -> tuple[int, int, int, bytearray]:
             w, h, bit, colore, _, _, intreccio = struct.unpack(">IIBBBBB", corpo)
             canali = {2: 3, 6: 4}.get(colore, 0)
             if bit != 8 or not canali or intreccio:
-                raise ValueError("PNG non previsto")
+                raise ValueError(tr("PNG non previsto"))
         elif tipo == b"IDAT":
             dati += corpo
     grezzi, riga = zlib.decompress(dati), w * canali
@@ -492,7 +493,7 @@ def quote_del_riquadro(b: bytes) -> bytes:
     """Quote in quarti di metro, 256 x 256."""
     w, h, c, p = leggi_png(b)
     if (w, h) != (256, 256):
-        raise ValueError("riquadro delle quote non previsto")
+        raise ValueError(tr("riquadro delle quote non previsto"))
     return array("h", [max(-8000, round((p[i] * 256 + p[i + 1] + p[i + 2] / 256 - 32768) * 4)) for i in range(0, len(p), c)]).tobytes()
 
 
@@ -520,12 +521,12 @@ def _scarica(sessione: requests.Session, indirizzo: str) -> bytes | None:
             if r.status_code == 200:
                 return r.content
             if r.status_code not in (429, 500, 502, 503, 504):
-                raise ErroreApp(f"Il servizio delle mappe ha risposto con un errore ({r.status_code}). Riprova più tardi.")
+                raise ErroreApp(tr("Il servizio delle mappe ha risposto con un errore ({}). Riprova più tardi.", r.status_code))
         except requests.RequestException:
             if tentativo == 2:
                 raise ErroreApp(SENZA_RETE) from None
         time.sleep(1.5 * (tentativo + 1))
-    raise ErroreApp("Il servizio delle mappe è troppo occupato. Riprova tra qualche minuto.")
+    raise ErroreApp(tr("Il servizio delle mappe è troppo occupato. Riprova tra qualche minuto."))
 
 
 def _modello(sessione: requests.Session) -> str:
@@ -535,9 +536,9 @@ def _modello(sessione: requests.Session) -> str:
         try:
             modello = json.loads(_scarica(sessione, INDICE) or b"{}")["tiles"][0]
         except (ValueError, KeyError, IndexError):
-            raise ErroreApp("Il servizio delle mappe ha risposto in modo inatteso. Riprova più tardi.") from None
+            raise ErroreApp(tr("Il servizio delle mappe ha risposto in modo inatteso. Riprova più tardi.")) from None
         if not modello.startswith("https://tiles.openfreemap.org/"):
-            raise ErroreApp("Il servizio delle mappe ha cambiato indirizzo: serve un aggiornamento dell'app.")
+            raise ErroreApp(tr("Il servizio delle mappe ha cambiato indirizzo: serve un aggiornamento dell'app."))
         _indirizzo = (time.time(), modello)
     return _indirizzo[1]
 
@@ -566,7 +567,7 @@ def riquadri(tipo: str, quali: list[tuple[int, int]], avanti: Callable[[int, int
                                 dati = (zlib.compress(json.dumps(rete_del_riquadro(b), separators=(",", ":"), ensure_ascii=False).encode()) if tipo == "strade"
                                         else zlib.compress(quote_del_riquadro(b))) if b else b""
                             except (ValueError, IndexError, struct.error, zlib.error, EOFError, OSError):
-                                raise ErroreApp("Un riquadro di mappa non si legge. Riprova più tardi.") from None
+                                raise ErroreApp(tr("Un riquadro di mappa non si legge. Riprova più tardi.")) from None
                             db.execute("INSERT OR REPLACE INTO riquadri VALUES (?, ?, ?, ?, ?, ?)", (tipo, *q, VERSIONE, dati, time.time()))
                             esito[q] = dati
                         db.commit()
@@ -728,11 +729,11 @@ def zona(lng: float, lat: float, raggio_m: float, bici: bool, avanti: Callable[[
     with _lucchetto:
         if chiave in _reti:
             return _reti[chiave]
-        strade = riquadri("strade", cerchio, lambda n, t: avanti and avanti("Scarico le strade della zona", n, t))
+        strade = riquadri("strade", cerchio, lambda n, t: avanti and avanti(tr("Scarico le strade della zona"), n, t))
         limiti = (min(c[0] for c in cerchio) * LATO, min(c[1] for c in cerchio) * LATO, (max(c[0] for c in cerchio) + 1) * LATO, (max(c[1] for c in cerchio) + 1) * LATO)
-        quote = Quote(limiti, lambda n, t: avanti and avanti("Scarico le quote", n, t))
+        quote = Quote(limiti, lambda n, t: avanti and avanti(tr("Scarico le quote"), n, t))
         if avanti:
-            avanti("Collego strade e sentieri", 0, 0)
+            avanti(tr("Collego strade e sentieri"), 0, 0)
         rete = componi({q: json.loads(zlib.decompress(b)) for q, b in strade.items() if b}, bici)
         while len(_reti) > 1:
             del _reti[next(iter(_reti))]

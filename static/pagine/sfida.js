@@ -4,8 +4,9 @@ import {
 } from "../comune.js";
 import { comandiMappa, conAlfa, creaMappa, distanza, fonti, guida, indiceDi, limitiDi, mescola, svolta } from "../mappe.js";
 import { aPasso } from "./attivita.js";
+import { inglese, tr } from "../lingua.js";
 
-export const titolo = "Sfida";
+export const titolo = tr("Sfida");
 
 const LUCI = 26; // punti di ogni scia
 const interpola = (xs, ys, x) => {
@@ -22,11 +23,11 @@ const limita = (v, min, max) => Math.min(max, Math.max(min, v));
 function nomina(a, b) {
   const stessoGiorno = a.inizio.slice(0, 10) === b.inizio.slice(0, 10), anno = a.inizio.slice(0, 4) !== b.inizio.slice(0, 4) ? { year: "numeric" } : {};
   return [a, b].map((r) => {
-    const g = comeData(r.inizio).getDate(), articolo = [1, 8, 11].includes(g) ? "l’" : "il ";
+    const g = comeData(r.inizio).getDate(), articolo = inglese ? "" : [1, 8, 11].includes(g) ? "l’" : "il ";
     const breve = stessoGiorno ? ora(r.inizio) : data(r.inizio, { day: "numeric", month: "short", ...anno });
     return {
-      breve, chi: stessoGiorno ? `l’uscita delle ${breve}` : `${articolo}${g === 1 ? breve.replace("1", "1º") : breve}`,
-      grande: stessoGiorno ? breve : data(r.inizio, { day: "numeric", month: "long" }), sotto: stessoGiorno ? data(r.inizio, { day: "numeric", month: "long", year: "numeric" }) : `${data(r.inizio, { weekday: "long", ...(anno.year ? { day: "numeric", month: "long", year: "numeric" } : {}) })}, ore ${ora(r.inizio)}`,
+      breve, chi: stessoGiorno ? tr`l’uscita delle ${breve}` : `${articolo}${g === 1 && !inglese ? breve.replace("1", "1º") : breve}`,
+      grande: stessoGiorno ? breve : data(r.inizio, { day: "numeric", month: "long" }), sotto: stessoGiorno ? data(r.inizio, { day: "numeric", month: "long", year: "numeric" }) : tr`${data(r.inizio, { weekday: "long", ...(anno.year ? { day: "numeric", month: "long", year: "numeric" } : {}) })}, ore ${ora(r.inizio)}`,
     };
   });
 }
@@ -87,12 +88,12 @@ export async function monta(el, { params, segnale }) {
   try {
     ({ avversari } = await api(`sfida/avversari/${a}`, { segnale }));
     b ||= avversari[0]?.id;
-    if (!b) throw new Error("Nessun'altra uscita segue questa strada nello stesso verso. Quando ripeterai il percorso potrai sfidarla da qui.");
+    if (!b) throw new Error(tr("Nessun'altra uscita segue questa strada nello stesso verso. Quando ripeterai il percorso potrai sfidarla da qui."));
     d = await api(`sfida/${a}/${b}`, { segnale });
   } catch (errore) {
     if (segnale.aborted) return null;
-    el.append(h("h1", "Sfida"), vuoto("Questa sfida non si può correre", errore.message, h("div.uscite",
-      avversari.filter((x) => x.id !== b).slice(0, 4).map((x) => h("a.bottone", { href: `#/sfida/${a}/${x.id}` }, `Sfida ${data(x.data)}`)), h("a.bottone", { href: `#/attivita/${a}` }, "Torna all'uscita"))));
+    el.append(h("h1", tr("Sfida")), vuoto(tr("Questa sfida non si può correre"), errore.message, h("div.uscite",
+      avversari.filter((x) => x.id !== b).slice(0, 4).map((x) => h("a.bottone", { href: `#/sfida/${a}/${x.id}` }, tr`Sfida ${data(x.data)}`)), h("a.bottone", { href: `#/attivita/${a}` }, tr("Torna all'uscita")))));
     return null;
   }
   return arena(el, { d, avversari, segnale });
@@ -107,14 +108,14 @@ function arena(el, { d, avversari, segnale }) {
 
   // --- Struttura
   const tela = h("div.tela"), luci = h("canvas.luci", { "aria-hidden": "true" }), c = luci.getContext("2d");
-  const fianchi = ["a", "b"].map((k) => { const x = { nome: h("strong"), titolo: h("span.tenue"), ritmo: h("span.numero"), fc: h("span.numero"), stato: h("span.stato", { hidden: true }) }; x.voceFc = h("div", x.fc, h("span", "FC")); x.nomeRitmo = h("span"); x.el = h(`section.fianco.${k}`, h("header", h("i.segno"), h("div", x.nome, x.titolo), x.stato), h("div.valori", h("div", x.ritmo, x.nomeRitmo), x.voceFc)); return x; });
+  const fianchi = ["a", "b"].map((k) => { const x = { nome: h("strong"), titolo: h("span.tenue"), ritmo: h("span.numero"), fc: h("span.numero"), stato: h("span.stato", { hidden: true }) }; x.voceFc = h("div", x.fc, h("span", tr("FC"))); x.nomeRitmo = h("span"); x.el = h(`section.fianco.${k}`, h("header", h("i.segno"), h("div", x.nome, x.titolo), x.stato), h("div.valori", h("div", x.ritmo, x.nomeRitmo), x.voceFc)); return x; });
   const secondi = h("span.secondi"), metri = h("span.metri"), chiDavanti = h("span.chi"), distacco = h("div.distacco", { "data-chi": "pari" }, secondi, h("p", metri, chiDavanti));
   const annuncio = h("div.annuncio", { role: "status" }), conto = h("div.conto", { "aria-hidden": "true" });
-  const striscia = h("div.striscia"), cursore = h("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, "aria-label": "Punto della sfida", oninput: () => scorri(cursore.value / 1000) });
+  const striscia = h("div.striscia"), cursore = h("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, "aria-label": tr("Punto della sfida"), oninput: () => scorri(cursore.value / 1000) });
   const orologio = h("span.orologio"), tasto = h("button.bottone.primario.gioca", { type: "button", onclick: () => (va ? ferma() : riparti()) });
-  const plancia = h("div.plancia", striscia, h("div.tasti", tasto, h("button.bottone", { type: "button", onclick: () => { T = 0; azzera(); aggiorna(0, true); riparti(); } }, "Da capo"),
-    scelte([[1, "1×"], [2, "2×"], [4, "4×"]], 1, (v) => { velocita = v; }, "Velocità"), orologio, h("button.bottone.coda-tasti", { type: "button", onclick: () => mostraEsito() }, "Esito"), h("button.bottone.coda-tasti", { type: "button", onclick: () => mostraPrima() }, "Esci")));
-  const inizio = h("section.inizio", { "aria-label": "Prima della sfida" }), finale = h("section.finale", { "aria-label": "Esito" });
+  const plancia = h("div.plancia", striscia, h("div.tasti", tasto, h("button.bottone", { type: "button", onclick: () => { T = 0; azzera(); aggiorna(0, true); riparti(); } }, tr("Da capo")),
+    scelte([[1, "1×"], [2, "2×"], [4, "4×"]], 1, (v) => { velocita = v; }, tr("Velocità")), orologio, h("button.bottone.coda-tasti", { type: "button", onclick: () => mostraEsito() }, tr("Esito")), h("button.bottone.coda-tasti", { type: "button", onclick: () => mostraPrima() }, tr("Esci"))));
+  const inizio = h("section.inizio", { "aria-label": tr("Prima della sfida") }), finale = h("section.finale", { "aria-label": tr("Esito") });
   const palco = h("div.arena", { "data-fase": "prima" }, tela, h("div.velo"), luci, h("div.gara", fianchi.map((x) => x.el), distacco, annuncio, plancia), conto, inizio, finale, h("div.fonti-riga", fonti()));
   el.append(palco);
 
@@ -128,9 +129,9 @@ function arena(el, { d, avversari, segnale }) {
     d = nuovi; avversari = altri ?? avversari;
     s = prepara(d); nomi = nomina(d.a, d.b); colori = { a: coloreSport(d.a.sport), b: accento };
     el.style.setProperty("--a", colori.a); el.style.setProperty("--b", colori.b);
-    document.title = `${nomi[0].breve} contro ${nomi[1].breve} · I miei allenamenti`;
+    document.title = tr`${nomi[0].breve} contro ${nomi[1].breve} · I miei allenamenti`;
     const conFc = s.A.conFc || s.B.conFc;
-    fianchi.forEach((x, i) => { x.nome.textContent = nomi[i].breve; x.titolo.textContent = [d.a, d.b][i].nome; x.nomeRitmo.textContent = aPasso(d.a.sport) ? "Passo" : "Velocità"; x.voceFc.hidden = !conFc; });
+    fianchi.forEach((x, i) => { x.nome.textContent = nomi[i].breve; x.titolo.textContent = [d.a, d.b][i].nome; x.nomeRitmo.textContent = aPasso(d.a.sport) ? tr("Passo") : tr("Velocità"); x.voceFc.hidden = !conFc; });
     disegnaStriscia(); T = 0; azzera();
     if (base) { base.mappa.getSource("strada").setData(linea(s.punti)); base.mappa.getSource("evidenza").setData(vuota); }
     mostraPrima(true);
@@ -152,7 +153,7 @@ function arena(el, { d, avversari, segnale }) {
     smettiAttese(); va = false; fase = nuova; palco.dataset.fase = nuova; vistaPiatta = null; evidenzia(null);
     if (nuova !== "esito") { graficoEsito = null; finale.replaceChildren(); }
     if (nuova !== "prima") inizio.replaceChildren();
-    tasto.textContent = "Vai";
+    tasto.textContent = tr("Vai");
   }
 
   // ---------------------------------------------------------- Prima del via
@@ -160,17 +161,17 @@ function arena(el, { d, avversari, segnale }) {
   function mostraPrima(subito) {
     passaA("prima");
     T = 0; azzera();
-    const lato = (r, n, k, t) => h(`div.sfidante.${k}`, h("i.segno"), h("h2", n.grande), h("p.tenue", maiuscola(n.sotto)), h("p.nome", r.nome), h("p.tempo", h("span.numero", tempo(t)), h("span.tenue", "nel tratto comune")));
-    const quota = Math.min(d.comune.quota_a, d.comune.quota_b), note = [`${km(d.comune.distanza_m, 1)} di strada in comune${quota < 0.9 ? `, il ${numero(100 * quota)}% dell'uscita più lunga` : ""}`];
-    if (d.deviazioni.length) note.push("Per un breve tratto le strade si dividono o manca il GPS: lì il distacco è stimato");
-    const via = h("button.bottone.primario.parti", { type: "button", onclick: () => parti() }, "Via");
-    inizio.replaceChildren(h("button.bottone.chiudi", { type: "button", onclick: chiudi }, "Chiudi"),
-      h("h1.salta-vista", `Sfida: ${nomi[0].breve} contro ${nomi[1].breve}`),
-      h("div.duello", lato(d.a, nomi[0], "a", d.esito.tempo_a_s), h("div.mezzo", h("span", "contro"), h("button.bottone", { type: "button", onclick: () => cambia(d.b.id, d.a.id) }, "Scambia")), lato(d.b, nomi[1], "b", d.esito.tempo_b_s)),
-      h("div.partenza", avversari.length > 1 && h("div.avversari", h("h3", "Avversario", h("small", "tempi dell'uscita intera, senza pause")), h("div.rosa", { role: "group", "aria-label": "Scegli l'avversario" }, avversari.map((x) => h("button.rivale", {
+    const lato = (r, n, k, t) => h(`div.sfidante.${k}`, h("i.segno"), h("h2", n.grande), h("p.tenue", maiuscola(n.sotto)), h("p.nome", r.nome), h("p.tempo", h("span.numero", tempo(t)), h("span.tenue", tr("nel tratto comune"))));
+    const quota = Math.min(d.comune.quota_a, d.comune.quota_b), note = [tr`${km(d.comune.distanza_m, 1)} di strada in comune${quota < 0.9 ? tr`, il ${numero(100 * quota)}% dell'uscita più lunga` : ""}`];
+    if (d.deviazioni.length) note.push(tr("Per un breve tratto le strade si dividono o manca il GPS: lì il distacco è stimato"));
+    const via = h("button.bottone.primario.parti", { type: "button", onclick: () => parti() }, tr("Via"));
+    inizio.replaceChildren(h("button.bottone.chiudi", { type: "button", onclick: chiudi }, tr("Chiudi")),
+      h("h1.salta-vista", tr`Sfida: ${nomi[0].breve} contro ${nomi[1].breve}`),
+      h("div.duello", lato(d.a, nomi[0], "a", d.esito.tempo_a_s), h("div.mezzo", h("span", tr("contro")), h("button.bottone", { type: "button", onclick: () => cambia(d.b.id, d.a.id) }, tr("Scambia"))), lato(d.b, nomi[1], "b", d.esito.tempo_b_s)),
+      h("div.partenza", avversari.length > 1 && h("div.avversari", h("h3", tr("Avversario"), h("small", tr("tempi dell'uscita intera, senza pause"))), h("div.rosa", { role: "group", "aria-label": tr("Scegli l'avversario") }, avversari.map((x) => h("button.rivale", {
         type: "button", "aria-pressed": String(x.id === d.b.id), onclick: () => x.id !== d.b.id && cambia(d.a.id, x.id),
-      }, h("strong", data(x.data, { day: "numeric", month: "short", ...(x.data.slice(0, 4) === d.a.inizio.slice(0, 4) ? {} : { year: "numeric" }) })), h("span", x.quota_comune >= 0.85 ? tempo(x.tempo_s) : `${numero(100 * x.quota_comune)}% in comune`), h("small", maiuscola(x.etichetta)))))),
-      h("div.riga-via", h("div.condizioni", d.esito.altrimenti && scelte([[false, "Senza soste"], [true, "Con le soste"]], conta, (v) => { if (v !== conta) { conta = v; cambia(d.a.id, d.b.id); } }, "Tempo delle soste"),
+      }, h("strong", data(x.data, { day: "numeric", month: "short", ...(x.data.slice(0, 4) === d.a.inizio.slice(0, 4) ? {} : { year: "numeric" }) })), h("span", x.quota_comune >= 0.85 ? tempo(x.tempo_s) : tr`${numero(100 * x.quota_comune)}% in comune`), h("small", maiuscola(tr(x.etichetta))))))),
+      h("div.riga-via", h("div.condizioni", d.esito.altrimenti && scelte([[false, tr("Senza soste")], [true, tr("Con le soste")]], conta, (v) => { if (v !== conta) { conta = v; cambia(d.a.id, d.b.id); } }, tr("Tempo delle soste")),
         h("p.tenue", `${note.join(". ")}.`, " ", perche("sfida"))), via)));
     inizio.querySelector("[aria-pressed='true']")?.scrollIntoView({ block: "nearest", inline: "center" });
     via.focus({ preventScroll: true });
@@ -188,23 +189,23 @@ function arena(el, { d, avversari, segnale }) {
     if (movimentoRidotto) { inquadra(s.limiti, 0); return; }
     if (base) { const v = camera(0, true); base.mappa.flyTo({ ...v, duration: 2700, essential: true }); } else accendi();
     [3, 2, 1].forEach((n, i) => poi(() => conto.replaceChildren(h("b", n)), 250 + i * 820));
-    poi(() => { libera = false; riparti(); conto.replaceChildren(h("b.via", "Via")); poi(() => conto.replaceChildren(), 850); }, 2750);
+    poi(() => { libera = false; riparti(); conto.replaceChildren(h("b.via", tr("Via"))); poi(() => conto.replaceChildren(), 850); }, 2750);
   }
   function riparti() {
     if (fase !== "gara") return;
     if (T >= s.fine) { T = 0; azzera(); }
     smettiAttese();
-    tasto.textContent = "Pausa";
+    tasto.textContent = tr("Pausa");
     const corri = () => { libera = false; va = true; prima = null; giro ||= requestAnimationFrame(fotogramma); };
     // Se nel frattempo la mappa è stata spostata a mano, prima ci si torna sopra.
     if (libera && base && !movimentoRidotto) { base.mappa.easeTo({ ...camera(0, true), duration: 700 }); va = null; poi(corri, 720); } else corri();
   }
-  function ferma() { va = false; smettiAttese(); base?.mappa.stop(); tasto.textContent = T >= s.fine ? "Rivedi" : "Vai"; }
+  function ferma() { va = false; smettiAttese(); base?.mappa.stop(); tasto.textContent = T >= s.fine ? tr("Rivedi") : tr("Vai"); }
   function scorri(q) {
     // Il cursore segue la strada: a fine corsa si aspetta anche l'arrivo di chi insegue.
     T = q >= 1 ? s.fine : s.quandoPassa(q * s.lunga);
     davanti = null; scintille = []; annuncio.classList.remove("vivo");
-    if (va !== true) { smettiAttese(); va = false; tasto.textContent = T >= s.fine ? "Rivedi" : "Vai"; }
+    if (va !== true) { smettiAttese(); va = false; tasto.textContent = T >= s.fine ? tr("Rivedi") : tr("Vai"); }
     aggiorna(0, true);
   }
 
@@ -250,23 +251,23 @@ function arena(el, { d, avversari, segnale }) {
     ultimoTesto = adesso;
     const pari = !davanti || (x.secondi < 0.5 && T < s.fine) || (T >= s.fine && d.esito.vincitore === "pari"), [v, unita] = scarto(x.secondi);
     distacco.dataset.chi = pari ? "pari" : davanti;
-    secondi.replaceChildren(pari ? "Pari" : v, pari ? "" : h("small", unita));
+    secondi.replaceChildren(pari ? tr("Pari") : v, pari ? "" : h("small", unita));
     metri.textContent = pari || x.metri < 1 || T >= s.fine ? "" : x.metri < 1000 ? `${numero(x.metri)} m` : km(x.metri, 1);
-    chiDavanti.textContent = pari ? "" : `${davanti === "a" ? nomi[0].breve : nomi[1].breve} ${T >= s.fine ? "vince" : "davanti"}`;
+    chiDavanti.textContent = pari ? "" : `${davanti === "a" ? nomi[0].breve : nomi[1].breve} ${T >= s.fine ? tr("vince") : tr("davanti")}`;
     distacco.classList.toggle("lungo", v.length > 4);
     orologio.replaceChildren(h("strong", tempo(T)), h("span.tenue", km(Math.max(x.ma, x.mb), 2)));
     [s.A, s.B].forEach((uno, i) => {
       const f = fianchi[i], ms = uno.velocita(T), fermo = ms < 0.5, arrivata = T >= uno.fine, r = ritmo(ms, d.a.sport), battito = arrivata ? null : uno.fc(T);
       f.ritmo.replaceChildren(fermo || arrivata ? ASSENTE : r.valore, fermo || arrivata ? "" : h("small", r.unita));
-      f.fc.replaceChildren(battito == null ? ASSENTE : numero(battito), battito == null ? "" : h("small", "bpm"));
-      f.stato.hidden = !(arrivata || (fermo && T > 5)); f.stato.textContent = arrivata ? "All'arrivo" : "In sosta";
+      f.fc.replaceChildren(battito == null ? ASSENTE : numero(battito), battito == null ? "" : h("small", tr("bpm")));
+      f.stato.hidden = !(arrivata || (fermo && T > 5)); f.stato.textContent = arrivata ? tr("All'arrivo") : tr("In sosta");
     });
   }
   function scintilla(chi, dove) { if (!movimentoRidotto) { scintille.push({ chi, dove, da: performance.now() }); giro ||= requestAnimationFrame(fotogramma); } }
   function sorpasso(chi, x) {
     const n = chi === "a" ? 0 : 1;
     annuncio.dataset.chi = chi;
-    annuncio.replaceChildren(h("b", "Sorpasso"), h("span", `${maiuscola(nomi[n].chi)} passa davanti al km ${numero(Math.max(x.ma, x.mb) / 1000, 1)}`));
+    annuncio.replaceChildren(h("b", tr("Sorpasso")), h("span", tr`${maiuscola(nomi[n].chi)} passa davanti al km ${numero(Math.max(x.ma, x.mb) / 1000, 1)}`));
     annuncio.classList.remove("vivo"); void annuncio.offsetWidth; annuncio.classList.add("vivo");
     scintilla(chi, null);
   }
@@ -410,7 +411,7 @@ function arena(el, { d, avversari, segnale }) {
     const p0 = su(s.punti[0]), p1 = su(s.punti.at(-1)), dentro = (p) => p.x > -40 && p.x < w + 40 && p.y > -40 && p.y < a + 40, lontane = Math.hypot(p0.x - p1.x, p0.y - p1.y) > 14;
     for (const [p, arrivo] of [[p1, true], [p0, false]]) if (dentro(p) && (lontane || !arrivo)) {
       c.beginPath(); c.arc(p.x, p.y, 6, 0, 7); c.fillStyle = arrivo ? testo : fondo; c.fill(); c.strokeStyle = arrivo ? fondo : testo; c.lineWidth = 2.5; c.stroke();
-      if (fase !== "esito" && distanza(s.punti[0], s.punti.at(-1)) > 60) { c.font = "600 12px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "top"; c.lineWidth = 3; c.strokeStyle = conAlfa(fondo, 0.85); c.strokeText(arrivo ? "Arrivo" : "Partenza", p.x, p.y + 11); c.fillStyle = testo; c.fillText(arrivo ? "Arrivo" : "Partenza", p.x, p.y + 11); }
+      if (fase !== "esito" && distanza(s.punti[0], s.punti.at(-1)) > 60) { c.font = "600 12px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "top"; c.lineWidth = 3; c.strokeStyle = conAlfa(fondo, 0.85); c.strokeText(arrivo ? tr("Arrivo") : tr("Partenza"), p.x, p.y + 11); c.fillStyle = testo; c.fillText(arrivo ? tr("Arrivo") : tr("Partenza"), p.x, p.y + 11); }
     }
     if (fase === "prima" || (fase === "esito" && T >= s.fine)) return scoppi(su);
 
@@ -468,7 +469,7 @@ function arena(el, { d, avversari, segnale }) {
       const altro = cam.solo === "a" ? "b" : "a", qui = chi[cam.solo].geo, la = chi[altro].geo;
       const verso = Math.atan2((la[0] - qui[0]) * Math.cos((qui[1] * Math.PI) / 180), la[1] - qui[1]) - (base.mappa.getBearing() * Math.PI) / 180;
       const alto = piccolo ? 250 : 200, basso = a - (piccolo ? 320 : 230), fx = limita(w / 2 + Math.sin(verso) * w, 80, w - 80), fy = limita(a / 2 - Math.cos(verso) * a, alto, basso);
-      cartello(fx, fy, `${nomi[altro === "a" ? 0 : 1].breve}, ${km(x.metri, 1)} ${x.chi === altro ? "avanti" : "dietro"}`, chi[altro].colore, altro);
+      cartello(fx, fy, `${nomi[altro === "a" ? 0 : 1].breve}, ${km(x.metri, 1)} ${x.chi === altro ? tr("avanti") : tr("dietro")}`, chi[altro].colore, altro);
     }
     scoppi(su, chi);
   }
@@ -504,8 +505,8 @@ function arena(el, { d, avversari, segnale }) {
       ...["a", "b"].flatMap((k) => d.soste[k].map((x) => h(`i.sosta.${k}`, { style: { left: `${(100 * x.m) / s.lunga}%` } })))];
     const ogni = passoKm(s.lunga, innerWidth < 700 ? 5 : 11), tacche = [];
     for (let m = ogni; m < s.lunga * 0.92; m += ogni) tacche.push(h("span", { style: { left: `${(100 * m) / s.lunga}%` } }, numero(m / 1000, ogni < 1000 ? 1 : 0)));
-    striscia.replaceChildren(h("p.titolo-striscia", "Distacco lungo la strada", h("span", h("i.segno.a"), "sopra"), h("span", h("i.segno.b"), "sotto"), segni.some((x) => x.classList.contains("sosta")) && h("span", h("i.sosta"), "sosta")),
-      h("div.onda", h("i.zero"), h("div.fatto", svg, segni), h("i.testa"), h("i.coda"), cursore), q ? strisciaQuota : "", h("div.tacche", tacche, h("span.unita", "km")));
+    striscia.replaceChildren(h("p.titolo-striscia", tr("Distacco lungo la strada"), h("span", h("i.segno.a"), tr("sopra")), h("span", h("i.segno.b"), tr("sotto")), segni.some((x) => x.classList.contains("sosta")) && h("span", h("i.sosta"), tr("sosta"))),
+      h("div.onda", h("i.zero"), h("div.fatto", svg, segni), h("i.testa"), h("i.coda"), cursore), q ? strisciaQuota : "", h("div.tacche", tacche, h("span.unita", tr("km"))));
   }
 
   // ---------------------------------------------------------- Esito
@@ -515,13 +516,13 @@ function arena(el, { d, avversari, segnale }) {
     base?.mappa.stop();
     T = s.fine; cam.solo = null; davanti = d.esito.vincitore === "pari" ? null : d.esito.vincitore;
     const { esito } = d, pari = esito.vincitore === "pari", n = esito.vincitore === "b" ? 1 : 0, ss = esito.altrimenti, passo = aPasso(d.a.sport);
-    const righe = [["Tempo", tempo(esito.tempo_a_s), tempo(esito.tempo_b_s)], [passo ? "Passo medio" : "Velocità media", ...[esito.tempo_a_s, esito.tempo_b_s].map((t) => { const r = ritmo(d.comune.distanza_m / t, d.a.sport); return `${r.valore} ${r.unita}`; })],
-      (s.A.conFc || s.B.conFc) && ["FC media", ...["a", "b"].map((k) => { const v = mediaFc(d.tracce[k]); return v ? `${numero(v)} bpm` : ASSENTE; })], (esito.soste_a_s > 0 || esito.soste_b_s > 0) && [conta ? "Soste" : "Soste, escluse", ...[esito.soste_a_s, esito.soste_b_s].map((v) => (v ? scartoTesto(v) : "nessuna"))],
-      s.sorpassi.length > 0 && ["Sorpassi", ...["a", "b"].map((k) => numero(s.sorpassi.filter((x) => x.chi === k).length))]].filter(Boolean);
+    const righe = [[tr("Tempo"), tempo(esito.tempo_a_s), tempo(esito.tempo_b_s)], [passo ? tr("Passo medio") : tr("Velocità media"), ...[esito.tempo_a_s, esito.tempo_b_s].map((t) => { const r = ritmo(d.comune.distanza_m / t, d.a.sport); return `${r.valore} ${r.unita}`; })],
+      (s.A.conFc || s.B.conFc) && [tr("FC media"), ...["a", "b"].map((k) => { const v = mediaFc(d.tracce[k]); return v ? `${numero(v)} bpm` : ASSENTE; })], (esito.soste_a_s > 0 || esito.soste_b_s > 0) && [conta ? tr("Soste") : tr("Soste, escluse"), ...[esito.soste_a_s, esito.soste_b_s].map((v) => (v ? scartoTesto(v) : "nessuna"))],
+      s.sorpassi.length > 0 && [tr("Sorpassi"), ...["a", "b"].map((k) => numero(s.sorpassi.filter((x) => x.chi === k).length))]].filter(Boolean);
     const dove = h("div.grafico"), note = [];
-    const caso = conta ? "Senza contare le soste" : "Contando anche le soste";
-    if (ss) note.push(ss.vincitore === "pari" ? `${caso} sarebbe parità.` : `${caso}: ${nomi[ss.vincitore === "a" ? 0 : 1].breve} davanti di ${scartoTesto(ss.secondi)}.`);
-    for (const x of d.deviazioni) note.push(`Dal km ${numero(x.da_m / 1000, 1)} al ${numero(x.a_m / 1000, 1)} le strade si dividono o manca il GPS: lì il distacco è stimato.`);
+    const caso = conta ? tr("Senza contare le soste") : tr("Contando anche le soste");
+    if (ss) note.push(ss.vincitore === "pari" ? tr`${caso} sarebbe parità.` : tr`${caso}: ${nomi[ss.vincitore === "a" ? 0 : 1].breve} davanti di ${scartoTesto(ss.secondi)}.`);
+    for (const x of d.deviazioni) note.push(tr`Dal km ${numero(x.da_m / 1000, 1)} al ${numero(x.a_m / 1000, 1)} le strade si dividono o manca il GPS: lì il distacco è stimato.`);
     const [v, unita] = scarto(esito.secondi), svolte = h("div.svolte", d.svolte.map((x) => h("button.svolta", { type: "button", "aria-pressed": "false", onclick: (e) => scegli(x, e.currentTarget) }, h(`i.segno.${x.chi}`), h("span", x.testo), h("small", x.tratto))));
     const scegli = (x, tastoSvolta) => {
       const via = scelta === x;
@@ -532,13 +533,13 @@ function arena(el, { d, avversari, segnale }) {
       if (base) inquadra(pezzo?.length > 1 ? limitiDi(pezzo) : s.limiti, 1200);
     };
     finale.dataset.chi = esito.vincitore;
-    finale.replaceChildren(...[h("header", h("p.tenue", pari ? "Meno di un secondo di differenza" : `Vince ${nomi[n].chi}`), h("h1", pari ? "Parità" : ["Per ", v, h("small", unita)])),
-      h("table", h("thead", h("tr", h("th"), nomi.map((x, i) => h("th", { scope: "col" }, h(`i.segno.${i ? "b" : "a"}`), x.breve)))), h("tbody", righe.map(([nome, x, y]) => h("tr", h("th", { scope: "row" }, nome), h("td", x), h("td", y))))),
+    finale.replaceChildren(...[h("header", h("p.tenue", pari ? tr("Meno di un secondo di differenza") : tr`Vince ${nomi[n].chi}`), h("h1", pari ? tr("Parità") : [tr("Per "), v, h("small", unita)])),
+      h("table", h("thead", h("tr", h("th"), nomi.map((x, i) => h("th", { scope: "col" }, h(`i.segno.${i ? "b" : tr("a")}`), x.breve)))), h("tbody", righe.map(([nome, x, y]) => h("tr", h("th", { scope: "row" }, nome), h("td", x), h("td", y))))),
       note.length > 0 && h("p.nota.tenue", note.join(" ")),
-      h("section", h("h2", "Distacco lungo la strada", perche("sfida")), dove),
-      h("section", h("h2", "Dove si è decisa"), d.svolte.length ? svolte : h("p.tenue", "Nessun tratto ha fatto la differenza: il distacco è rimasto quasi uguale per tutta la strada.")),
-      h("div.azioni", h("button.bottone.primario.rivedi", { type: "button", onclick: () => parti() }, "Rivedi la sfida"), h("button.bottone", { type: "button", onclick: () => mostraPrima() }, "Cambia avversario"), h("button.bottone", { type: "button", onclick: chiudi }, "Chiudi")),
-      h("p.tenue.piccolo.aperture", "Apri l'uscita: ", h("a", { href: `#/attivita/${d.a.id}` }, nomi[0].breve), ", ", h("a", { href: `#/attivita/${d.b.id}` }, nomi[1].breve))].filter(Boolean));
+      h("section", h("h2", tr("Distacco lungo la strada"), perche("sfida")), dove),
+      h("section", h("h2", tr("Dove si è decisa")), d.svolte.length ? svolte : h("p.tenue", tr("Nessun tratto ha fatto la differenza: il distacco è rimasto quasi uguale per tutta la strada."))),
+      h("div.azioni", h("button.bottone.primario.rivedi", { type: "button", onclick: () => parti() }, tr("Rivedi la sfida")), h("button.bottone", { type: "button", onclick: () => mostraPrima() }, tr("Cambia avversario")), h("button.bottone", { type: "button", onclick: chiudi }, tr("Chiudi"))),
+      h("p.tenue.piccolo.aperture", tr("Apri l'uscita: "), h("a", { href: `#/attivita/${d.a.id}` }, nomi[0].breve), ", ", h("a", { href: `#/attivita/${d.b.id}` }, nomi[1].breve))].filter(Boolean));
     finale.scrollTop = 0;
     graficoEsito = disegnaGrafico(dove);
     tingi(s.lunga);
@@ -567,13 +568,13 @@ function arena(el, { d, avversari, segnale }) {
     for (let m = ogni; m < s.lunga; m += ogni) chilometri.push(m);
     const g = grafico(dove, {
       ...base0, grid: { left: 46, right: 12, top: 20, bottom: 26, outerBoundsMode: "none" },
-      tooltip: { ...base0.tooltip, formatter: (p) => { const m = p[0].axisValue, y = s.distacco(m); return `${Math.abs(y) < 0.5 ? "Pari" : `${scartoTesto(y)}, davanti ${nomi[y > 0 ? 0 : 1].breve}`}\nkm ${numero(m / 1000, 2)}`; } },
+      tooltip: { ...base0.tooltip, formatter: (p) => { const m = p[0].axisValue, y = s.distacco(m); return `${Math.abs(y) < 0.5 ? tr("Pari") : tr`${scartoTesto(y)}, davanti ${nomi[y > 0 ? 0 : 1].breve}`}\nkm ${numero(m / 1000, 2)}`; } },
       xAxis: [asseX({ type: "value", min: 0, max: s.lunga, axisLine: { onZero: true, lineStyle: { color: token("testo-3") } }, axisLabel: { show: false } }),
         asseX({ type: "value", min: 0, max: s.lunga, position: "bottom", axisLine: { show: false }, axisPointer: { show: false }, axisLabel: { color: token("testo-2"), customValues: chilometri, hideOverlap: true, formatter: (m) => `${numero(m / 1000, ogni < 1000 ? 1 : 0)} km` } })],
       yAxis: asseY({ type: "value", min: min - ampio * 0.13, max: max + ampio * 0.13, axisLabel: { color: token("testo-2"), customValues: tacche, formatter: scrivi }, axisTick: { show: false, customValues: tacche }, splitLine: { show: true, lineStyle: { color: token("linea") } } }),
       series: [serie("sopra", sopra, colori.a), serie("sotto", sotto, colori.b), { id: "fascia", type: "line", data: [], silent: true, markArea: { silent: true, itemStyle: { color: conAlfa(testo, 0.12) }, data: [] } }],
     });
-    dove.append(...[["a", max > 0], ["b", min < 0]].filter((x) => x[1]).map(([k]) => h(`span.zona.${k}`, h(`i.segno.${k}`), `davanti ${nomi[k === "a" ? 0 : 1].breve}`)));
+    dove.append(...[["a", max > 0], ["b", min < 0]].filter((x) => x[1]).map(([k]) => h(`span.zona.${k}`, h(`i.segno.${k}`), tr`davanti ${nomi[k === "a" ? 0 : 1].breve}`)));
     // Passando sul grafico i due tornano sulla mappa in quel punto.
     g.getZr().on("mousemove", (e) => {
       const [m] = g.convertFromPixel({ gridIndex: 0 }, [e.offsetX, e.offsetY]);

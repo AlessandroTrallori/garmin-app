@@ -1,5 +1,6 @@
 // Mappe condivise: MapLibre con rilievo 3D, strade di OpenFreeMap e ripiego piatto senza WebGL.
 import { h, movimentoRidotto, token } from "./comune.js";
+import { LINGUA, tr } from "./lingua.js";
 
 const QUOTE = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium";
 const STRADE = "https://tiles.openfreemap.org/planet";
@@ -67,7 +68,7 @@ function prova(nome, richiesta) {
   const nota = prove[nome];
   if (nota && (nota.esito !== null || Date.now() - nota.quando < 120_000)) return nota.promessa;
   const nuova = (prove[nome] = { quando: Date.now(), esito: undefined });
-  nuova.promessa = (navigator.onLine ? richiesta() : Promise.reject(new Error("senza rete")))
+  nuova.promessa = (navigator.onLine ? richiesta() : Promise.reject(new Error(tr("senza rete"))))
     .catch(() => null).then((esito) => (nuova.esito = esito));
   return nuova.promessa;
 }
@@ -86,14 +87,14 @@ const provaStrade = () => prova("strade", async () => {
 export function fonti() {
   const link = (href, testo) => h("a", { href, target: "_blank", rel: "noopener noreferrer" }, testo);
   return h("p.fonti", "© ", link("https://www.openstreetmap.org/copyright", "OpenStreetMap"), " · ", link("https://openmaptiles.org/", "OpenMapTiles"), " · ",
-    link("https://openfreemap.org/", "OpenFreeMap"), " · quote ", link("https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "Terrain Tiles"));
+    link("https://openfreemap.org/", "OpenFreeMap"), tr(" · quote "), link("https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "Terrain Tiles"));
 }
-export const NOTA_MAPPA = "Per disegnare lo sfondo l'app chiede ai servizi di mappe solo i riquadri della zona. Percorsi e dati restano su questo computer.";
+export const NOTA_MAPPA = tr("Per disegnare lo sfondo l'app chiede ai servizi di mappe solo i riquadri della zona. Percorsi e dati restano su questo computer.");
 
 // --- Stile ------------------------------------------------------------------
 
 const zoom = (...coppie) => ["interpolate", ["exponential", 1.5], ["zoom"], ...coppie];
-const NOME = ["coalesce", ["get", "name:it"], ["get", "name:latin"], ["get", "name"]];
+const NOME = ["coalesce", ["get", `name:${LINGUA}`], ["get", "name:latin"], ["get", "name"]];
 
 function livelliRilievo() {
   const [fondo, piano, piano2, linea, tenue, testo] = ["fondo", "piano", "piano-2", "linea", "testo-3", "testo"].map(token);
@@ -139,7 +140,7 @@ function etichetteStrade() {
   const [fondo, testo, t2, t3, bici] = ["fondo", "testo", "testo-2", "testo-3", "bici"].map(token);
   const scritta = (id, livello, colore, layout, altro = {}) => ({
     id, type: "symbol", source: "strade", "source-layer": livello, ...altro,
-    layout: { "text-field": NOME, "text-font": ["Archivo"], "text-max-width": 8, ...layout },
+    layout: { "text-field": NOME, "text-font": [tr("Archivo")], "text-max-width": 8, ...layout },
     paint: { "text-color": colore, "text-halo-color": conAlfa(fondo, 0.88), "text-halo-width": 1.5, "text-halo-blur": 0.5 },
   });
   const classe = (...nomi) => ["match", ["get", "class"], nomi, true, false];
@@ -174,16 +175,16 @@ export async function creaMappa(contenitore, { limiti, segnale, opzioni = {}, ma
         { id: "sopra-dati", type: "background", layout: { visibility: "none" } },
       ] },
       locale: {
-        "CooperativeGesturesHandler.MacHelpText": "Per ingrandire la mappa tieni premuto ⌘ e scorri",
-        "CooperativeGesturesHandler.WindowsHelpText": "Per ingrandire la mappa tieni premuto Ctrl e scorri",
-        "CooperativeGesturesHandler.MobileHelpText": "Usa due dita per muovere la mappa",
-        "Map.Title": "Mappa",
+        "CooperativeGesturesHandler.MacHelpText": tr("Per ingrandire la mappa tieni premuto ⌘ e scorri"),
+        "CooperativeGesturesHandler.WindowsHelpText": tr("Per ingrandire la mappa tieni premuto Ctrl e scorri"),
+        "CooperativeGesturesHandler.MobileHelpText": tr("Usa due dita per muovere la mappa"),
+        "Map.Title": tr("Mappa"),
       },
       ...opzioni,
     });
   } catch (errore) {
     if (segnale?.aborted) return null;
-    console.warn("Mappa non disponibile:", errore.message);
+    console.warn(tr("Mappa non disponibile:"), errore.message);
     webgl = false;
     return null;
   }
@@ -210,7 +211,7 @@ export async function creaMappa(contenitore, { limiti, segnale, opzioni = {}, ma
       const colore = mescola(token("testo-3"), token("testo"), 0.1);
       mappa.addLayer({ id: "isolinee", type: "line", source: "isolinee", paint: { "line-color": colore, "line-opacity": ["case", ["get", "grande"], 0.42, 0.17], "line-width": ["case", ["get", "grande"], 1.1, 0.8] } }, mappa.getLayer("acqua") ? "acqua" : "sotto-dati");
       mappa.addLayer({ id: "isolinee-quote", type: "symbol", source: "isolinee", minzoom: 12, filter: ["get", "grande"],
-        layout: { "symbol-placement": "line", "symbol-spacing": 360, "text-field": ["concat", ["to-string", ["get", "quota"]], " m"], "text-font": ["Archivo"], "text-size": 10 },
+        layout: { "symbol-placement": "line", "symbol-spacing": 360, "text-field": ["concat", ["to-string", ["get", "quota"]], " m"], "text-font": [tr("Archivo")], "text-size": 10 },
         paint: { "text-color": token("testo-3"), "text-halo-color": token("fondo"), "text-halo-width": 1.4 } }, "sotto-dati");
     }).catch(() => {});
     return true;
@@ -229,9 +230,9 @@ export async function creaMappa(contenitore, { limiti, segnale, opzioni = {}, ma
 export function comandiMappa(mappa, ...altri) {
   const bottone = (testo, nome, onclick) => h("button", { type: "button", "aria-label": nome, title: nome, onclick }, testo);
   const durata = movimentoRidotto ? 0 : 400;
-  const nord = bottone(h("i.ago"), "Orienta a nord, vista dall'alto", () => mappa.easeTo({ bearing: 0, pitch: mappa.getPitch() > 5 ? 0 : 58, duration: durata * 2 }));
+  const nord = bottone(h("i.ago"), tr("Orienta a nord, vista dall'alto"), () => mappa.easeTo({ bearing: 0, pitch: mappa.getPitch() > 5 ? 0 : 58, duration: durata * 2 }));
   mappa.on("rotate", () => { nord.firstChild.style.transform = `rotate(${-mappa.getBearing()}deg)`; });
-  return h("div.comandi", bottone("+", "Ingrandisci", () => mappa.zoomIn({ duration: durata })), bottone("−", "Riduci", () => mappa.zoomOut({ duration: durata })), nord, altri);
+  return h("div.comandi", bottone("+", tr("Ingrandisci"), () => mappa.zoomIn({ duration: durata })), bottone("−", tr("Rimpicciolisci"), () => mappa.zoomOut({ duration: durata })), nord, altri);
 }
 
 // --- Volo sul percorso ------------------------------------------------------
@@ -261,7 +262,7 @@ export const svolta = (da, a) => ((((a - da + 540) % 360) + 360) % 360) - 180;
 
 async function leggiQuote(z, x, y) {
   const r = await fetch(`${QUOTE}/${z}/${x}/${y}.png`);
-  if (!r.ok) throw new Error("quote assenti");
+  if (!r.ok) throw new Error(tr("quote assenti"));
   const immagine = await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
   const tela = new OffscreenCanvas(256, 256).getContext("2d", { willReadFrequently: true });
   tela.drawImage(immagine, 0, 0);
@@ -385,7 +386,7 @@ function conMappa(base, dati, { colore, alPassaggio, ogniKm }) {
   if (ogniKm?.length) {
     mappa.addSource("km", { type: "geojson", data: { type: "FeatureCollection", features: ogniKm.map(({ n, i }) => ({ type: "Feature", properties: { n: String(n) }, geometry: { type: "Point", coordinates: punti[posto(i)] } })) } });
     mappa.addLayer({ id: "km", type: "symbol", source: "km", minzoom: 10,
-      layout: { "text-field": ["get", "n"], "text-font": ["Archivo"], "text-size": 12, "text-offset": [0, -0.9], "text-padding": 6 },
+      layout: { "text-field": ["get", "n"], "text-font": [tr("Archivo")], "text-size": 12, "text-offset": [0, -0.9], "text-padding": 6 },
       paint: { "text-color": testo, "text-halo-color": fondo, "text-halo-width": 2 } });
   }
   const segno = (classe, dove) => new ml.Marker({ element: h(`div.segno.${classe}`), opacityWhenCovered: "0.35" }).setLngLat(dove).addTo(mappa);
@@ -467,7 +468,7 @@ function piatto(contenitore, dati, { colore, alPassaggio }) {
   const { punti, validi, posto, scala, limiti: [o, s, e, n] } = dati;
   const k = Math.cos(((s + n) / 2) * RAD), W = Math.max((e - o) * k, 1e-4), H = Math.max(n - s, 1e-4), unita = 1000 / Math.max(W, H);
   const xy = punti.map(([x, y]) => [(x - o) * k * unita, (n - y) * unita]);
-  const svg = crea("svg", { viewBox: `-90 -110 ${W * unita + 180} ${H * unita + 260}`, class: "piatta", role: "img", "aria-label": "Forma del percorso" });
+  const svg = crea("svg", { viewBox: `-90 -110 ${W * unita + 180} ${H * unita + 260}`, class: "piatta", role: "img", "aria-label": tr("Forma del percorso") });
   const tracciato = (da, a) => `M${xy.slice(da, a + 1).map((p) => p.map((v) => v.toFixed(1)).join(",")).join("L")}`;
   const stile = { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
   const alone = crea("path", { ...stile, d: tracciato(0, xy.length), stroke: colore, "stroke-width": 26, opacity: 0.16 });
@@ -498,7 +499,7 @@ function piatto(contenitore, dati, { colore, alPassaggio }) {
 
 /** Mappa di calore senza WebGL: linee sommate su un canvas. Restituisce ridisegna(visibili, scelto). */
 export function calorePiatto(contenitore, tracce, limiti, coloreDi, margine) {
-  const tela = h("canvas.piatta", { role: "img", "aria-label": "Tutti i percorsi" });
+  const tela = h("canvas.piatta", { role: "img", "aria-label": tr("Tutti i percorsi") });
   contenitore.replaceChildren(tela);
   return (visibile, scelto) => {
     const scala = devicePixelRatio, w = (tela.width = contenitore.clientWidth * scala), a = (tela.height = contenitore.clientHeight * scala), c = tela.getContext("2d");

@@ -4,9 +4,9 @@
 
 A free, personal app to explore your own training and recovery, using your Garmin Connect data. It runs on your computer, for one person: no subscription, no account to create, no social features.
 
-**The app itself is in Italian only.** These instructions are in English to help you install it and try it.
+The app is available in English and Italian.
 
-![Rivivi: a flight over an activity, with live pace, heart rate and elevation](immagini/rivivi.webp)
+![Relive: a flight over an activity, with live pace, heart rate and elevation](immagini/en/rivivi.webp)
 
 *Replay an activity as a flight over a 3D map. Every image on this page uses made-up data.*
 
@@ -16,21 +16,21 @@ A free, personal app to explore your own training and recovery, using your Garmi
 
 ## What it does
 
-- **Today and Coach (Oggi, Coach):** what to do today, and a weekly plan based on what you actually do.
-- **Activities (Attività):** filters, map, charts, splits, and a head-to-head between two activities.
-- **Progress (Progressi):** summaries, records, heart rate zones, training load (CTL, ATL, TSB), race predictions, efficiency.
-- **Body and health (Corpo e salute):** sleep, HRV, resting heart rate, habits, and an estimate of your most used muscles.
-- **Map (Mappa):** everywhere you have been, personal segments, and suggestions for new routes.
+- **Today and Coach:** what to do today, and a weekly plan based on what you actually do.
+- **Activities:** filters, map, charts, splits, and a head-to-head between two activities.
+- **Progress:** summaries, records, heart rate zones, training load (CTL, ATL, TSB), race predictions, efficiency.
+- **Body and health:** sleep, HRV, resting heart rate, habits, and an estimate of your most used muscles.
+- **Map:** everywhere you have been, personal segments, and suggestions for new routes.
 
 Every index comes with its formula, the data it uses and its limits. When a value is missing, the app says so instead of making one up.
 
 | | |
 |---|---|
-| ![3D body with the most used muscles](immagini/corpo.gif) | ![The week prepared by the coach](immagini/coach.jpg) |
+| ![3D body with the most used muscles](immagini/en/corpo.gif) | ![The week prepared by the coach](immagini/en/coach.jpg) |
 | **Muscles:** which ones work the most, estimated from your training | **Coach:** your week, session by session |
-| ![Map with all routes](immagini/mappa.jpg) | ![An activity page](immagini/attivita.jpg) |
+| ![Map with all routes](immagini/en/mappa.jpg) | ![An activity page](immagini/en/attivita.jpg) |
 | **Map:** all your activities together, and repeated routes | **Activity:** route coloured by pace, heart rate, elevation or power |
-| ![Fitness, fatigue and balance over time](immagini/forma.jpg) | ![Sleep and training times](immagini/salute.jpg) |
+| ![Fitness, fatigue and balance over time](immagini/en/forma.jpg) | ![Sleep and training times](immagini/en/salute.jpg) |
 | **Form:** fitness, fatigue and balance, with formulas and limits | **Health:** sleep, habits, and a few actions at a time |
 
 ## Install on a Mac
@@ -39,6 +39,8 @@ Every index comes with its formula, the data it uses and its limits. When a valu
 2. On the [project page](https://github.com/AlessandroTrallori/garmin-app) press **Code**, then **Download ZIP**, and open the downloaded file.
 3. Double-click `Avvia.command`. If macOS blocks it, open System Settings, Privacy & Security, and allow it.
 4. The first start takes a few minutes. The app then opens in your browser at `http://127.0.0.1:8765`.
+
+On first start the app follows your browser language: Italian if that is your browser language, English otherwise. You can switch at the bottom of any page.
 
 It has not been tested on Linux or Windows. With Python installed, from the app folder:
 
