@@ -1,0 +1,76 @@
+.p-mappa { position: relative; }
+.p-mappa:not(.senza-dati) { height: var(--alto, 80vh); width: 100vw; margin: calc(-1 * clamp(20px, 3vw, 44px)) calc(50% - 50vw) -90px; overflow: hidden; }
+.p-mappa.senza-dati h1 { margin-bottom: 20px; }
+.p-mappa .tela { position: absolute; inset: 0; background: var(--fondo); }
+.p-mappa .tela.maplibregl-map { font: inherit; }
+.p-mappa.senza-webgl .fonti-riga, .p-mappa.senza-webgl .nota { display: none; }
+.p-mappa .piatta { width: 100%; height: 100%; display: block; }
+
+.p-mappa .pannello { position: absolute; z-index: 3; left: var(--spazio); top: 18px; width: 348px; max-height: calc(100% - 118px); overflow-y: auto; scrollbar-width: thin; display: grid; align-content: start; gap: 14px; padding: 20px; border-radius: 18px; background: color-mix(in srgb, var(--piano) 88%, transparent); backdrop-filter: blur(16px); box-shadow: 0 20px 60px rgb(0 0 0 / .4); }
+.p-mappa .testa { display: flex; align-items: center; justify-content: space-between; }
+.p-mappa .testa h1 { font-size: 32px; }
+.p-mappa .maniglia { border: 0; background: none; color: var(--testo-2); cursor: pointer; padding: 6px 4px; font-size: 13px; }
+.p-mappa .maniglia:hover { color: var(--testo); }
+.p-mappa .sommario { color: var(--testo-2); font-size: 16px; }
+.p-mappa .sommario strong { color: var(--testo); font-size: 23px; font-weight: 740; font-stretch: 78%; }
+.p-mappa .filtri { display: grid; gap: 8px; justify-items: start; }
+.p-mappa .filtri .campo { padding: 8px 12px; }
+.p-mappa .chiuso > :not(.testa, .sommario) { display: none; }
+.p-mappa .elenco { display: grid; }
+.p-mappa .elenco h2 { font-size: 17px; display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; }
+.p-mappa .voce { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; border: 0; background: none; text-align: left; padding: 7px 10px; margin-inline: -10px; border-radius: 11px; cursor: pointer; }
+.p-mappa .voce:hover { background: var(--piano-2); }
+.p-mappa .voce:focus-visible { outline-offset: -2px; }
+.p-mappa .voce > span { display: grid; font-size: 13px; }
+.p-mappa .voce strong { font-size: 15px; font-weight: 620; overflow-wrap: anywhere; line-height: 1.3; }
+.p-mappa .voce .volte { color: var(--testo-2); justify-items: end; }
+.p-mappa .volte strong { font-size: 24px; line-height: 1; font-weight: 750; font-stretch: 76%; color: var(--testo); }
+.p-mappa .nota { font-size: 12px; line-height: 1.45; color: var(--testo-3); }
+
+.p-mappa .dettaglio { display: grid; gap: 10px; }
+.p-mappa .dettaglio > p:first-of-type { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.p-mappa .dettaglio h3 { margin-top: 6px; }
+.p-mappa .indietro { justify-self: start; padding: 6px 12px; font-size: 13px; }
+.p-mappa .uscita { display: grid; grid-template-columns: 62px auto 1fr; align-items: baseline; gap: 10px; text-decoration: none; border-radius: 10px; padding: 6px 10px; margin-inline: -10px; font-size: 13px; }
+.p-mappa .uscita:hover { background: var(--piano-2); }
+.p-mappa .uscita strong { font-size: 25px; line-height: 1.1; font-weight: 750; font-stretch: 76%; }
+.p-mappa .andamento { height: 180px; }
+
+.p-mappa .linea-tempo { position: absolute; z-index: 2; left: calc(var(--spazio) + 372px); right: calc(var(--spazio) + 10px); bottom: 32px; display: flex; align-items: center; gap: 16px; }
+.p-mappa .gioca { min-width: 142px; text-align: center; background: color-mix(in srgb, var(--fondo) 78%, transparent); backdrop-filter: blur(8px); }
+.p-mappa .gioca:hover { background: var(--piano-2); }
+.p-mappa .quando { min-width: 78px; font-weight: 640; text-shadow: 0 1px 8px var(--fondo); }
+.p-mappa .linea-tempo input { flex: 1; min-width: 0; height: 26px; appearance: none; background: none; cursor: pointer; --fatto: 100%; }
+.p-mappa .linea-tempo input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--accento) var(--fatto), var(--linea) var(--fatto)); }
+.p-mappa .linea-tempo input::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--accento) var(--fatto), var(--linea) var(--fatto)); }
+.p-mappa .linea-tempo input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--testo); border: 3px solid var(--fondo); }
+.p-mappa .linea-tempo input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--testo); border: 3px solid var(--fondo); }
+
+.p-mappa .comandi { position: absolute; z-index: 2; right: var(--spazio); top: 18px; display: grid; border-radius: 10px; overflow: hidden; background: color-mix(in srgb, var(--fondo) 74%, transparent); backdrop-filter: blur(8px); }
+.p-mappa .comandi button { width: 40px; height: 40px; border: 0; background: none; font-size: 19px; line-height: 1; cursor: pointer; display: grid; place-items: center; color: var(--testo-2); }
+.p-mappa .comandi button:hover { background: var(--piano-2); color: var(--testo); }
+.p-mappa .comandi button:focus-visible { outline-offset: -3px; }
+.p-mappa .ago { width: 8px; height: 22px; background: linear-gradient(var(--accento) 50%, var(--testo-3) 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.p-mappa .cornice { width: 16px; height: 16px; border: 2px solid; border-radius: 4px; }
+.p-mappa .fonti-riga { position: absolute; z-index: 2; right: var(--spazio); bottom: 8px; }
+.p-mappa .fonti { font-size: 11px; color: var(--testo-3); text-shadow: 0 1px 5px var(--fondo); }
+.p-mappa .fonti a { text-decoration: none; }
+.p-mappa .fonti a:hover { text-decoration: underline; color: var(--testo); }
+
+.p-mappa .maplibregl-popup-content { background: var(--piano-2); color: var(--testo); border-radius: 13px; padding: 14px 16px; box-shadow: 0 14px 44px rgb(0 0 0 / .5); font: 400 14px/1.4 Archivo, sans-serif; }
+.p-mappa .maplibregl-popup-tip { border-top-color: var(--piano-2); border-bottom-color: var(--piano-2); }
+.p-mappa .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-color: transparent var(--piano-2) transparent transparent; }
+.p-mappa .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-color: transparent transparent transparent var(--piano-2); }
+.p-mappa .qui { display: grid; gap: 7px; }
+.p-mappa .qui a { display: flex; justify-content: space-between; gap: 18px; text-decoration: none; }
+.p-mappa .qui a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .p-mappa .pannello { left: 10px; right: 10px; top: auto; bottom: 88px; width: auto; max-height: 46%; padding: 14px 16px; gap: 10px; }
+  .p-mappa .testa h1 { font-size: 24px; }
+  .p-mappa .linea-tempo { left: 14px; right: 14px; bottom: 34px; gap: 10px; }
+  .p-mappa .gioca { min-width: 0; padding: 7px 12px; }
+  .p-mappa .quando { min-width: 66px; font-size: 13px; }
+  .p-mappa .fonti-riga { right: 14px; }
+  .p-mappa .andamento { height: 150px; }
+}

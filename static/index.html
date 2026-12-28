@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>I miei allenamenti</title>
+  <link rel="icon" href="icona.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="base.css">
+</head>
+<body>
+  <a class="salta" href="#pagina">Vai al contenuto</a>
+  <header class="testata">
+    <a class="marchio" href="#/panoramica" aria-label="Oggi">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24 11 9l5 9 4-7 9 13"/></svg>
+    </a>
+    <nav class="menu" aria-label="Pagine"></nav>
+    <button class="sincro" type="button"><span class="sincro-punto"></span><span class="sincro-testo">Aggiorna</span></button>
+  </header>
+  <nav class="sottomenu" aria-label="Pagine della sezione" hidden></nav>
+  <div class="barra-sincro" hidden><i></i></div>
+  <main id="pagina" tabindex="-1"></main>
+  <div id="avvisi" role="status" aria-live="polite"></div>
+  <script src="vendor/echarts.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Componenti di altri
+
+La licenza di questo progetto non cambia quelle qui sotto.
+
+| Componente | Dove | Licenza |
+|---|---|---|
+| [Apache ECharts](https://echarts.apache.org/) | `static/vendor/echarts.min.js` | Apache 2.0: `LICENSE-echarts`, `NOTICE-echarts` |
+| [MapLibre GL JS](https://maplibre.org/) | `static/vendor/maplibre-gl*` | BSD a 3 clausole: `LICENSE-maplibre` |
+| [Archivo](https://github.com/Omnibus-Type/Archivo) | `static/font/archivo.woff2` | SIL Open Font License 1.1: `LICENSE-archivo` |
+| Corpo 3D, ricavato da [MakeHuman](https://github.com/makehumancommunity/makehuman) | `static/ologramma/corpo.bin` | CC0 1.0 |
+
+Installati a parte, non inclusi qui: [client ufficiale della Personal API](https://github.com/garmin/connect-personal-api-python) (Apache 2.0), Garmin FIT SDK (licenza FIT di Garmin), Flask, Waitress.
+
+Scaricati durante l'uso, non inclusi qui:
+
+- mappe © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), schema [OpenMapTiles](https://openmaptiles.org/), servite da [OpenFreeMap](https://openfreemap.org/);
+- quote da [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+
+I crediti delle mappe devono restare visibili nell'app.

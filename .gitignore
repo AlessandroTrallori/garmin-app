@@ -1,0 +1,15 @@
+.env
+.env.*
+.venv/
+dati/
+__pycache__/
+.pytest_cache/
+_aggiornamenti/
+_*_versione/
+*.db
+*.db-*
+*.fit
+*.gpx
+*.tcx
+*.zip
+.DS_Store

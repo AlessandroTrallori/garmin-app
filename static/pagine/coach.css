@@ -1,0 +1,322 @@
+.p-coach:not(dialog) { display: grid; gap: clamp(52px, 6.4vw, 96px); }
+.p-coach > * { min-width: 0; }
+.p-coach .nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.p-coach h2 .perche, .p-coach h3 .perche, .p-coach p .perche, .p-coach li .perche { margin-left: 8px; vertical-align: 2px; }
+.p-coach a { text-underline-offset: 4px; text-decoration-color: var(--testo-3); }
+.p-coach a:hover { text-decoration-color: var(--accento); }
+
+/* Oggi */
+.p-coach .decisione { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px clamp(36px, 6vw, 96px); align-items: start; }
+.p-coach .quando { color: var(--testo-2); font-size: 17px; margin-bottom: 14px; }
+.p-coach .decisione h1 { font-size: clamp(42px, 6.7vw, 98px); line-height: .96; font-weight: 780; }
+.p-coach .motivi { display: grid; gap: 8px; margin-top: clamp(20px, 2.4vw, 32px); max-width: 54ch; font-size: 17px; }
+.p-coach .motivi p + p { color: var(--testo-2); }
+.p-coach .vai { display: inline-block; margin-top: 20px; font-weight: 560; }
+.p-coach .lato { display: grid; gap: 34px; padding-top: 6px; }
+.p-coach .suggerimento { position: relative; }
+.p-coach .suggerimento .righe { height: 120px; }
+.p-coach .suggerimento .dettaglio { margin: 14px 0 16px; }
+.p-coach .suggerimento dl { display: grid; gap: 8px; margin: 0; }
+.p-coach .suggerimento dl div { display: grid; grid-template-columns: 72px 1fr; }
+.p-coach .suggerimento dt { color: var(--testo-2); }
+.p-coach .suggerimento dd { margin: 0; }
+.p-coach .segnali h2 { font-size: 17px; margin-bottom: 12px; }
+.p-coach .segnali ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+.p-coach .segnali li { display: grid; grid-template-columns: 14px 1fr; gap: 10px; color: var(--testo-2); }
+.p-coach .segnali li.attenzione, .p-coach .segnali li.bene { color: var(--testo); }
+/* Forma e colore: il segno si capisce anche senza distinguere i colori */
+.p-coach .segnali i { width: 10px; height: 10px; margin: 7px 2px; border-radius: 50%; }
+.p-coach .segnali .bene i { background: var(--bene); }
+.p-coach .segnali .neutro i { background: var(--testo-3); }
+.p-coach .segnali .assente i { border: 1.5px solid var(--testo-3); }
+.p-coach .segnali .attenzione i { width: 14px; height: 13px; margin: 5px 0; border-radius: 0; background: var(--attenzione); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+/* Il pentagramma: cinque righe, una per zona */
+.p-coach .righe { --alto: 100%; position: relative; display: flex; align-items: flex-end; background: repeating-linear-gradient(to top, var(--linea) 0 1px, transparent 1px 20%); border-top: 1px solid var(--linea); }
+.p-coach .profilo { display: flex; align-items: flex-end; gap: 2px; height: 100%; min-width: 0; }
+.p-coach .profilo i { flex: 1 1 0; min-width: 2px; height: calc(var(--zona) * 20%); background: var(--colore); border-radius: 3px 3px 0 0; }
+.p-coach .profilo i:hover { filter: brightness(1.25); }
+.p-coach .profilo i.piano { background: color-mix(in srgb, var(--colore) 45%, var(--fondo)); }
+.p-coach .fumetto { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; padding: 7px 11px; border-radius: 9px; font-size: 13px; white-space: nowrap; background: var(--piano-2); border: 1px solid var(--linea); box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
+
+/* La settimana */
+.p-coach .settimana { transition: opacity .2s; scroll-margin-top: var(--sotto-menu, 90px); }
+.p-coach .settimana.attesa { opacity: .55; }
+.p-coach .testa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px 32px; margin-bottom: 26px; }
+.p-coach .testa .titolo { font-size: clamp(27px, 3.3vw, 44px); margin-bottom: 6px; }
+.p-coach .comandi { display: flex; gap: 6px; align-items: center; }
+.p-coach .freccia { width: 40px; height: 40px; border: 0; border-radius: 9px; background: var(--piano-2); font-size: 21px; line-height: 1; cursor: pointer; }
+.p-coach .freccia:hover { background: var(--linea); }
+.p-coach .freccia:disabled { opacity: .35; cursor: default; }
+.p-coach .partitura { position: relative; --etichetta: 86px; --testo-largo: 300px; }
+.p-coach .giorno { display: grid; grid-template-columns: var(--etichetta) minmax(0, 1fr); padding: 13px 0; }
+.p-coach .giorno h3 { font-weight: 500; color: var(--testo-2); align-self: center; font-size: 15px; }
+.p-coach .giorno h3 b { font-size: 24px; font-weight: 720; font-stretch: 84%; color: var(--testo); margin-left: 4px; }
+.p-coach .giorno abbr { text-decoration: none; display: inline-block; width: 30px; }
+.p-coach .giorno.oggi h3 abbr { color: var(--accento); font-weight: 680; }
+.p-coach .giorno.oggi h3 b { color: var(--accento); }
+.p-coach .libero h3 b { color: var(--testo-3); font-weight: 600; }
+.p-coach .voci { display: grid; gap: 14px; min-width: 0; }
+.p-coach .voce { display: grid; grid-template-columns: minmax(0, 1fr) var(--testo-largo); gap: 0 28px; align-items: center; }
+.p-coach .voce .righe { height: 62px; }
+.p-coach .libero .voce .righe { height: 24px; opacity: .55; }
+.p-coach .testo { min-width: 0; line-height: 1.35; }
+.p-coach .nome { font-weight: 620; overflow-wrap: anywhere; }
+.p-coach .punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--colore); margin-right: 8px; }
+.p-coach .nome a { text-decoration: none; }
+.p-coach .nome a:hover { text-decoration: underline; }
+.p-coach .apri { border: 0; background: none; padding: 0; font-weight: 620; text-align: left; cursor: pointer; }
+.p-coach .apri::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px; border: solid var(--testo-3); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); transition: transform .15s; }
+.p-coach .apri[aria-expanded="true"]::after { transform: translateY(3px) rotate(225deg); }
+.p-coach .apri:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* Da fare: contorno e riempimento leggero. Fatto: pieno. */
+.p-coach .voce.proposta .profilo i, .p-coach .voce.in_calendario .profilo i { background: color-mix(in srgb, var(--colore) 84%, var(--fondo)); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--colore) 45%, var(--testo)); }
+.p-coach .voce.saltata .profilo i { background: none; box-shadow: inset 0 0 0 1px var(--testo-3); }
+.p-coach .voce.saltata .apri { color: var(--testo-2); }
+.p-coach .blocco-mano { height: 34%; border: 1.5px dashed var(--colore); border-bottom: 0; border-radius: 6px 6px 0 0; }
+.p-coach .traguardo { width: 100%; height: 100%; background: repeating-conic-gradient(color-mix(in srgb, var(--accento) 85%, transparent) 0 25%, transparent 0 50%) 0 0 / 16px 16px; mask: linear-gradient(90deg, #000, transparent 65%); }
+.p-coach .spiega { grid-column: 1 / -1; display: grid; gap: 8px; justify-items: start; max-width: 72ch; padding: 16px 0 10px; }
+.p-coach .spiega .bottone { margin-top: 6px; }
+.p-coach .righello { display: grid; grid-template-columns: var(--etichetta) minmax(0, 1fr); font-size: 12px; color: var(--testo-2); }
+.p-coach .righello div { position: relative; height: 20px; margin-right: calc(var(--testo-largo) + 28px); }
+.p-coach .righello div span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+.p-coach .righello div span:first-child { transform: none; }
+.p-coach .righello div span.fine { transform: translateX(-100%); }
+.p-coach .sotto { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 32px; margin-top: 24px; }
+.p-coach .legenda { list-style: none; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; font-size: 13px; }
+.p-coach .legenda i { display: inline-block; width: 10px; border-radius: 2px 2px 0 0; margin-right: 7px; }
+.p-coach .azioni { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Volume e ragioni */
+.p-coach .ragioni, .p-coach .coppia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(36px, 6vw, 96px); align-items: start; }
+.p-coach .ragioni h2, .p-coach .coppia h2 { font-size: 24px; margin-bottom: 16px; }
+.p-coach .conto { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.p-coach .conto .numero { font-size: 52px; }
+.p-coach .colonne { list-style: none; padding: 0; margin: 26px 0 12px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(6px, 1.2vw, 16px); }
+.p-coach .colonne li { display: grid; grid-template-rows: auto 130px auto; gap: 7px; text-align: center; font-size: 13px; min-width: 0; }
+.p-coach .colonne li > span:not(.colonna) { white-space: nowrap; }
+.p-coach .colonna { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; border-bottom: 1px solid var(--linea); }
+.p-coach .colonna i { border-radius: 4px 4px 0 0; background: var(--testo-3); min-height: 2px; }
+.p-coach .colonna i + i { border-radius: 0; }
+.p-coach .questa .colonna i { background: var(--accento); }
+.p-coach .colonna i.previsto, .p-coach .questa .colonna i.previsto { background: none; border: 1.5px dashed var(--testo-3); border-bottom: 0; }
+.p-coach .questa .colonna i.previsto { border-color: var(--accento); }
+.p-coach .questa .valore, .p-coach .questa .tenue { color: var(--testo); font-weight: 640; }
+.p-coach .chiave { display: flex; align-items: center; gap: 7px; }
+.p-coach .chiave i { width: 12px; height: 12px; border-radius: 3px; background: var(--testo-3); }
+.p-coach .chiave i.previsto { background: none; border: 1.5px dashed var(--testo-3); margin-left: 12px; }
+.p-coach .motivazioni ul { padding: 0; list-style: none; display: grid; gap: 9px; max-width: 60ch; }
+.p-coach .motivazioni > ul:first-of-type { font-size: 17px; }
+.p-coach .motivazioni h3 { margin: 26px 0 9px; }
+
+/* Gara e scelte */
+.p-coach .conto-gara { display: flex; align-items: baseline; gap: 14px; }
+.p-coach .conto-gara .numerone { font-size: clamp(72px, 9vw, 128px); }
+.p-coach .conto-gara .tenue { font-size: 21px; }
+.p-coach .nome-gara { font-size: 21px; font-weight: 680; font-stretch: 110%; margin: 12px 0 4px; overflow-wrap: anywhere; }
+.p-coach .gara .azioni { margin-top: 20px; }
+.p-coach .gara > .tenue { max-width: 52ch; }
+.p-coach .gara > .bottone { margin-top: 18px; }
+.p-coach .scelte-tue { display: grid; gap: 20px; }
+.p-coach .scelte-tue h2 { margin-bottom: 0; }
+.p-coach .gruppo { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.p-coach .gruppo > .tenue { font-size: 13px; }
+.p-coach .pulsanti { display: flex; flex-wrap: wrap; gap: 6px; }
+.p-coach .pulsanti button { border: 1px solid var(--linea); background: none; color: var(--testo-2); border-radius: 9px; padding: 8px 13px; min-height: 40px; font-weight: 560; cursor: pointer; }
+.p-coach .pulsanti button:hover { background: var(--piano-2); }
+.p-coach .pulsanti button[aria-pressed="true"] { background: var(--testo); border-color: var(--testo); color: var(--fondo); font-weight: 640; }
+.p-coach .due { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.p-coach .due > * { align-content: end; }
+.p-coach .testuale { border: 0; background: none; padding: 0; color: var(--testo); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.p-coach .avvertenza { max-width: 80ch; }
+
+.p-coach.finestra h2 { margin-bottom: 18px; }
+.p-coach.finestra form { display: grid; gap: 14px; }
+.p-coach.finestra .voce-campo { display: grid; gap: 5px; font-size: 13px; color: var(--testo-2); min-width: 0; }
+.p-coach.finestra .campo { font-size: 16px; color: var(--testo); min-width: 0; }
+.p-coach.finestra .errore { border-left: 3px solid var(--male); padding-left: 10px; }
+.p-coach.finestra .azioni { justify-content: flex-end; }
+
+@media (max-width: 899px) {
+  .p-coach .decisione, .p-coach .ragioni, .p-coach .coppia { grid-template-columns: minmax(0, 1fr); }
+  .p-coach .partitura { --etichetta: 58px; --testo-largo: 0px; }
+  .p-coach .giorno { padding: 12px 0; }
+  .p-coach .giorno h3 { align-self: start; display: grid; line-height: 1.15; }
+  .p-coach .giorno h3 b { margin-left: 0; }
+  .p-coach .voce { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .p-coach .voce .testo { order: -1; }
+  .p-coach .voce .righe { height: 50px; }
+  .p-coach .libero { padding: 6px 0; align-items: center; }
+  .p-coach .libero .voce .righe { display: none; }
+  .p-coach .libero h3 { align-self: center; }
+  .p-coach .righello div { margin-right: 0; }
+  .p-coach .comandi { width: 100%; }
+  .p-coach .comandi .bottone { flex: 1; }
+  .p-coach .sotto .azioni { width: 100%; }
+  .p-coach .sotto .primario { flex: 1; text-align: center; }
+}
+@media (max-width: 460px) {
+  .p-coach .due { grid-template-columns: minmax(0, 1fr); }
+  .p-coach .colonne li { font-size: 11.5px; grid-template-rows: auto 110px auto; }
+  .p-coach .suggerimento dl div { grid-template-columns: 64px 1fr; }
+}
+
+/* La conoscenza */
+.p-coach .intervista { display: grid; gap: clamp(26px, 3.4vw, 44px); max-width: 980px; animation: entra-passo .35s cubic-bezier(.2, .8, .3, 1); }
+.p-coach .intervista.indietro { animation-name: torna-passo; }
+@keyframes entra-passo { from { opacity: 0; transform: translateX(28px); } }
+@keyframes torna-passo { from { opacity: 0; transform: translateX(-28px); } }
+.p-coach .tappe { list-style: none; padding: 0; display: flex; gap: 6px; }
+.p-coach .tappe li { height: 4px; flex: 1; max-width: 74px; border-radius: 2px; background: var(--linea); }
+.p-coach .tappe .fatta { background: var(--testo-3); }
+.p-coach .tappe .ora { background: var(--accento); }
+.p-coach .intervista h1 { font-size: clamp(34px, 5.2vw, 68px); line-height: 1; outline: 0; }
+.p-coach .intervista .frase { font-size: 19px; line-height: 1.5; color: var(--testo-2); max-width: 62ch; margin-top: 18px; }
+.p-coach .corpo { display: grid; gap: clamp(26px, 3vw, 38px); }
+.p-coach .domanda { border: 0; padding: 0; min-width: 0; display: grid; gap: 12px; justify-items: start; }
+.p-coach .domanda > * { max-width: 100%; }
+.p-coach .domanda legend { font-size: 19px; font-weight: 640; line-height: 1.35; margin-bottom: 13px; max-width: 62ch; padding: 0; }
+.p-coach .domanda .due, .p-coach .domanda .riga-testo { width: 100%; }
+.p-coach .domanda .due > div { min-width: 0; }
+.p-coach .riga-testo { display: grid; gap: 6px; font-size: 14px; color: var(--testo-2); min-width: 0; }
+.p-coach .riga-testo .campo { font-size: 16px; color: var(--testo); min-height: 44px; min-width: 0; }
+.p-coach .tessere { display: flex; flex-wrap: wrap; gap: 8px; }
+.p-coach .tessere button { border: 1px solid var(--linea); background: none; border-radius: 12px; padding: 12px 16px; min-height: 46px; text-align: left; cursor: pointer; display: grid; gap: 3px; align-content: center; transition: background .15s, border-color .15s; }
+.p-coach .tessere button b { font-weight: 600; }
+.p-coach .tessere button span { color: var(--testo-2); font-size: 14px; line-height: 1.4; }
+.p-coach .tessere button:hover { background: var(--piano); }
+.p-coach .tessere button[aria-pressed="true"] { border-color: var(--accento); background: color-mix(in srgb, var(--accento) 12%, var(--fondo)); }
+.p-coach .tessere button[aria-pressed="true"] b { color: var(--accento); }
+.p-coach .tessere.col-2 { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+.p-coach .tessere.fitte button { padding: 10px 14px; }
+.p-coach .parere { border-left: 3px solid var(--accento); padding-left: 14px; max-width: 66ch; }
+.p-coach .abitudini { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(28px, 5vw, 64px); align-items: start; }
+.p-coach .quadro { display: grid; gap: 14px; }
+.p-coach .numeri { display: flex; flex-wrap: wrap; gap: 14px 30px; }
+.p-coach .numeri div { display: grid; gap: 4px; }
+.p-coach .otto { display: flex; align-items: flex-end; gap: 5px; height: 110px; border-bottom: 1px solid var(--linea); margin-top: 8px; }
+.p-coach .otto i { flex: 1; background: var(--accento); border-radius: 4px 4px 0 0; }
+.p-coach .otto i.zero { background: var(--linea); }
+.p-coach .fette { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.p-coach .giudizio { display: grid; gap: 10px; }
+.p-coach .giudizio ul, .p-coach .discussione { list-style: none; padding: 0; display: grid; gap: 9px; }
+.p-coach .giudizio li { color: var(--testo-2); }
+.p-coach .giudizio ul + h3 { margin-top: 12px; }
+.p-coach .discussione { font-size: 18px; line-height: 1.5; gap: 16px; max-width: 70ch; }
+.p-coach .discussione li { padding-left: 18px; border-left: 3px solid var(--linea); }
+.p-coach .discussione .attenzione { border-color: var(--attenzione); }
+.p-coach .discussione .stop { border-color: var(--male); }
+.p-coach .discussione .onesto { border-color: var(--testo-2); }
+.p-coach .discussione .ok { border-color: var(--accento); }
+.p-coach .promessa { display: grid; gap: 8px; max-width: 70ch; }
+.p-coach .capito { margin: 10px 0 0; }
+.p-coach .capito div { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--piano-2); }
+.p-coach .capito dt { color: var(--testo-2); }
+.p-coach .capito dd { margin: 0; overflow-wrap: anywhere; }
+.p-coach .intervista .azioni { gap: 14px; }
+.p-coach .intervista .azioni .bottone { padding: 12px 20px; }
+.p-coach .intervista .azioni .testuale { color: var(--testo-2); }
+
+/* Parliamone */
+.p-coach .dialogo, .p-coach .strada { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px clamp(36px, 6vw, 96px); align-items: start; }
+.p-coach .dialogo h2, .p-coach .strada h2 { font-size: 24px; margin-bottom: 16px; }
+.p-coach .da-dire { list-style: none; padding: 0; margin: 0 0 16px; }
+.p-coach .da-dire li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--piano-2); }
+.p-coach .da-dire li div { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.p-coach .voce-coach { border-left: 3px solid var(--accento); padding-left: 14px; max-width: 66ch; margin-bottom: 14px; }
+.p-coach .richieste .pulsanti button { text-align: left; color: var(--testo); }
+.p-coach details:not(.approfondisci) > summary { cursor: pointer; color: var(--testo-2); font-weight: 560; padding: 4px 0; }
+.p-coach details:not(.approfondisci) > summary:hover { color: var(--testo); }
+.p-coach .storia ul { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 10px; }
+
+/* La strada */
+.p-coach .meta-grande { font-size: clamp(27px, 3.3vw, 44px); font-weight: 740; font-stretch: 116%; letter-spacing: -.02em; line-height: 1.05; margin-bottom: 8px; }
+.p-coach .fasi { list-style: none; padding: 0; margin: 26px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.p-coach .fasi li { display: grid; gap: 7px; align-content: start; padding-top: 16px; border-top: 3px solid var(--linea); color: var(--testo-2); }
+.p-coach .fasi li b { color: var(--testo); font-size: 17px; }
+.p-coach .fasi .ora { border-color: var(--accento); }
+.p-coach .fasi .fatta { border-color: var(--testo-2); }
+.p-coach .fasi .dopo b { color: var(--testo-2); }
+.p-coach .progresso { height: 6px; border-radius: 3px; background: var(--piano-2); overflow: hidden; margin-top: 6px; }
+.p-coach .progresso i { display: block; height: 100%; background: var(--accento); }
+.p-coach .strada .voce-coach { margin-top: 20px; }
+.p-coach .strada .bottone { margin-top: 16px; }
+.p-coach .progressi table { margin: 14px 0; }
+.p-coach .progressi td { padding-left: 0; vertical-align: top; }
+.p-coach .progressi th { padding-left: 0; }
+.p-coach .progressi td:last-child { font-weight: 640; white-space: nowrap; }
+.p-coach .progressi .meglio { color: var(--accento); }
+
+/* La scheda della seduta */
+.p-coach .scheda-seduta { display: grid; gap: 18px; width: 100%; }
+.p-coach .parti { display: grid; margin: 0; }
+.p-coach .parti > div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid var(--piano-2); }
+.p-coach .parti dt { color: var(--testo-2); }
+.p-coach .parti dd { margin: 0; }
+.p-coach .parti ul { padding: 0; list-style: none; display: grid; gap: 5px; }
+.p-coach .parti .centro dd { font-weight: 600; font-size: 16px; }
+.p-coach .esercizi { list-style: none; padding: 0; display: grid; gap: 10px; }
+.p-coach .parti .centro .esercizi li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; font-size: 15px; color: var(--testo); }
+.p-coach .esercizi .tenue { grid-column: 1 / -1; font-weight: 400; }
+.p-coach .esercizi .dose { font-weight: 700; font-stretch: 86%; }
+.p-coach .quanto-forte { display: flex; flex-wrap: wrap; gap: 14px 34px; }
+.p-coach .quanto-forte div { display: grid; gap: 1px; max-width: 230px; }
+.p-coach .quanto-forte b { font-size: 20px; font-stretch: 84%; font-weight: 700; }
+.p-coach .scheda-seduta details ul { padding-left: 18px; margin: 6px 0; display: grid; gap: 4px; }
+.p-coach .scheda-seduta details p { margin-top: 6px; }
+.p-coach .suggerimento .bottone { margin-top: 2px; }
+.p-coach.finestra.larga { width: min(760px, calc(100vw - 32px)); }
+.p-coach.finestra.larga .scheda-seduta { margin: 18px 0 22px; }
+
+@media (max-width: 899px) {
+  .p-coach .abitudini, .p-coach .dialogo, .p-coach .strada { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .p-coach .tessere.col-2, .p-coach .fasi { grid-template-columns: minmax(0, 1fr); }
+  .p-coach .capito div { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+  .p-coach .capito dt { grid-column: 1 / -1; }
+  .p-coach .parti > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .p-coach .intervista .frase { font-size: 17px; }
+}
+.p-coach .giorno:has(.scheda-seduta) h3 { align-self: start; padding-top: 22px; }
+
+/* Il piano intero: una riga per settimana, una colonna per giorno */
+.p-coach .piano-intero { scroll-margin-top: var(--sotto-menu, 90px); }
+.p-coach .piano-intero .titolo { margin-bottom: 10px; }
+.p-coach .griglia-piano { margin: 24px 0 14px; }
+.p-coach .griglia-piano ol { list-style: none; padding: 0; }
+.p-coach .griglia-piano .capo, .p-coach .griglia-piano li > button { display: grid; grid-template-columns: 150px minmax(0, 1fr) 96px; gap: 0 24px; align-items: center; width: 100%; padding: 0 12px; }
+.p-coach .griglia-piano .capo { font-size: 13px; color: var(--testo-2); padding-bottom: 6px; }
+.p-coach .griglia-piano .capo .giorni { text-align: center; }
+.p-coach .griglia-piano li > button { border: 0; border-top: 1px solid var(--piano-2); background: none; color: inherit; text-align: left; min-height: 56px; cursor: pointer; }
+.p-coach .griglia-piano .fase { display: grid; gap: 2px; padding: 22px 12px 10px; max-width: 68ch; }
+.p-coach .griglia-piano .fase + li > button { border-top-color: var(--linea); }
+.p-coach .piano-intero .partenza { margin-top: 12px; max-width: 68ch; }
+.p-coach .griglia-piano li > button:hover { background: var(--piano); }
+.p-coach .griglia-piano li > button[aria-current="true"] { background: var(--piano-2); }
+.p-coach .griglia-piano .giorni { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.p-coach .griglia-piano li .giorni > span { height: 40px; display: flex; align-items: flex-end; justify-content: center; gap: 3px; border-bottom: 1px solid var(--linea); }
+.p-coach .griglia-piano i { flex: 0 1 26px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--colore) 45%, var(--fondo)); }
+.p-coach .griglia-piano i.dura { background: var(--colore); }
+.p-coach .griglia-piano i.a_mano { background: none; border: 1px dashed var(--colore); border-bottom: 0; }
+.p-coach .griglia-piano .quando, .p-coach .griglia-piano .conto { display: grid; font-size: 14px; }
+.p-coach .griglia-piano .conto { text-align: right; }
+.p-coach .piano-intero .voce-coach { margin: 14px 0 0; }
+.p-coach .griglia-piano .quando b, .p-coach .griglia-piano .conto b { line-height: 1.3; }
+.p-coach .griglia-piano b { font-size: 16px; }
+@media (max-width: 620px) {
+  .p-coach .griglia-piano .capo, .p-coach .griglia-piano li > button { grid-template-columns: 84px minmax(0, 1fr) 62px; gap: 0 10px; padding: 6px 4px; }
+  .p-coach .griglia-piano .giorni { gap: 3px; }
+  .p-coach .griglia-piano .fase { padding: 18px 4px 8px; font-size: 14px; }
+  .p-coach .griglia-piano .quando, .p-coach .griglia-piano .conto { font-size: 12px; }
+  .p-coach .griglia-piano b { font-size: 14px; }
+}
+.p-coach .griglia-piano .quando, .p-coach .griglia-piano .conto { margin: 0; align-content: center; gap: 1px; }
+.p-coach .griglia-piano .quando b { color: var(--testo); }
+
+/* Colloquio: ciò che manca si legge accanto al tasto */
+.p-coach .manca { color: var(--attenzione); font-weight: 600; }
+.p-coach .manca:empty { display: none; }
+.p-coach .facoltativo { display: grid; gap: 14px; }
+.p-coach .facoltativo[open] > summary { margin-bottom: 14px; }
+.p-coach .facoltativo .riga-testo + .riga-testo { margin-top: 14px; }

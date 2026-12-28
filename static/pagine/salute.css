@@ -1,0 +1,191 @@
+.p-salute { display: grid; gap: clamp(28px, 3.6vw, 52px); }
+.p-salute > * { min-width: 0; }
+.p-salute .corpo { display: grid; gap: clamp(40px, 5vw, 76px); }
+.p-salute .corpo > * { min-width: 0; }
+.p-salute a { text-underline-offset: 4px; text-decoration-color: var(--testo-3); }
+.p-salute a:hover { text-decoration-color: var(--accento); }
+.p-salute h2 .perche, .p-salute p .perche { margin-left: 4px; vertical-align: 2px; }
+.p-salute .testa { max-width: 900px; }
+.p-salute .frase { margin-top: 16px; font-size: 17px; max-width: 62ch; }
+.p-salute .tasti { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.p-salute .tasti .bottone[disabled] { opacity: .45; cursor: default; }
+.p-salute ul { list-style: none; padding: 0; }
+.p-salute section > h2 { margin-bottom: 10px; }
+.p-salute .limiti-medici { max-width: 80ch; }
+
+/* Stato con forma e colore: si legge anche senza distinguere i colori */
+.p-salute .segno { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.p-salute .segno.bene { background: var(--bene); }
+.p-salute .segno.migliorabile { width: 13px; height: 12px; border-radius: 0; background: var(--attenzione); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.p-salute .segno.ignoto { border: 1.5px solid var(--testo-3); }
+
+/* In breve */
+.p-salute .apertura { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px clamp(32px, 5vw, 80px); align-items: center; }
+.p-salute .detto .sopra { color: var(--testo-2); font-size: 17px; margin-bottom: 12px; }
+.p-salute .detto h1 { font-size: clamp(36px, 5.2vw, 72px); line-height: 1; }
+.p-salute .quadrante { margin: 0; display: grid; gap: 12px; justify-items: center; }
+.p-salute .quadrante svg { width: 100%; max-width: 460px; }
+.p-salute .quadrante figcaption { max-width: 46ch; text-align: center; }
+.p-salute .quadrante .bordo { fill: none; stroke: var(--linea); }
+.p-salute .quadrante .tacca { stroke: var(--testo-3); }
+.p-salute .quadrante .ora { fill: var(--testo-2); font-size: 14px; }
+.p-salute .quadrante .notte { fill: none; stroke: var(--nuoto); stroke-linecap: round; }
+.p-salute .quadrante .notte:hover, .p-salute .quadrante .seduta:hover { stroke: var(--testo) !important; }
+.p-salute .quadrante .seduta { fill: none; stroke-width: 9; stroke-linecap: round; opacity: .85; }
+.p-salute .quadrante .fascia { fill: var(--testo); font-size: 23px; font-weight: 740; font-stretch: 80%; }
+.p-salute .quadrante .sotto { fill: var(--testo-2); font-size: 13px; }
+.p-salute .aree ul { margin-bottom: 14px; }
+.p-salute .aree li { display: grid; grid-template-columns: 170px 170px minmax(0, 1fr); gap: 4px 20px; padding: 16px 0; border-bottom: 1px solid var(--piano-2); align-items: baseline; }
+.p-salute .aree h3 { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.p-salute .aree .stato { color: var(--testo-2); }
+.p-salute .aree li div { display: grid; gap: 4px; max-width: 70ch; }
+.p-salute .attenzioni { background: var(--piano); border: 1px solid var(--attenzione); border-radius: var(--raggio); padding: 20px 24px; display: grid; gap: 10px; max-width: 86ch; }
+
+/* Abitudini */
+.p-salute .misura-riga { border-bottom: 1px solid var(--piano-2); }
+.p-salute summary { cursor: pointer; list-style: none; }
+.p-salute summary::-webkit-details-marker { display: none; }
+.p-salute .misura-riga summary { display: grid; grid-template-columns: 210px 130px 220px minmax(0, 1fr); gap: 4px 24px; align-items: center; padding: 14px 0; }
+.p-salute .misura-riga summary:hover .nome { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--testo-3); }
+.p-salute .misura-riga .nome { font-weight: 600; }
+.p-salute .misura-riga .valore { font-size: 21px; font-weight: 700; font-stretch: 82%; }
+.p-salute .misura-riga .lettura { color: var(--testo-2); }
+.p-salute .misura-riga .lettura.dura { color: var(--testo); }
+.p-salute .scia { height: 44px; }
+.p-salute .scia svg { width: 100%; height: 44px; display: block; }
+.p-salute .scia .fascia { fill: var(--piano-2); }
+.p-salute .scia .linea { fill: none; stroke: var(--nuoto); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.p-salute .finestre { display: flex; flex-wrap: wrap; gap: 10px 36px; padding: 2px 0 18px; margin: 0; }
+.p-salute dt { color: var(--testo-2); font-size: 13px; }
+.p-salute dd { margin: 0; }
+.p-salute .finestre dd { font-weight: 620; }
+.p-salute .barra-oms { position: relative; height: 26px; margin-top: 18px; background: var(--piano); border-radius: 6px; overflow: hidden; max-width: 900px; }
+.p-salute .barra-oms i { position: absolute; top: 0; bottom: 0; }
+.p-salute .barra-oms .zona { background: var(--linea); }
+.p-salute .barra-oms .mod { left: 0; top: 7px; bottom: 7px; background: var(--z4); border-radius: 3px 0 0 3px; }
+.p-salute .barra-oms .vig { top: 7px; bottom: 7px; background: var(--z5); border-left: 2px solid var(--fondo); border-radius: 0 3px 3px 0; }
+.p-salute .tacche { position: relative; height: 24px; margin-bottom: 8px; max-width: 900px; color: var(--testo-2); font-size: 13px; }
+.p-salute .tacche span { position: absolute; transform: translateX(-50%); }
+.p-salute .tacche span:first-child { transform: none; }
+.p-salute .ritmi { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 30px 48px; margin-top: 20px; }
+.p-salute .ritmo { margin: 0; display: grid; gap: 10px; }
+.p-salute .ritmo figcaption { font-weight: 600; }
+.p-salute .colonne { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; height: 146px; font-size: 13px; }
+.p-salute .colonne div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; }
+.p-salute .colonne i { width: 100%; max-width: 30px; background: var(--nuoto); border-radius: 4px 4px 0 0; }
+.p-salute .domande { display: grid; gap: 22px; }
+.p-salute .domande > h2 { margin-bottom: -12px; }
+.p-salute fieldset { border: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.p-salute legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+
+/* Scoperte */
+.p-salute .scoperta { display: grid; gap: 20px clamp(28px, 4vw, 64px); }
+.p-salute .scoperta.con-grafico { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; }
+.p-salute .scoperta h3 { font-size: 21px; line-height: 1.25; font-weight: 660; text-wrap: balance; max-width: 34ch; }
+.p-salute .scoperta dl { display: grid; gap: 10px; margin: 14px 0 10px; max-width: 64ch; }
+.p-salute .nuvola { height: 300px; }
+.p-salute .gruppo { display: grid; gap: 28px; }
+.p-salute .gruppo > h2 { margin-bottom: -8px; }
+.p-salute .gruppo ul { display: grid; gap: 10px; }
+.p-salute .gruppo li { display: flex; align-items: baseline; gap: 12px; }
+.p-salute .gruppo li .segno { translate: 0 1px; }
+.p-salute .nessuna p { max-width: 64ch; }
+
+/* Opportunità */
+.p-salute .elenco { padding: 0; list-style: none; counter-reset: posto; border-top: 1px solid var(--piano-2); }
+.p-salute .opportunita { border-bottom: 1px solid var(--piano-2); }
+.p-salute .opportunita summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; padding: 22px 0; align-items: baseline; }
+.p-salute .titolo-o { font-size: clamp(20px, 2.1vw, 27px); font-weight: 690; font-stretch: 106%; letter-spacing: -.01em; line-height: 1.15; }
+.p-salute ol.elenco > li { counter-increment: posto; }
+.p-salute ol.elenco .titolo-o::before { content: counter(posto); color: var(--testo-3); margin-right: .55em; font-stretch: 75%; }
+.p-salute summary:hover .titolo-o { color: var(--accento); }
+.p-salute .osserva { grid-column: 1 / -1; max-width: 76ch; }
+.p-salute .opportunita[open] .osserva { display: none; }
+.p-salute .priorita { font-size: 13px; color: var(--testo-2); white-space: nowrap; }
+.p-salute .priorita.alta { color: var(--attenzione); font-weight: 640; }
+.p-salute .dentro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px clamp(28px, 4vw, 64px); padding: 4px 0 34px; }
+.p-salute .da-fare { background: var(--piano); border-radius: var(--raggio); padding: 24px; display: grid; gap: 10px; align-content: start; align-self: start; }
+.p-salute .da-fare .etichetta { color: var(--testo-2); font-size: 13px; }
+.p-salute .da-fare .grande { font-size: 24px; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+.p-salute .grande small { display: block; font-size: 15px; font-weight: 450; color: var(--testo-2); margin-top: 6px; }
+.p-salute .da-fare .bottone { justify-self: start; }
+.p-salute .da-fare .tasti { margin-top: 6px; }
+.p-salute .sospesa { color: var(--attenzione); }
+.p-salute .ragioni { display: grid; gap: 14px; margin: 0; align-content: start; }
+.p-salute .origine { display: block; font-size: 13px; color: var(--testo-2); }
+.p-salute .prove { grid-column: 1 / -1; }
+.p-salute .rimandi { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px; margin-top: 12px; }
+.p-salute .rimandi a { font-weight: 620; }
+.p-salute .rimandi .limite { display: block; color: var(--testo-2); font-size: 14px; margin: 6px 0; }
+.p-salute .solidita { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; color: var(--testo-2); }
+.p-salute .solidita i { width: 14px; height: 5px; border-radius: 2px; background: var(--linea); }
+.p-salute .solidita i:nth-of-type(3) { margin-right: 6px; }
+.p-salute .solidita.consolidata i, .p-salute .solidita.moderata i:nth-of-type(-n+2), .p-salute .solidita.preliminare i:first-of-type { background: var(--testo); }
+
+/* Azioni */
+.p-salute .piano { display: grid; gap: 0; }
+.p-salute .riga-piano { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 44px); gap: 8px; align-items: center; }
+.p-salute .riga-piano.intestazione { color: var(--testo-2); font-size: 13px; text-align: center; padding-bottom: 8px; }
+.p-salute .intestazione .oggi { color: var(--accento); font-weight: 680; }
+.p-salute .azione-p { padding: 22px 0; border-top: 1px solid var(--piano-2); display: grid; gap: 14px; }
+.p-salute .azione-p > p { max-width: 70ch; }
+.p-salute .azione-p .tasti { margin-top: 0; }
+.p-salute .casella { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid transparent; background: var(--piano); cursor: pointer; font-size: 19px; font-weight: 700; flex: none; padding: 0; }
+.p-salute .casella.prevista { border-color: var(--testo-3); }
+.p-salute .casella:hover:not([disabled]) { background: var(--piano-2); }
+.p-salute .casella[disabled] { cursor: default; opacity: .6; }
+.p-salute .casella.fatta { background: var(--accento); border-color: var(--accento); color: var(--su-accento); opacity: 1; }
+.p-salute .casella.fatta:hover:not([disabled]) { background: var(--accento); }
+.p-salute .casella.no::after { content: ""; display: block; width: 10px; height: 2px; margin: auto; background: var(--testo-3); }
+.p-salute .revisione { background: var(--piano); border-radius: var(--raggio); padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; justify-content: space-between; }
+.p-salute .revisione p { max-width: 62ch; }
+
+/* Progressi */
+.p-salute .risultati { display: grid; gap: 48px; }
+.p-salute .risultato { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px clamp(28px, 4vw, 64px); align-items: center; }
+.p-salute .risultato > div:first-child { display: grid; gap: 8px; }
+.p-salute .risultato h3 { font-size: 19px; }
+.p-salute .giudizio { font-size: 26px; line-height: 1.15; font-weight: 720; font-stretch: 106%; }
+.p-salute .prima-dopo { height: 230px; }
+.p-salute .aderenza { display: flex; align-items: center; gap: 14px; }
+.p-salute .settimane { display: inline-flex; gap: 3px; }
+.p-salute .settimane i { width: 9px; height: 28px; background: var(--piano-2); border-radius: 3px; display: flex; align-items: flex-end; overflow: hidden; }
+.p-salute .settimane b { width: 100%; background: var(--accento); }
+.p-salute .togli { justify-self: start; font-size: 13px; }
+.p-salute .comandi { margin: 16px 0; min-width: 0; }
+
+/* Fonti e dati */
+.p-salute .legenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px 40px; margin: 0; }
+.p-salute .schede-fonti { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 40px 56px; }
+.p-salute .schede-fonti article { display: grid; gap: 10px; align-content: start; }
+.p-salute .schede-fonti header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.p-salute .schede-fonti h3 { font-size: 17px; line-height: 1.4; font-weight: 580; }
+.p-salute .citazione { overflow-wrap: anywhere; }
+.p-salute .interruttori { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 30px; }
+.p-salute .tavola { overflow-x: auto; }
+.p-salute .quanti { white-space: nowrap; }
+.p-salute .pieno { display: inline-block; vertical-align: middle; width: 84px; height: 6px; border-radius: 3px; background: var(--piano-2); margin-right: 10px; overflow: hidden; }
+.p-salute .pieno i { display: block; height: 100%; background: var(--nuoto); }
+.p-salute .tavola + p { margin-top: 12px; }
+.p-salute .manca { display: grid; gap: 8px; color: var(--testo-2); max-width: 80ch; }
+
+@media (max-width: 899px) {
+  .p-salute .apertura, .p-salute .scoperta.con-grafico, .p-salute .risultato, .p-salute .dentro { grid-template-columns: minmax(0, 1fr); }
+  .p-salute .aree li { grid-template-columns: minmax(0, 1fr) auto; }
+  .p-salute .aree li div { grid-column: 1 / -1; }
+  .p-salute .misura-riga summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .p-salute .misura-riga .scia, .p-salute .misura-riga .lettura { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .p-salute .riga-piano { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .p-salute .riga-piano > :first-child { grid-column: 1 / -1; }
+  .p-salute .intestazione > :first-child { display: none; }
+  .p-salute .riga-piano .casella { width: 100%; }
+  .p-salute .opportunita summary { grid-template-columns: minmax(0, 1fr); }
+}
+
+.p-salute .piede { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 20px; border-top: 1px solid var(--linea); }
+.p-salute h2.titolo { font-size: clamp(27px, 3vw, 40px); }
+.p-salute .guida { margin-bottom: 18px; max-width: 76ch; }
+.p-salute .consigli .elenco { margin-top: 22px; }
+.p-salute details.prove summary { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--testo-3); }

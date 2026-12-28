@@ -1,0 +1,87 @@
+.p-riepiloghi { display: grid; gap: clamp(24px, 3vw, 42px); }
+.p-riepiloghi .filtri { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.p-riepiloghi .corpo { display: grid; gap: clamp(24px, 2.6vw, 38px); min-width: 0; transition: opacity .15s; }
+.p-riepiloghi .corpo > * { min-width: 0; }
+.p-riepiloghi .corpo.attesa { opacity: .45; }
+
+.p-riepiloghi .testa { display: grid; gap: 28px 64px; align-items: end; }
+.p-riepiloghi .frase { display: grid; gap: 16px; }
+.p-riepiloghi h1 { color: var(--testo-2); }
+.p-riepiloghi h1 .forte { color: var(--testo); }
+.p-riepiloghi .seguito { font-size: 18px; color: var(--testo-2); text-wrap: pretty; }
+.p-riepiloghi strong { color: var(--testo); font-weight: 650; }
+.p-riepiloghi .confronto, .p-riepiloghi .gruppo { display: grid; gap: 14px; }
+.p-riepiloghi .gruppo + .gruppo { margin-top: 8px; }
+.p-riepiloghi .riga-confronto { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; }
+.p-riepiloghi .chi { color: var(--testo-2); font-size: 13px; }
+.p-riepiloghi .quanto { font-weight: 680; }
+.p-riepiloghi .pista { grid-column: 1 / -1; position: relative; height: 12px; }
+.p-riepiloghi .pista i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; min-width: 2px; }
+.p-riepiloghi .pista .ora { background: var(--colore, var(--accento)); }
+.p-riepiloghi .pista .prima { background: var(--testo-3); }
+.p-riepiloghi .pista .resto { background: var(--linea); }
+@media (min-width: 900px) { .p-riepiloghi .testa { grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); } }
+
+.p-riepiloghi .legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--testo-2); font-size: 13px; margin-left: 12px; }
+.p-riepiloghi .scorri, .p-riepiloghi .passi { display: flex; align-items: center; gap: 6px; }
+.p-riepiloghi .arco { margin-right: 6px; }
+.p-riepiloghi .freccia { width: 36px; height: 36px; border: 0; border-radius: 9px; background: var(--piano-2); font-size: 20px; line-height: 1; cursor: pointer; }
+.p-riepiloghi .freccia:hover:not(:disabled) { background: var(--linea); }
+.p-riepiloghi .freccia:disabled { opacity: .35; cursor: default; }
+.p-riepiloghi .barre { cursor: pointer; }
+
+.p-riepiloghi .fumetto-g { font-size: 13px; display: grid; gap: 4px; }
+.p-riepiloghi .fumetto-g .capo { color: var(--testo-2); margin-bottom: 2px; }
+.p-riepiloghi .fumetto-g .voce { display: flex; align-items: center; gap: 8px; }
+.p-riepiloghi .fumetto-g i { width: 12px; height: 3px; border-radius: 2px; }
+.p-riepiloghi .fumetto-g span { color: var(--testo-2); }
+
+.p-riepiloghi .tabella { margin-top: 14px; }
+.p-riepiloghi summary { cursor: pointer; color: var(--testo-2); font-size: 13px; width: fit-content; }
+.p-riepiloghi summary:hover { color: var(--testo); }
+.p-riepiloghi .scorrevole { overflow: auto; max-height: 340px; }
+.p-riepiloghi .tabella .scorrevole { margin-top: 10px; }
+.p-riepiloghi .tabella th { position: sticky; top: 0; background: var(--piano); }
+.p-riepiloghi td, .p-riepiloghi th { white-space: nowrap; }
+.p-riepiloghi td + td, .p-riepiloghi th + th { text-align: right; }
+
+.p-riepiloghi .dettaglio { display: grid; gap: 22px; padding: 0 clamp(0px, 1.8vw, 24px); }
+.p-riepiloghi .capo-periodo { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.p-riepiloghi .capo-periodo h2 { font-size: 26px; }
+.p-riepiloghi .capo-periodo h2::first-letter { text-transform: uppercase; }
+.p-riepiloghi .niente { color: var(--testo-2); padding: 12px 0 20px; }
+.p-riepiloghi .due { display: grid; gap: 32px clamp(32px, 5vw, 80px); }
+.p-riepiloghi .due > * { min-width: 0; }
+@media (min-width: 900px) { .p-riepiloghi .due { grid-template-columns: 1fr 1fr; } }
+.p-riepiloghi .composizione { display: grid; gap: 16px; align-content: start; }
+.p-riepiloghi .composizione :is(th, td):first-child { padding-left: 0; }
+.p-riepiloghi .composizione :is(th, td):last-child { padding-right: 0; }
+.p-riepiloghi .grande .numero { font-size: 46px; }
+.p-riepiloghi .fetta { display: flex; gap: 2px; height: 14px; }
+.p-riepiloghi .fetta i { flex: 0 1 0; min-width: 3px; }
+.p-riepiloghi .fetta i:first-child { border-radius: 4px 0 0 4px; }
+.p-riepiloghi .fetta i:last-child { border-radius: 0 4px 4px 0; }
+.p-riepiloghi .uscite { list-style: none; padding: 0; margin: 8px 0 12px; }
+.p-riepiloghi .uscite a { display: grid; grid-template-columns: 10px 64px 1fr auto; gap: 12px; align-items: center; padding: 9px 10px; margin: 0 -10px; border-radius: 9px; text-decoration: none; }
+.p-riepiloghi .uscite a::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--colore); }
+.p-riepiloghi .uscite a:hover { background: var(--piano); }
+.p-riepiloghi .giorno { color: var(--testo-2); white-space: nowrap; }
+.p-riepiloghi .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-riepiloghi .valore { font-weight: 640; }
+
+.p-riepiloghi .anni { display: grid; gap: 28px; }
+.p-riepiloghi .anni > div { min-width: 0; display: grid; gap: 6px; }
+.p-riepiloghi .anni > div:only-child .grafico { height: 340px; }
+@media (min-width: 900px) { .p-riepiloghi .anni:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; } }
+.p-riepiloghi .annate > p { margin-top: 12px; }
+
+@media (max-width: 760px) {
+  .p-riepiloghi .filtri { flex-direction: column; align-items: flex-start; }
+  .p-riepiloghi .filtri .scelte { max-width: 100%; }
+  .p-riepiloghi .legenda { margin: 0; order: 3; flex-basis: 100%; }
+  .p-riepiloghi .composizione :is(th, td) { padding-inline: 6px; font-size: 13px; }
+  .p-riepiloghi .uscite a { grid-template-columns: 10px 52px 1fr auto; gap: 8px; }
+}
+.p-riepiloghi .poster { display: grid; gap: 4px; margin-top: 40px; padding: 20px 0; border-top: 1px solid var(--linea); text-decoration: none; }
+.p-riepiloghi .poster b { font-size: 21px; font-weight: 680; font-stretch: 110%; }
+.p-riepiloghi .poster:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
