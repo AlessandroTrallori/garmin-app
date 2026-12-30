@@ -26,6 +26,6 @@ if ! curl -fs "http://127.0.0.1:$PORTA/motore.js" >/dev/null; then
 fi
 xcrun simctl boot "$TELEFONO" 2>/dev/null || true  # può essere già acceso
 xcrun simctl bootstatus "$TELEFONO"
-open -a Simulator
+open -a Simulator 2>/dev/null || open -a DeviceHub 2>/dev/null || true  # il nome cambia con la versione di Xcode
 xcrun simctl openurl "$TELEFONO" "http://localhost:$PORTA/"
 echo "Aperta su $TELEFONO: http://localhost:$PORTA/ (per spegnere il server: kill \$(cat $LAVORO/server.pid))"

@@ -148,7 +148,11 @@ def _importa(dati: bytes) -> tuple[int, str, bytes]:
             raise archivio.ErroreApp("Questo file non è una copia di Oltrepasso.")
         cartella.mkdir(parents=True, exist_ok=True)
         (cartella / nome).write_bytes(dati)
+        with archivio.database() as db:
+            vuoto = not db.execute("SELECT EXISTS (SELECT 1 FROM attivita)").fetchone()[0]
         copie.ripristina(nome)
+        if vuoto:  # al primo avvio non c'era niente da mettere da parte
+            (cartella / nome.replace(".zip", "-prima.zip")).unlink(missing_ok=True)
     except archivio.ErroreApp as errore:
         (cartella / nome).unlink(missing_ok=True)
         return 400, testate, json.dumps({"errore": str(errore)}).encode()

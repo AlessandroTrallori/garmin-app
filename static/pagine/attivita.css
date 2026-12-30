@@ -58,6 +58,7 @@
 .p-attivita .spazio { flex: 1; }
 .p-attivita .piede { position: absolute; z-index: 2; inset: auto max(var(--spazio), calc((var(--largo) - var(--larghezza)) / 2 + var(--spazio))) 34px; display: flex; justify-content: space-between; align-items: end; gap: 24px 40px; pointer-events: none; }
 .p-attivita .piede > .angolo { pointer-events: auto; }
+.p-attivita .piede :is(a, button, input, select, summary) { pointer-events: auto; }
 .p-attivita .chi-e h1 { text-shadow: 0 2px 26px var(--fondo); }
 .p-attivita .chi-e p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; color: var(--testo-2); text-shadow: 0 1px 10px var(--fondo); }
 .p-attivita .angolo { display: grid; justify-items: end; gap: 12px; flex: none; max-width: 100%; }
@@ -89,7 +90,7 @@
 .p-attivita .palco.senza .cifre { margin: 0; z-index: 2; }
 .p-attivita .palco.senza .cifra-eroe:first-child .numero { font-size: clamp(76px, 13vw, 168px); line-height: .84; }
 .p-attivita .palco.senza .cifre { align-items: end; }
-.p-attivita .fondale { position: absolute; inset: 0; width: 100%; height: 100%; }
+.p-attivita .fondale { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .p-attivita .cifre { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px 34px; margin: 22px 0 34px; }
 .p-attivita .cifra-eroe { display: grid; gap: 7px; }
