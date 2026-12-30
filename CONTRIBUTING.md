@@ -28,12 +28,23 @@ The last command creates a year of made-up workouts in a temporary folder and op
 
 There is nothing to build: after changing a page, reload the browser. After changing Python, stop with Ctrl+C and start again.
 
+## Two versions
+
+| Branch | What it is | Who changes it |
+|---|---|---|
+| `aperta` (open) | the version everyone can change, with the newest things | anyone: a change goes in by itself when the tests pass |
+| `main` | the stable version, the one people download | the maintainer, who brings over what works from `aperta` |
+
+> Nobody has necessarily read the code in `aperta`. Try it with the made-up data, not with your Garmin key.
+
+Nothing is lost: every change can be undone from the [history](https://github.com/AlessandroTrallori/garmin-app/commits/aperta), and the saved versions stay in [Releases](https://github.com/AlessandroTrallori/garmin-app/releases).
+
 ## Make a change
 
 1. Pick a [task for newcomers](https://github.com/AlessandroTrallori/garmin-app/labels/good%20first%20issue) or any [open issue](https://github.com/AlessandroTrallori/garmin-app/issues), and leave a comment so that two people do not do the same work. For a new feature, open an issue first: it avoids wasted effort.
-2. Work on a branch of your fork. Keep each pull request to one thing.
+2. Start from the `aperta` branch of your fork and work on a new branch. Keep each pull request to one thing.
 3. Run the tests: `.venv/bin/python -m pytest test`. A bug fix should come with a test that failed before it.
-4. Open the pull request. The tests run by themselves on Linux, macOS and Windows. The first time you contribute, they may wait for the maintainer's approval.
+4. Open the pull request **towards `aperta`**, not `main`. The tests run by themselves on Linux, macOS and Windows, and if they pass your change is merged automatically. The first time you contribute, they may wait for the maintainer's approval. Changes to `.github/` and very large ones are always checked by a person.
 
 This is a personal project looked after in spare time, so a reply can take a while. Your contribution is released under the project's [MIT license](LICENSE).
 

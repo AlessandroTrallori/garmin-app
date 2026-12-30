@@ -1,3 +1,5 @@
+<!-- Scegli «aperta» come ramo di arrivo (base). / Choose "aperta" as the base branch. -->
+
 ## Che cosa cambia / What changes
 
 

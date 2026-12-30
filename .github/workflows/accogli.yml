@@ -1,0 +1,31 @@
+name: Accogli
+
+# Le proposte verso il ramo «aperta» entrano da sole quando le prove passano. «main» cambia solo per mano di chi cura il progetto.
+# Questo file gira sempre nella versione di main e non scarica né esegue il codice della proposta.
+on:
+  workflow_run:
+    workflows: [Prove]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: accogli
+
+jobs:
+  accogli:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - run: bash strumenti/accogli.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}

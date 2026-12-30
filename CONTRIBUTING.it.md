@@ -28,12 +28,23 @@ L'ultimo comando crea un anno di allenamenti finti in una cartella temporanea e 
 
 Non c'è niente da compilare: dopo aver cambiato una pagina basta ricaricare il browser. Dopo aver cambiato Python, ferma con Ctrl+C e riavvia.
 
+## Due versioni
+
+| Ramo | Che cos'è | Chi lo cambia |
+|---|---|---|
+| `aperta` | la versione che tutti possono modificare, con le ultime novità | chiunque: una modifica entra da sola quando le prove passano |
+| `main` | la versione stabile, quella che si scarica | chi cura il progetto, che porta qui ciò che funziona in `aperta` |
+
+> Il codice in `aperta` potrebbe non averlo letto nessuno. Provalo con i dati finti, non con la tua chiave Garmin.
+
+Non si perde niente: ogni modifica si può annullare dalla [cronologia](https://github.com/AlessandroTrallori/garmin-app/commits/aperta), e le versioni salvate restano in [Releases](https://github.com/AlessandroTrallori/garmin-app/releases).
+
 ## Fare una modifica
 
 1. Scegli un [compito per chi inizia](https://github.com/AlessandroTrallori/garmin-app/labels/good%20first%20issue) o un'altra [segnalazione aperta](https://github.com/AlessandroTrallori/garmin-app/issues), e lascia un commento, così due persone non fanno lo stesso lavoro. Per una funzione nuova apri prima una segnalazione: evita fatica inutile.
-2. Lavora su un ramo della tua copia. Una cosa sola per ogni proposta (pull request).
+2. Parti dal ramo `aperta` della tua copia e lavora su un ramo nuovo. Una cosa sola per ogni proposta (pull request).
 3. Lancia le prove: `.venv/bin/python -m pytest test`. La correzione di un errore porta con sé una prova che prima falliva.
-4. Apri la pull request. Le prove partono da sole su Linux, macOS e Windows. La prima volta possono aspettare il via di chi cura il progetto.
+4. Apri la pull request **verso `aperta`**, non verso `main`. Le prove partono da sole su Linux, macOS e Windows e, se passano, la modifica entra da sola. La prima volta possono aspettare il via di chi cura il progetto. Le modifiche a `.github/` e quelle molto grandi le guarda sempre una persona.
 
 È un progetto personale, curato nel tempo libero: una risposta può farsi aspettare. Il tuo contributo viene distribuito con la [licenza MIT](LICENSE) del progetto.
 
