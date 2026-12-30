@@ -75,15 +75,15 @@ Serve una chiave **tua**, gratuita: si crea nella [pagina della chiave](https://
 La Personal API di Garmin è in sola lettura, quindi l'app da sola non può mandare niente a Garmin Connect. Passa da [Intervals.icu](https://intervals.icu), un servizio gratuito collegato a Garmin. La prima volta:
 
 1. Crea un account su Intervals.icu.
-2. Nelle sue [impostazioni](https://intervals.icu/settings), alla voce Garmin, accendi **Upload planned workouts** e dai il permesso per gli allenamenti. Attività e salute puoi lasciarle spente.
-3. Nella stessa pagina, in **Developer Settings**, copia la **API Key**.
+2. Nelle sue [impostazioni](https://intervals.icu/settings), scheda **Connessioni**, riquadro Garmin, accendi **Carica allenamenti pianificati** e dai il permesso a Garmin. Attività e benessere puoi lasciarli spenti.
+3. Sempre nelle impostazioni, ma nella prima scheda in alto, scorri in fondo fino a **Developer Settings** e copia la **API Key**.
 4. Nel Coach premi **Manda all'orologio** e incolla la chiave.
 
 Da lì in poi basta **Manda all'orologio**: le sedute vanno nel calendario di Intervals.icu, poi in Garmin Connect e, alla sincronizzazione, sull'orologio. A Garmin arrivano le sedute dei sette giorni seguenti. Se rimandi una seduta si aggiorna, e quelle non più previste vengono tolte. L'app non tocca gli altri eventi del tuo calendario.
 
 La forza passa solo con il cavo. Trovi il cavo nella stessa finestra, in **Preferisci il cavo?**: collega l'orologio, premi **Copia con il cavo**, poi staccalo (se compare come disco, prima espellilo). In alternativa scarica i file e copiali a mano in `GARMIN/NewFiles`.
 
-Tutte e due le vie sono state provate solo con un servizio e un orologio simulati.
+L'invio senza cavo è stato provato con un Garmin vero: le sedute possono metterci qualche minuto. Il cavo è stato provato solo con un orologio simulato.
 
 ## Dove stanno i dati
 

@@ -385,7 +385,7 @@ export async function monta(el, { params, segnale }) {
     const scelte = new Set(r.sedute.filter((s) => (sola ? s.chiave === sola.chiave : s.senza_fili)).map((s) => s.chiave));
     const corpo = (soloAria) => ({ settimana: quale, chiavi: r.sedute.filter((s) => scelte.has(s.chiave) && (!soloAria || s.senza_fili)).map((s) => s.chiave) });
     const nota = (s) => (!s.senza_fili ? tr("solo con il cavo: gli esercizi non passano senza fili") : r.inviate[s.chiave] ? tr`Garmin non l'ha accettata: ${r.inviate[s.chiave]}` : s.chiave in r.inviate ? tr("già mandata, si aggiorna") : s.presto ? tr("arriva all'orologio quando mancano meno di sette giorni") : null);
-    const manca = { da_collegare: tr("Intervals.icu non è ancora collegato a Garmin: nelle sue impostazioni collega Garmin Connect e permetti gli allenamenti."), da_accendere: tr("Nelle impostazioni di Intervals.icu, alla voce Garmin, accendi «Upload planned workouts»: senza, le sedute si fermano lì."), ignoto: r.errore }[r.garmin];
+    const manca = { da_collegare: tr("Intervals.icu non è ancora collegato a Garmin: nelle sue impostazioni collega Garmin Connect e permetti gli allenamenti."), da_accendere: tr("Nelle impostazioni di Intervals.icu, scheda Connessioni, riquadro Garmin, accendi «Carica allenamenti pianificati»: senza, le sedute si fermano lì."), ignoto: r.errore }[r.garmin];
     const stato = h("p.orologio", { role: "status", class: manca ? null : "collegato" }, manca ?? tr("Collegato a Garmin, senza cavo."), manca && r.garmin !== "ignoto" && [" ", h("a", { href: "https://intervals.icu/settings", target: "_blank", rel: "noopener" }, tr("Apri le impostazioni"))]);
     const f = finestra(tr("Manda all'orologio"), [
       h("div.da-mandare", r.sedute.map((s) => h("label.spunta", h("input", { type: "checkbox", checked: scelte.has(s.chiave), onchange: (e) => { if (e.target.checked) scelte.add(s.chiave); else scelte.delete(s.chiave); cavo.cambia(); } }),
@@ -395,7 +395,7 @@ export async function monta(el, { params, segnale }) {
       const x = corpo(true);
       if (!x.chiavi.length) throw new Error(scelte.size ? tr("La forza passa solo con il cavo: scegli anche un'altra seduta.") : tr("Scegli almeno una seduta."));
       const { mandate, garmin } = await api("coach/orologio", { metodo: "POST", dati: x });
-      const fine = garmin === "pronto" ? tr("Apri Garmin Connect sul telefono per sincronizzare: le trovi sull'orologio nel giorno giusto.") : tr("Sono su Intervals.icu, ma non ancora sull'orologio: manca il collegamento con Garmin.");
+      const fine = garmin === "pronto" ? tr("Tra qualche minuto apri Garmin Connect sul telefono e sincronizza: le trovi sull'orologio nel giorno giusto.") : tr("Sono su Intervals.icu, ma non ancora sull'orologio: manca il collegamento con Garmin.");
       avviso(`${mandate === 1 ? tr("Seduta mandata.") : tr`${mandate} sedute mandate.`} ${fine}`, 15000);
     });
     const cavo = conIlCavo(f, () => corpo(false));
@@ -412,8 +412,8 @@ export async function monta(el, { params, segnale }) {
       h("p", tr("Garmin accetta allenamenti solo da servizi autorizzati. Intervals.icu lo è ed è gratuito: riceve le sedute dall'app e le passa al tuo Garmin. Si fa una volta sola.")),
       h("ol.passi-orologio",
         h("li", tr("Crea un account su "), fuori("https://intervals.icu", "Intervals.icu"), "."),
-        h("li", tr("Nelle sue "), fuori("https://intervals.icu/settings", tr("impostazioni")), tr(", alla voce Garmin, accendi «Upload planned workouts» e dai il permesso a Garmin. Serve solo quello per gli allenamenti: attività e salute puoi lasciarle spente.")),
-        h("li", tr("Nella stessa pagina, in fondo, trovi «Developer Settings»: copia la «API Key» e incollala qui."), h("label.voce-campo", h("span", tr("Chiave di Intervals.icu")), chiave))),
+        h("li", tr("Nelle sue "), fuori("https://intervals.icu/settings", tr("impostazioni")), tr(", scheda Connessioni, riquadro Garmin, accendi «Carica allenamenti pianificati» e dai il permesso a Garmin. Serve solo quello: attività e benessere puoi lasciarli spenti.")),
+        h("li", tr("Sempre nelle impostazioni, ma nella prima scheda in alto, scorri in fondo fino a «Developer Settings»: copia la «API Key» e incollala qui."), h("label.voce-campo", h("span", tr("Chiave di Intervals.icu")), chiave))),
       h("p.tenue.piccolo", tr("A Intervals.icu l'app manda solo le sedute che scegli: giorno, titolo, durate e limiti di battito, con la frequenza di soglia se lì manca. La chiave resta su questo computer."))],
     tr("Collega"), async () => {
       if (!chiave.value.trim()) { chiave.focus(); throw new Error(tr("Incolla prima la chiave.")); }

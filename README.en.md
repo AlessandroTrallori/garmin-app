@@ -75,15 +75,15 @@ You need **your own** free key: create it on Garmin Connect's [key page](https:/
 Garmin's Personal API is read-only, so the app alone cannot send anything to Garmin Connect. It goes through [Intervals.icu](https://intervals.icu), a free service connected to Garmin. The first time:
 
 1. Create an Intervals.icu account.
-2. In its [settings](https://intervals.icu/settings), under Garmin, turn on **Upload planned workouts** and give permission for workouts. You can leave activities and health off.
-3. On the same page, in **Developer Settings**, copy the **API Key**.
+2. In its [settings](https://intervals.icu/settings), **Connections** tab, Garmin box, turn on **Upload planned workouts** and give Garmin permission. You can leave activities and wellness off.
+3. Still in the settings, but in the first tab at the top, scroll down to **Developer Settings** and copy the **API Key**.
 4. In Coach, press **Send to the watch** and paste the key.
 
 From then on, **Send to the watch** is all you need: sessions go to your Intervals.icu calendar, then to Garmin Connect and, at the next sync, to the watch. Garmin receives the sessions of the next seven days. Sending a session again updates it, and those no longer planned are removed. The app does not touch the other events in your calendar.
 
 Strength only goes over the cable. You will find the cable in the same window, under **Prefer the cable?**: connect the watch, press **Copy with the cable**, then unplug it (if it appears as a disk, eject it first). Or download the files and copy them by hand into `GARMIN/NewFiles`.
 
-Both ways have only been tested with a simulated service and a simulated watch.
+Sending without a cable has been tested with a real Garmin: sessions can take a few minutes to arrive. The cable has only been tested with a simulated watch.
 
 ## Where your data stays
 
