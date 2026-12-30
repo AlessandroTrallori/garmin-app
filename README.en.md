@@ -19,7 +19,7 @@ The app is available in English and Italian.
 ## What it does
 
 - **Today and Coach:** what to do today, and a weekly plan based on what you actually do.
-- **From coach to watch:** sessions become guided workouts on your Garmin, over the cable.
+- **From coach to watch:** sessions become guided workouts on your Garmin, no cable needed.
 - **Activities:** filters, map, charts, splits, and a head-to-head between two activities.
 - **Progress:** summaries, records, heart rate zones, training load (CTL, ATL, TSB), race predictions, efficiency.
 - **Body and health:** sleep, HRV, resting heart rate, habits, and an estimate of your most used muscles.
@@ -72,15 +72,18 @@ You need **your own** free key: create it on Garmin Connect's [key page](https:/
 
 ## Workouts on your watch
 
-Garmin's Personal API is read-only, so the app cannot send anything to Garmin Connect. It uses the cable instead:
+Garmin's Personal API is read-only, so the app alone cannot send anything to Garmin Connect. It goes through [Intervals.icu](https://intervals.icu), a free service connected to Garmin. The first time:
 
-1. In Coach, press **Send to the watch** and choose the sessions.
-2. Connect the watch to the computer and unlock it. The app spots it, even when the Mac does not show it in Finder.
-3. Press **Send**, unplug the cable (if the watch appears as a disk, eject it first) and find the session on the watch, under Training, Workouts.
+1. Create an Intervals.icu account.
+2. In its [settings](https://intervals.icu/settings), under Garmin, turn on **Upload planned workouts** and give permission for workouts. You can leave activities and health off.
+3. On the same page, in **Developer Settings**, copy the **API Key**.
+4. In Coach, press **Send to the watch** and paste the key.
 
-The watch guides you through warm-up, intervals and recoveries, with heart rate limits where they help. The app only adds files: it does not read, replace or delete anything. Sessions do not appear in the Garmin Connect calendar. If the watch is not recognised, you can download the files and copy them by hand into `GARMIN/NewFiles`.
+From then on, **Send to the watch** is all you need: sessions go to your Intervals.icu calendar, then to Garmin Connect and, at the next sync, to the watch. Garmin receives the sessions of the next seven days. Sending a session again updates it, and those no longer planned are removed. The app does not touch the other events in your calendar.
 
-The connection to watches that a Mac does not show in Finder (MTP) has only been tested with a simulated watch.
+Strength only goes over the cable. You will find the cable in the same window, under **Prefer the cable?**: connect the watch, press **Copy with the cable**, then unplug it (if it appears as a disk, eject it first). Or download the files and copy them by hand into `GARMIN/NewFiles`.
+
+Both ways have only been tested with a simulated service and a simulated watch.
 
 ## Where your data stays
 
@@ -90,6 +93,7 @@ The app only contacts:
 
 - **Garmin**, to download your data;
 - **OpenFreeMap** and **Terrain Tiles on Amazon**, to draw maps and look for routes. Like any website, they receive your network address and which map tiles are needed, so they can tell the area. They do not receive your tracks.
+- **Intervals.icu**, only if you connect it: it receives the day, title, durations and heart rate limits of the sessions you send, plus your threshold heart rate if it is missing there.
 
 ## Limits
 

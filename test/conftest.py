@@ -18,6 +18,7 @@ def cliente(tmp_path, monkeypatch):
     from test_coach import LUN, ZONE
     monkeypatch.setattr(archivio, "DATI", tmp_path)
     monkeypatch.setattr(archivio, "FILE_DB", tmp_path / "garmin.db")
+    monkeypatch.setattr(archivio, "FILE_ENV", tmp_path / ".env")
     monkeypatch.setattr(api_analisi, "oggi", lambda: LUN)
     monkeypatch.setattr(api_previsioni, "oggi", lambda: LUN)
     monkeypatch.setattr(api_analisi, "ATTESA_CALCOLI", 30)

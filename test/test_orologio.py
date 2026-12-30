@@ -278,11 +278,10 @@ def test_errori_del_cavo_in_parole_semplici(monkeypatch, occupato, atteso):
 
 # --- Le pagine ---
 
-def test_dal_coach_all_orologio(cliente, disco):
-    elenco = cliente.get("/api/coach/orologio").get_json()
-    assert elenco["orologio"] == "Orologio di prova" and elenco["sedute"]
-    chiavi = [s["chiave"] for s in elenco["sedute"]]
-    assert cliente.post("/api/coach/orologio", json={"chiavi": chiavi}).get_json() == {"mandate": len(chiavi)}
+def test_dal_coach_all_orologio_con_il_cavo(cliente, disco):
+    assert cliente.get("/api/coach/orologio/cavo").get_json() == {"orologio": "Orologio di prova"}
+    chiavi = [s["chiave"] for s in cliente.get("/api/coach/orologio").get_json()["sedute"]]
+    assert chiavi and cliente.post("/api/coach/orologio/cavo", json={"chiavi": chiavi}).get_json() == {"mandate": len(chiavi)}
     arrivati = sorted((disco / "NewFiles").iterdir())
     assert len(arrivati) == len(chiavi)
     for f in arrivati:
@@ -298,5 +297,5 @@ def test_scarica_uno_o_piu_file(cliente, disco):
 
 @pytest.mark.parametrize("corpo", [{}, {"chiavi": []}, {"chiavi": ["2020-01-01.facile"]}, {"chiavi": [3]}])
 def test_richieste_sbagliate(cliente, disco, corpo):
-    assert cliente.post("/api/coach/orologio", json=corpo).status_code == 400
+    assert cliente.post("/api/coach/orologio/cavo", json=corpo).status_code == 400
     assert not (disco / "NewFiles").exists()

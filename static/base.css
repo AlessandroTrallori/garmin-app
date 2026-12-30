@@ -111,6 +111,7 @@ main { max-width: var(--larghezza); margin: 0 auto; padding: clamp(20px, 3vw, 44
 
 .bottone { border: 1px solid var(--linea); background: transparent; border-radius: 9px; padding: 8px 14px; font-weight: 560; cursor: pointer; text-decoration: none; display: inline-block; }
 .bottone:hover { background: var(--piano-2); }
+.testuale { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .bottone.primario { background: var(--accento); border-color: var(--accento); color: var(--su-accento); font-weight: 650; }
 .scelte { display: inline-flex; gap: 2px; background: var(--piano-2); border-radius: 10px; padding: 3px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .scelte button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; color: var(--testo-2); cursor: pointer; font-weight: 540; white-space: nowrap; }
@@ -163,7 +164,10 @@ dialog dd { margin: 0; white-space: pre-line; }
 .finestra-coach .da-mandare b { display: block; font-weight: 620; }
 .finestra-coach .orologio { border-left: 3px solid var(--linea); padding-left: 12px; color: var(--testo-2); }
 .finestra-coach .orologio.collegato { border-color: var(--bene); color: var(--testo); font-weight: 620; }
-.finestra-coach details p { margin-top: 8px; }
+.finestra-coach details p, .finestra-coach details .azioni { margin-top: 10px; }
+.finestra-coach .cavo .azioni { align-items: center; gap: 16px; }
+.finestra-coach .passi-orologio { display: grid; gap: 14px; padding-left: 22px; }
+.finestra-coach .passi-orologio .voce-campo { display: grid; gap: 6px; margin-top: 10px; }
 .finestra-coach .dove { display: grid; gap: 6px; font-size: 14px; color: var(--testo-2); }
 .finestra-coach .dove .campo { font-size: 15px; color: var(--testo); }
 .finestra-coach .avviso-dolore { border-left: 3px solid var(--attenzione); padding-left: 12px; }

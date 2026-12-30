@@ -1810,5 +1810,15 @@
  "corsa lenta": "slow run",
  "Non vedo l'orologio. Collegalo al computer con il suo cavo e riprova.": "I can't see the watch. Connect it to the computer with its cable and try again.",
  "Un altro programma sta usando l'orologio. Chiudi Garmin Express o OpenMTP, stacca e riattacca il cavo, poi riprova.": "Another program is using the watch. Close Garmin Express or OpenMTP, unplug the cable and plug it back in, then try again.",
- "La copia si è fermata: {} su {} sono già sull'orologio. Stacca e riattacca il cavo, poi manda solo le altre.": "Copying stopped: {0} of {1} are already on the watch. Unplug the cable and plug it back in, then send only the others."
+ "La copia si è fermata: {} su {} sono già sull'orologio. Stacca e riattacca il cavo, poi manda solo le altre.": "Copying stopped: {0} of {1} are already on the watch. Unplug the cable and plug it back in, then send only the others.",
+ "Prima collega Intervals.icu.": "Connect Intervals.icu first.",
+ "Intervals.icu non accetta la chiave. Copiala di nuovo dalle sue impostazioni.": "Intervals.icu does not accept the key. Copy it again from its settings.",
+ "Intervals.icu chiede di aspettare un po'. Riprova tra qualche minuto.": "Intervals.icu asks you to wait a little. Try again in a few minutes.",
+ "Intervals.icu ha risposto con un errore ({}). Riprova più tardi.": "Intervals.icu answered with an error ({0}). Try again later.",
+ "La chiave è vuota o contiene spazi. Copiala di nuovo da Intervals.icu.": "The key is empty or contains spaces. Copy it again from Intervals.icu.",
+ "Intervals.icu non ha letto bene {}: per non mandarti un allenamento sbagliato non è partita.": "Intervals.icu did not read {0} correctly: it was not sent, so you don't get a wrong workout.",
+ "Non riesco a raggiungere Intervals.icu. Controlla la connessione e riprova.": "I can't reach Intervals.icu. Check your connection and try again.",
+ "Intervals.icu ha risposto in un modo che non capisco. Riprova più tardi.": "Intervals.icu answered in a way I don't understand. Try again later.",
+ "allunghi, ripartendo con calma": "strides, restarting calmly",
+ "pedalata più rapida, stesso sforzo": "faster pedalling, same effort"
 }

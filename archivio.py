@@ -106,22 +106,36 @@ def salva_profilo(chiave: str, dati: object) -> None:
         )
 
 
-def leggi_chiave() -> str | None:
+def leggi_segreto(cercato: str) -> str | None:
+    """Un valore del file .env."""
     if not FILE_ENV.exists():
         return None
     for riga in FILE_ENV.read_text(encoding="utf-8").splitlines():
         nome, separatore, valore = riga.partition("=")
-        if separatore and nome.strip() == NOME_CHIAVE:
+        if separatore and nome.strip() == cercato:
             return valore.strip().strip("\"'") or None
     return None
 
 
+def salva_segreto(cercato: str, valore: str | None) -> None:
+    """Scrive (o con None toglie) un valore nel file .env, leggibile solo dall'utente del computer. Le altre righe restano."""
+    righe = FILE_ENV.read_text(encoding="utf-8").splitlines() if FILE_ENV.exists() else []
+    righe = [r for r in righe if r.partition("=")[0].strip() != cercato] + ([f"{cercato}={valore}"] if valore else [])
+    # Si scrive accanto e si scambia: se qualcosa va storto a metà, la chiave Garmin non va persa.
+    nuovo = FILE_ENV.with_name(FILE_ENV.name + ".nuovo")
+    nuovo.unlink(missing_ok=True)
+    descrittore = os.open(nuovo, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descrittore, "w", encoding="utf-8") as file:
+        file.write("".join(f"{r}\n" for r in righe))
+    nuovo.replace(FILE_ENV)
+
+
+def leggi_chiave() -> str | None:
+    return leggi_segreto(NOME_CHIAVE)
+
+
 def salva_chiave(chiave: str) -> None:
-    """Scrive la chiave nel file .env, leggibile solo dall'utente del computer."""
     chiave = chiave.strip()
     if not chiave or any(c.isspace() for c in chiave):
         raise ErroreApp("La chiave è vuota o contiene spazi. Copiala di nuovo da Garmin.")
-    descrittore = os.open(FILE_ENV, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(descrittore, "w", encoding="utf-8") as file:
-        file.write(f"{NOME_CHIAVE}={chiave}\n")
-    FILE_ENV.chmod(0o600)
+    salva_segreto(NOME_CHIAVE, chiave)

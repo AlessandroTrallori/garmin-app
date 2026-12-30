@@ -22,6 +22,7 @@ import orologio
 import previsioni
 import programma
 import sedute
+import senza_fili
 from analisi import numero
 from api_analisi import _corpo, _data, storico
 from archivio import ErroreApp
@@ -552,38 +553,72 @@ def ripristina():
 
 # --- L'orologio --------------------------------------------------------------------------------
 
-def _da_mandare(settimana: object) -> tuple[list[dict], dict]:
-    """Le sedute ancora da fare di quella settimana che hanno dei passi, con la scheda; e le zone per sport."""
+def _da_mandare(settimana: object) -> tuple[list[dict], dict, dict]:
+    """Le sedute ancora da fare di quella settimana che hanno dei passi, con la scheda; il piano; i dati."""
     s = storico()
     with archivio.database() as db:
         d = _dati(db, s)
     p = _con_schede(coach.piano(d, _lunedi(settimana, d)), d, s)
     a = d["oggi"].isoformat()
-    return [x for x in p["sedute"] if x["stato"] in ("proposta", "in_calendario") and x["data"] >= a and orologio.passi(x, p["zone"].get(x["sport"]))], p["zone"]
+    return [x for x in p["sedute"] if x["stato"] in ("proposta", "in_calendario") and x["data"] >= a and orologio.passi(x, p["zone"].get(x["sport"]))], p, d
 
 
-def _file(settimana: object, chiavi: object) -> dict[str, bytes]:
+def _scelte(chiavi: object, pronte: list[dict]) -> list[dict]:
     if not isinstance(chiavi, list) or not chiavi or len(chiavi) > 50 or any(not isinstance(k, str) for k in chiavi):
         raise ErroreApp(tr("Scegli almeno una seduta."))
-    pronte, zone = _da_mandare(settimana)
     scelte = [x for x in pronte if x["chiave"] in chiavi]
     if len(scelte) != len(set(chiavi)):
         raise ErroreApp(tr("Nel frattempo la settimana è cambiata. Chiudi, guarda le sedute e riprova."))
-    return {orologio.nome_file(x): orologio.file_fit(x, zone.get(x["sport"])) for x in scelte}
+    return scelte
+
+
+def _file(settimana: object, chiavi: object) -> dict[str, bytes]:
+    pronte, p, _ = _da_mandare(settimana)
+    return {orologio.nome_file(x): orologio.file_fit(x, p["zone"].get(x["sport"])) for x in _scelte(chiavi, pronte)}
 
 
 @api.get("/coach/orologio")
 def guarda_orologio():
-    """L'orologio collegato, se c'è, e le sedute che si possono mandare. Con `solo_orologio` non ricalcola la settimana."""
-    nome = orologio.collegato()
-    if request.args.get("solo_orologio"):
-        return jsonify(orologio=nome)
-    pronte, _ = _da_mandare(request.args.get("settimana"))
-    return jsonify(orologio=nome, sedute=[{k: x[k] for k in ("chiave", "data", "titolo", "sport", "durata_s")} for x in pronte])
+    """Le sedute che si possono mandare e a che punto è il collegamento senza fili."""
+    pronte, _, d = _da_mandare(request.args.get("settimana"))
+    try:
+        fili = {**senza_fili.stato(d["oggi"]), "errore": None}
+    except ErroreApp as e:  # senza rete la finestra si apre lo stesso
+        fili = {"garmin": "ignoto", "inviate": {}, "errore": str(e)}
+    limite = (d["oggi"] + timedelta(days=senza_fili.GIORNI_AVANTI)).isoformat()
+    return jsonify(**fili, sedute=[{**{k: x[k] for k in ("chiave", "data", "titolo", "sport", "durata_s")}, "senza_fili": x["sport"] in senza_fili.tipi_intervals, "presto": x["data"] >= limite} for x in pronte])
 
 
 @api.post("/coach/orologio")
 def manda_all_orologio():
+    """Senza fili, attraverso Intervals.icu."""
+    c = _corpo()
+    pronte, p, d = _da_mandare(c.get("settimana"))
+    scelte = _scelte(c.get("chiavi"), [x for x in pronte if x["sport"] in senza_fili.tipi_intervals])
+    da = max(d["oggi"], date.fromisoformat(p["settimana"]["inizio"]))
+    soglie = {k: (v or {}).get("fc") for k, v in d["soglie"].items()}
+    # Una seduta già svolta oggi resta: è nel piano, anche se non è più da mandare.
+    return jsonify(senza_fili.manda(scelte, {x["chiave"] for x in p["sedute"]}, p["zone"], soglie, da, date.fromisoformat(p["settimana"]["fine"])))
+
+
+@api.put("/coach/orologio/chiave")
+def collega_senza_fili():
+    return jsonify(garmin=senza_fili.collega(str(_corpo().get("chiave", ""))))
+
+
+@api.delete("/coach/orologio/chiave")
+def scollega_senza_fili():
+    senza_fili.scollega()
+    return jsonify(ok=True)
+
+
+@api.get("/coach/orologio/cavo")
+def guarda_cavo():
+    return jsonify(orologio=orologio.collegato())
+
+
+@api.post("/coach/orologio/cavo")
+def manda_con_il_cavo():
     c = _corpo()
     file = _file(c.get("settimana"), c.get("chiavi"))
     orologio.copia(file)

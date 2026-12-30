@@ -17,7 +17,7 @@ Un'app personale e gratuita per guardare i propri allenamenti e il proprio recup
 ## Che cosa fa
 
 - **Oggi e Coach:** che cosa fare oggi e un piano settimanale che parte da ciò che fai davvero.
-- **Dal coach all'orologio:** le sedute diventano allenamenti guidati sul tuo Garmin, con il cavo.
+- **Dal coach all'orologio:** le sedute diventano allenamenti guidati sul tuo Garmin, senza cavo.
 - **Attività:** elenco con filtri, mappa, grafici, parziali e confronto tra due uscite.
 - **Progressi:** riepiloghi, record, zone di battito, carico (CTL, ATL, TSB), previsioni di gara, efficienza.
 - **Corpo e salute:** sonno, HRV, battito a riposo, abitudini, stima dei muscoli più usati.
@@ -72,15 +72,18 @@ Serve una chiave **tua**, gratuita: si crea nella [pagina della chiave](https://
 
 ## Gli allenamenti sull'orologio
 
-La Personal API di Garmin è in sola lettura, quindi l'app non può mandare niente a Garmin Connect. Usa il cavo:
+La Personal API di Garmin è in sola lettura, quindi l'app da sola non può mandare niente a Garmin Connect. Passa da [Intervals.icu](https://intervals.icu), un servizio gratuito collegato a Garmin. La prima volta:
 
-1. Nel Coach premi **Manda all'orologio** e scegli le sedute.
-2. Collega l'orologio al computer e sbloccalo. L'app lo riconosce, anche quando il Mac non lo mostra nel Finder.
-3. Premi **Manda**, stacca il cavo (se l'orologio compare come disco, prima espellilo) e cerca la seduta sull'orologio, in Allenamento, Allenamenti.
+1. Crea un account su Intervals.icu.
+2. Nelle sue [impostazioni](https://intervals.icu/settings), alla voce Garmin, accendi **Upload planned workouts** e dai il permesso per gli allenamenti. Attività e salute puoi lasciarle spente.
+3. Nella stessa pagina, in **Developer Settings**, copia la **API Key**.
+4. Nel Coach premi **Manda all'orologio** e incolla la chiave.
 
-L'orologio guida riscaldamento, ripetute e recuperi, con i limiti di battito dove servono. L'app aggiunge file e basta: non legge, non sostituisce e non cancella niente. Le sedute non compaiono nel calendario di Garmin Connect. Se l'orologio non viene riconosciuto, i file si possono scaricare e copiare a mano in `GARMIN/NewFiles`.
+Da lì in poi basta **Manda all'orologio**: le sedute vanno nel calendario di Intervals.icu, poi in Garmin Connect e, alla sincronizzazione, sull'orologio. A Garmin arrivano le sedute dei sette giorni seguenti. Se rimandi una seduta si aggiorna, e quelle non più previste vengono tolte. L'app non tocca gli altri eventi del tuo calendario.
 
-Il collegamento con gli orologi che il Mac non mostra nel Finder (MTP) è stato provato solo con un orologio simulato.
+La forza passa solo con il cavo. Trovi il cavo nella stessa finestra, in **Preferisci il cavo?**: collega l'orologio, premi **Copia con il cavo**, poi staccalo (se compare come disco, prima espellilo). In alternativa scarica i file e copiali a mano in `GARMIN/NewFiles`.
+
+Tutte e due le vie sono state provate solo con un servizio e un orologio simulati.
 
 ## Dove stanno i dati
 
@@ -89,7 +92,8 @@ La chiave sta nel file `.env`, gli allenamenti nella cartella `dati/`, entrambi 
 L'app contatta solo:
 
 - **Garmin**, per scaricare i tuoi dati;
-- **OpenFreeMap** e **Terrain Tiles su Amazon**, per disegnare le mappe e cercare percorsi. Ricevono, come ogni sito, il tuo indirizzo di rete e quali riquadri di mappa servono, quindi la zona. Non ricevono i tracciati.
+- **OpenFreeMap** e **Terrain Tiles su Amazon**, per disegnare le mappe e cercare percorsi. Ricevono, come ogni sito, il tuo indirizzo di rete e quali riquadri di mappa servono, quindi la zona. Non ricevono i tracciati;
+- **Intervals.icu**, solo se lo colleghi: riceve giorno, titolo, durate e limiti di battito delle sedute che mandi, con la frequenza di soglia se lì manca.
 
 ## Limiti
 

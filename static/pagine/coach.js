@@ -375,32 +375,78 @@ export async function monta(el, { params, segnale }) {
 
   const mandabile = (s) => ["proposta", "in_calendario"].includes(s.stato) && s.data >= isoGiorno(new Date()) && (s.struttura.length > 0 || s.tipo === "forza");
 
-  /** Le sedute da mandare e l'orologio, che si può attaccare anche a finestra aperta. Senza `sola` sono scelte tutte. */
+  /** Senza fili attraverso Intervals.icu; il cavo resta come riserva, chiuso in fondo. Senza `sola` sono scelte tutte. */
   async function apriOrologio(sola) {
     const quale = sola ? isoGiorno(lunedi(comeData(sola.data))) : dati.settimana.inizio;
     let r;
     try { r = await api(`coach/orologio?settimana=${quale}`, { segnale }); } catch (errore) { if (errore.name !== "AbortError") avviso(errore.message); return; }
     if (!r.sedute.length) return avviso(tr("In questa settimana non ci sono sedute da mandare."));
-    const scelte = new Set(r.sedute.filter((s) => !sola || s.chiave === sola.chiave).map((s) => s.chiave));
-    const stato = h("p.orologio", { role: "status" }), scarica = h("a", { download: "" }, tr("Scarica i file"));
-    const segna = (nome) => { stato.classList.toggle("collegato", !!nome); stato.textContent = nome ? tr`Orologio collegato: ${nome}.` : tr("Collega l'orologio al computer con il suo cavo e sbloccalo. Lo riconosco da solo."); };
-    const collega = () => { scarica.href = `/api/coach/orologio/file?settimana=${quale}${[...scelte].map((k) => `&chiave=${encodeURIComponent(k)}`).join("")}`; scarica.parentElement.hidden = !scelte.size; };
-    const amano = h("details", h("summary", tr("L'orologio non viene riconosciuto?")),
-      h("p.tenue", tr("Prova un altro cavo: alcuni caricano soltanto. Chiudi Garmin Express e aspetta mezzo minuto. In alternativa copia i file a mano nella cartella GARMIN/NewFiles dell'orologio; sul Mac, se non compare nel Finder, serve un programma gratuito come OpenMTP.")), h("p", scarica));
+    if (!r.garmin) return collegaOrologio(sola);
+    const scelte = new Set(r.sedute.filter((s) => (sola ? s.chiave === sola.chiave : s.senza_fili)).map((s) => s.chiave));
+    const corpo = (soloAria) => ({ settimana: quale, chiavi: r.sedute.filter((s) => scelte.has(s.chiave) && (!soloAria || s.senza_fili)).map((s) => s.chiave) });
+    const nota = (s) => (!s.senza_fili ? tr("solo con il cavo: gli esercizi non passano senza fili") : r.inviate[s.chiave] ? tr`Garmin non l'ha accettata: ${r.inviate[s.chiave]}` : s.chiave in r.inviate ? tr("già mandata, si aggiorna") : s.presto ? tr("arriva all'orologio quando mancano meno di sette giorni") : null);
+    const manca = { da_collegare: tr("Intervals.icu non è ancora collegato a Garmin: nelle sue impostazioni collega Garmin Connect e permetti gli allenamenti."), da_accendere: tr("Nelle impostazioni di Intervals.icu, alla voce Garmin, accendi «Upload planned workouts»: senza, le sedute si fermano lì."), ignoto: r.errore }[r.garmin];
+    const stato = h("p.orologio", { role: "status", class: manca ? null : "collegato" }, manca ?? tr("Collegato a Garmin, senza cavo."), manca && r.garmin !== "ignoto" && [" ", h("a", { href: "https://intervals.icu/settings", target: "_blank", rel: "noopener" }, tr("Apri le impostazioni"))]);
     const f = finestra(tr("Manda all'orologio"), [
-      h("div.da-mandare", r.sedute.map((s) => h("label.spunta", h("input", { type: "checkbox", checked: scelte.has(s.chiave), onchange: (e) => { if (e.target.checked) scelte.add(s.chiave); else scelte.delete(s.chiave); collega(); } }),
-        h("span", h("b", s.titolo), h("span.tenue", `${data(s.data, { weekday: "long", day: "numeric", month: "long" })}, ${durata(s.durata_s)}`))))),
-      stato, amano, h("p.tenue.piccolo", tr("Se poi il piano cambia, l'orologio non lo sa: rimanda la seduta e cancella lì quella vecchia."))],
+      h("div.da-mandare", r.sedute.map((s) => h("label.spunta", h("input", { type: "checkbox", checked: scelte.has(s.chiave), onchange: (e) => { if (e.target.checked) scelte.add(s.chiave); else scelte.delete(s.chiave); cavo.cambia(); } }),
+        h("span", h("b", s.titolo), h("span.tenue", [`${data(s.data, { weekday: "long", day: "numeric", month: "long" })}, ${durata(s.durata_s)}`, nota(s)].filter(Boolean).join(", ")))))),
+      stato, h("p.tenue.piccolo", tr("Se il piano cambia, premi di nuovo «Manda»: le sedute si aggiornano e quelle non più previste vengono tolte."))],
     tr("Manda"), async () => {
-      if (!scelte.size) throw new Error(tr("Scegli almeno una seduta."));
-      const { mandate } = await api("coach/orologio", { metodo: "POST", dati: { settimana: quale, chiavi: [...scelte] } });
-      avviso(mandate === 1 ? tr("Seduta copiata. Ora stacca il cavo: sull'orologio apri lo sport, poi Allenamento e Allenamenti.") : tr`${mandate} sedute copiate. Ora stacca il cavo: sull'orologio apri lo sport, poi Allenamento e Allenamenti.`, 15000);
+      const x = corpo(true);
+      if (!x.chiavi.length) throw new Error(scelte.size ? tr("La forza passa solo con il cavo: scegli anche un'altra seduta.") : tr("Scegli almeno una seduta."));
+      const { mandate, garmin } = await api("coach/orologio", { metodo: "POST", dati: x });
+      const fine = garmin === "pronto" ? tr("Apri Garmin Connect sul telefono per sincronizzare: le trovi sull'orologio nel giorno giusto.") : tr("Sono su Intervals.icu, ma non ancora sull'orologio: manca il collegamento con Garmin.");
+      avviso(`${mandate === 1 ? tr("Seduta mandata.") : tr`${mandate} sedute mandate.`} ${fine}`, 15000);
     });
-    segna(r.orologio); collega();
-    const guarda = setInterval(async () => {
-      if (!f.isConnected || segnale.aborted) return clearInterval(guarda);
-      try { segna((await api("coach/orologio?solo_orologio=1", { segnale })).orologio); } catch { /* si riprova al giro dopo */ }
-    }, 3000);
+    const cavo = conIlCavo(f, () => corpo(false));
+    f.querySelector("form .azioni").before(cavo.el, h("p.piccolo", h("button.testuale", { type: "button", onclick: async () => {
+      try { await api("coach/orologio/chiave", { metodo: "DELETE" }); f.close(); avviso(tr("Intervals.icu scollegato da questa app.")); } catch (errore) { avviso(errore.message); }
+    } }, tr("Scollega Intervals.icu"))));
+  }
+
+  /** La prima volta: tre passi, uno solo dei quali dentro l'app. */
+  function collegaOrologio(sola) {
+    const chiave = h("input.campo", { type: "password", autocomplete: "off", spellcheck: "false" });
+    const fuori = (indirizzo, t) => h("a", { href: indirizzo, target: "_blank", rel: "noopener" }, t);
+    finestra(tr("Collega l'orologio, senza cavo"), [
+      h("p", tr("Garmin accetta allenamenti solo da servizi autorizzati. Intervals.icu lo è ed è gratuito: riceve le sedute dall'app e le passa al tuo Garmin. Si fa una volta sola.")),
+      h("ol.passi-orologio",
+        h("li", tr("Crea un account su "), fuori("https://intervals.icu", "Intervals.icu"), "."),
+        h("li", tr("Nelle sue "), fuori("https://intervals.icu/settings", tr("impostazioni")), tr(", alla voce Garmin, accendi «Upload planned workouts» e dai il permesso a Garmin. Serve solo quello per gli allenamenti: attività e salute puoi lasciarle spente.")),
+        h("li", tr("Nella stessa pagina, in fondo, trovi «Developer Settings»: copia la «API Key» e incollala qui."), h("label.voce-campo", h("span", tr("Chiave di Intervals.icu")), chiave))),
+      h("p.tenue.piccolo", tr("A Intervals.icu l'app manda solo le sedute che scegli: giorno, titolo, durate e limiti di battito, con la frequenza di soglia se lì manca. La chiave resta su questo computer."))],
+    tr("Collega"), async () => {
+      if (!chiave.value.trim()) { chiave.focus(); throw new Error(tr("Incolla prima la chiave.")); }
+      await api("coach/orologio/chiave", { metodo: "PUT", dati: { chiave: chiave.value } });
+      setTimeout(() => apriOrologio(sola));
+    });
+  }
+
+  /** La riserva: l'orologio si può attaccare anche a finestra aperta. */
+  function conIlCavo(f, corpo) {
+    const stato = h("p.orologio", { role: "status" }), scarica = h("a", { download: "" }, tr("Scarica i file")), errore = h("p.errore", { role: "alert", hidden: true });
+    const copia = h("button.bottone", { type: "button", disabled: true, onclick: async () => {
+      errore.hidden = true; copia.disabled = true;
+      try {
+        const { mandate } = await api("coach/orologio/cavo", { metodo: "POST", dati: corpo() });
+        f.close();
+        avviso(mandate === 1 ? tr("Seduta copiata. Ora stacca il cavo: sull'orologio apri lo sport, poi Allenamento e Allenamenti.") : tr`${mandate} sedute copiate. Ora stacca il cavo: sull'orologio apri lo sport, poi Allenamento e Allenamenti.`, 15000);
+      } catch (x) { errore.textContent = x.message; errore.hidden = false; copia.disabled = false; }
+    } }, tr("Copia con il cavo"));
+    const cambia = () => { const x = corpo(); scarica.hidden = !x.chiavi.length; scarica.href = `/api/coach/orologio/file?settimana=${x.settimana}${x.chiavi.map((k) => `&chiave=${encodeURIComponent(k)}`).join("")}`; };
+    const guarda = async () => {
+      if (!f.isConnected || segnale.aborted || !el.open) return;
+      try {
+        const { orologio } = await api("coach/orologio/cavo", { segnale });
+        stato.classList.toggle("collegato", !!orologio); copia.disabled = !orologio;
+        stato.textContent = orologio ? tr`Orologio collegato: ${orologio}.` : tr("Collega l'orologio al computer con il suo cavo e sbloccalo. Lo riconosco da solo.");
+      } catch { /* si riprova al giro dopo */ }
+      setTimeout(guarda, 3000);
+    };
+    const el = h("details.cavo", { ontoggle: () => el.open && guarda() }, h("summary", tr("Preferisci il cavo?")), stato,
+      h("p.tenue", tr("Se non viene riconosciuto, prova un altro cavo e chiudi Garmin Express. Oppure copia i file a mano nella cartella GARMIN/NewFiles dell'orologio.")), errore, h("div.azioni", scarica, copia));
+    cambia();
+    return { el, cambia };
   }
 
   // --- Calendario -----------------------------------------------------------------
