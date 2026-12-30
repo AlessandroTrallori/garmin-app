@@ -1,0 +1,172 @@
+.p-previsioni { display: grid; gap: clamp(48px, 6vw, 84px); }
+.p-previsioni > * { min-width: 0; }
+.p-previsioni strong { font-weight: 680; color: var(--testo); }
+.p-previsioni section > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 20px; }
+.p-previsioni section > header h2 { font-size: 28px; }
+.p-previsioni section > header p { flex-basis: 100%; }
+.p-previsioni .grande { font-size: 20px; line-height: 1.4; color: var(--testo-2); text-wrap: pretty; }
+.p-previsioni i { font-style: normal; }
+.p-previsioni ul, .p-previsioni ol { list-style: none; padding: 0; margin: 0; }
+
+/* Numero e curva */
+.p-previsioni .cima { display: grid; gap: clamp(8px, 2vw, 24px); }
+.p-previsioni .testo-cima { display: grid; gap: 24px 56px; align-items: end; }
+.p-previsioni .cima h1 { display: grid; gap: 18px; font-stretch: normal; }
+.p-previsioni .quale { font-size: clamp(26px, 3vw, 38px); font-stretch: 118%; font-weight: 700; }
+.p-previsioni .cima .numerone { font-size: clamp(100px, 17vw, 236px); line-height: .8; margin-left: -.03em; font-variant-numeric: proportional-nums; }
+.p-previsioni .accanto { display: grid; gap: 12px; justify-items: start; align-content: end; max-width: 46ch; }
+.p-previsioni .accanto .perche { vertical-align: 1px; }
+.p-previsioni .accanto a { text-underline-offset: 3px; text-decoration-color: var(--testo-3); }
+.p-previsioni .unito { white-space: nowrap; margin-right: 14px; }
+@media (min-width: 1000px) { .p-previsioni .testo-cima { grid-template-columns: auto minmax(300px, 1fr); } }
+
+.p-previsioni .curva { min-width: 0; }
+.p-previsioni .pista { position: relative; height: clamp(150px, 19vw, 250px); border-bottom: 1px solid var(--linea); cursor: crosshair; touch-action: pan-y; }
+.p-previsioni .pista svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform-origin: bottom; }
+.p-previsioni .coda { fill: var(--corsa); opacity: .13; }
+.p-previsioni .cuore { fill: var(--corsa); opacity: .55; }
+.p-previsioni .bordo { fill: none; stroke: var(--corsa); stroke-width: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .p-previsioni .pista svg { animation: p-previsioni-sale .7s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes p-previsioni-sale { from { transform: scaleY(0); } }
+.p-previsioni .segno { position: absolute; bottom: 0; top: 0; width: 0; pointer-events: none; }
+.p-previsioni .centro { border-left: 2px solid var(--testo); margin-left: -1px; top: 4%; }
+.p-previsioni .estremo { border-left: 2px solid var(--fondo); margin-left: -1px; }
+.p-previsioni .pista:has(.record) { margin-top: 26px; }
+.p-previsioni .record { top: 0; border-left: 1.5px dashed var(--testo-2); }
+.p-previsioni .segno span { position: absolute; bottom: 100%; left: 0; translate: -50% -4px; white-space: nowrap; font-size: 13px; color: var(--testo-2); }
+.p-previsioni .segno small { font-size: inherit; }
+.p-previsioni .segno b { color: var(--testo); font-weight: 660; }
+.p-previsioni .segno.a-destra span { translate: none; left: auto; right: -4px; bottom: calc(100% + 4px); }
+.p-previsioni .segno.a-sinistra span { translate: none; bottom: calc(100% + 4px); }
+.p-previsioni .cursore { position: absolute; inset-block: 0; width: 0; border-left: 1.5px solid var(--accento); pointer-events: none; }
+.p-previsioni .cursore span { position: absolute; bottom: 10px; left: 0; translate: -50% 0; padding: 4px 9px; border-radius: 8px; background: var(--accento); color: var(--su-accento); font-weight: 700; }
+.p-previsioni .cursore.a-destra span { translate: -100% 0; }
+.p-previsioni .cursore.a-sinistra span { translate: none; }
+.p-previsioni .tacche { position: relative; height: 26px; font-size: 13px; color: var(--testo-2); }
+.p-previsioni .tacche span { position: absolute; top: 6px; translate: -50% 0; }
+.p-previsioni .lettura-curva { color: var(--testo-2); margin-top: 6px; min-height: 1.5em; }
+
+/* Tutte le distanze */
+.p-previsioni .traguardi { --colonne: 132px 128px minmax(120px, 1fr) 150px; display: grid; }
+.p-previsioni .asse, .p-previsioni .riga-distanza { display: grid; grid-template-columns: var(--colonne); gap: 20px; align-items: center; padding: 0 12px; }
+.p-previsioni .asse > div { grid-column: 3; position: relative; height: 26px; font-size: 13px; color: var(--testo-2); }
+.p-previsioni .asse span { position: absolute; translate: -50% 0; }
+.p-previsioni .asse small { position: absolute; left: calc(100% + 28px); font-size: 13px; white-space: nowrap; }
+.p-previsioni .riga-distanza { width: 100%; min-height: 78px; border: 0; border-top: 1px solid var(--linea); background: transparent; text-align: left; cursor: pointer; }
+.p-previsioni .riga-distanza .nome { font-size: 17px; font-weight: 640; }
+.p-previsioni .riga-distanza:is(button):hover { background: var(--piano); }
+.p-previsioni .riga-distanza[aria-pressed="true"] { background: var(--piano); }
+.p-previsioni .riga-distanza .numero { font-size: 38px; }
+.p-previsioni .binario { position: relative; align-self: stretch; }
+.p-previsioni .binario i, .p-previsioni .fascia-gara > i { position: absolute; top: 50%; }
+.p-previsioni .binario .griglia-v { top: 0; bottom: 0; width: 1px; background: var(--piano-2); }
+.p-previsioni .riga-distanza[aria-pressed="true"] .griglia-v, .p-previsioni .riga-distanza:hover .griglia-v { background: var(--linea); }
+.p-previsioni .fascia { height: 16px; margin-top: -8px; border-radius: 8px; background: color-mix(in srgb, var(--corsa) 42%, var(--fondo)); }
+.p-previsioni [aria-pressed="true"] .fascia { background: color-mix(in srgb, var(--corsa) 72%, var(--fondo)); }
+.p-previsioni i.punto { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--testo); box-shadow: 0 0 0 2px var(--fondo); }
+.p-previsioni .tra { display: grid; }
+.p-previsioni .tra b { font-weight: 640; }
+.p-previsioni .tra small { color: var(--testo-2); font-size: 13px; }
+.p-previsioni .ancora { cursor: default; }
+.p-previsioni .ancora .nome { color: var(--testo-2); }
+.p-previsioni .ancora p { grid-column: 2 / -1; max-width: 80ch; }
+
+/* Gare */
+.p-previsioni .gare > header .bottone { margin-left: auto; }
+.p-previsioni .gare > p { max-width: 74ch; }
+.p-previsioni article { display: grid; gap: 14px 40px; padding: 22px 12px; border-top: 1px solid var(--linea); align-items: center; }
+@media (min-width: 900px) { .p-previsioni article { grid-template-columns: minmax(240px, 1fr) 2fr; } }
+.p-previsioni .chi { display: grid; gap: 2px; justify-items: start; }
+.p-previsioni .chi h3 { font-size: 19px; overflow-wrap: anywhere; }
+.p-previsioni .togli { border: 0; background: none; padding: 6px 0; font-size: 13px; color: var(--testo-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.p-previsioni .togli:hover { color: var(--testo); }
+.p-previsioni .esito { display: grid; gap: 6px 28px; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.p-previsioni .esito p { grid-column: 1 / -1; color: var(--testo-2); }
+.p-previsioni .tempo-gara { display: grid; gap: 4px; }
+.p-previsioni .tempo-gara .numero { font-size: 44px; }
+.p-previsioni .fascia-gara { position: relative; height: 74px; margin-inline: 24px; }
+.p-previsioni .fascia-gara small { position: absolute; top: 50px; translate: -50% 0; font-size: 13px; color: var(--testo-2); }
+.p-previsioni .fascia-gara .bandiera { top: 20px; height: 32px; width: 0; border-left: 2px solid var(--accento); }
+.p-previsioni .bandiera span { position: absolute; bottom: 100%; left: 0; translate: -50% 0; font-size: 13px; color: var(--testo); white-space: nowrap; }
+.p-previsioni .bandiera.a-destra span { translate: none; left: auto; right: -2px; }
+.p-previsioni .bandiera.a-sinistra span { translate: none; left: -2px; }
+.p-previsioni .passate { margin-top: 18px; padding: 0 12px; }
+.p-previsioni details:not(.approfondisci) > summary { cursor: pointer; color: var(--testo-2); }
+.p-previsioni .passate li { display: grid; grid-template-columns: 1fr auto auto; gap: 20px; align-items: center; padding: 8px 0; border-top: 1px solid var(--piano-2); }
+.p-previsioni .passate ul { margin-top: 10px; }
+
+.finestra-gara form { display: grid; gap: 14px; margin-top: 18px; }
+.finestra-gara label { display: grid; gap: 5px; }
+.finestra-gara label > span { font-size: 13px; color: var(--testo-2); }
+.finestra-gara .errore { color: var(--testo); min-height: 0; border-left: 3px solid var(--male); padding-left: 10px; }
+.finestra-gara .errore:empty { display: none; }
+.finestra-gara .azioni { display: flex; gap: 10px; margin-top: 6px; }
+
+/* Passaggi */
+.p-previsioni .passaggi > header .scelte { margin-left: auto; }
+.p-previsioni .obiettivo-passo { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; margin-bottom: 18px; }
+.p-previsioni .obiettivo-passo .numero { font-size: 52px; }
+.p-previsioni .obiettivo-passo p { flex: 1 1 320px; max-width: 70ch; }
+.p-previsioni .km { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--righe), auto); grid-auto-columns: minmax(0, 1fr); column-gap: 40px; }
+.p-previsioni .km li { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 4px; border-top: 1px solid var(--piano-2); color: var(--testo-2); }
+.p-previsioni .km b { font-weight: 560; font-size: 17px; }
+.p-previsioni .km .forte b { color: var(--testo); font-weight: 720; }
+.p-previsioni .km .traguardo { color: var(--testo); border-top-color: var(--corsa); }
+.p-previsioni .km .traguardo b { font-weight: 760; }
+
+.p-previsioni .evoluzione .grande { margin-bottom: 12px; }
+.p-previsioni .evoluzione .grafico { height: 320px; }
+
+/* Corse usate */
+.p-previsioni .origine a { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr minmax(90px, 180px) 48px; gap: 4px 24px; align-items: center; padding: 14px 12px; border-top: 1px solid var(--linea); text-decoration: none; }
+.p-previsioni .origine a:hover { background: var(--piano); }
+.p-previsioni .quale-corsa { display: grid; min-width: 0; }
+.p-previsioni .quale-corsa b { font-weight: 620; overflow-wrap: anywhere; }
+.p-previsioni .quale-corsa small { color: var(--testo-2); font-size: 13px; }
+.p-previsioni .peso { height: 6px; }
+.p-previsioni .peso i { display: block; height: 100%; min-width: 3px; border-radius: 0 3px 3px 0; background: var(--corsa); }
+.p-previsioni .quota { text-align: right; font-weight: 640; }
+.p-previsioni .resto { padding: 14px 12px 0; border-top: 1px solid var(--linea); }
+.p-previsioni .note { display: grid; gap: 8px; margin-top: 22px; padding-inline: 12px; max-width: 84ch; color: var(--testo-2); }
+
+.p-previsioni .prova { display: grid; gap: 24px 56px; background: var(--piano); border-radius: var(--raggio); padding: clamp(20px, 2.6vw, 36px); align-items: center; }
+.p-previsioni .prova > div:first-child { display: grid; gap: 10px; }
+.p-previsioni .prova h2 { font-size: 26px; text-wrap: balance; }
+.p-previsioni .prova p { color: var(--testo-2); max-width: 60ch; }
+@media (min-width: 900px) { .p-previsioni .prova:has(.effetto) { grid-template-columns: 1fr 1fr; } }
+.p-previsioni .effetto { display: grid; gap: 16px; }
+.p-previsioni .effetto > div { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; font-size: 14px; }
+.p-previsioni .effetto .nome { font-weight: 620; }
+.p-previsioni .effetto b { color: var(--testo); font-weight: 660; }
+.p-previsioni .larghezze { grid-row: 2; grid-column: 1 / -1; position: relative; height: 12px; }
+.p-previsioni .larghezze i { position: absolute; inset: 0 auto 0 50%; translate: -50% 0; border-radius: 6px; }
+.p-previsioni .prima { background: color-mix(in srgb, var(--corsa) 32%, var(--piano)); }
+.p-previsioni .dopo { background: var(--corsa); }
+
+.p-previsioni .manca { display: grid; gap: 14px; max-width: 66ch; }
+.p-previsioni .manca .grande { color: var(--testo); }
+
+@media (max-width: 759px) {
+  .p-previsioni .pista:has(.record) { margin-top: 38px; }
+  .p-previsioni .record span { line-height: 1.25; }
+  .p-previsioni .record small { display: block; }
+  .p-previsioni .record.a-destra span { text-align: right; line-height: 1.25; }
+  .p-previsioni .asse { grid-template-columns: 1fr; padding: 0 0 4px; }
+  .p-previsioni .asse > div { grid-column: 1; }
+  .p-previsioni .asse small { display: none; }
+  .p-previsioni .riga-distanza { grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 0; }
+  .p-previsioni .binario { grid-column: 1 / -1; grid-row: 3; height: 34px; margin-top: 6px; }
+  .p-previsioni .tra { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: space-between; align-items: baseline; }
+  .p-previsioni .ancora p { grid-column: 1 / -1; }
+  .p-previsioni .traguardi { overflow: clip; overflow-clip-margin: 14px; }
+  .p-previsioni article, .p-previsioni .passate, .p-previsioni .note { padding-inline: 0; }
+  .p-previsioni .esito { grid-template-columns: 1fr; }
+  .p-previsioni .passaggi > header .scelte { margin-left: 0; }
+  .p-previsioni .km { column-gap: 24px; }
+  .p-previsioni .origine a { grid-template-columns: 1fr 48px; padding-inline: 0; }
+  .p-previsioni .origine .che { grid-column: 1 / -1; grid-row: 2; }
+  .p-previsioni .origine .peso { grid-column: 1 / -1; grid-row: 3; }
+  .p-previsioni .resto { padding-inline: 0; }
+}

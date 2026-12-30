@@ -1,0 +1,52 @@
+.p-muscoli { display: grid; gap: 22px; }
+.p-muscoli .testa { display: grid; gap: 8px; }
+.p-muscoli .frase { font-size: 17px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.p-muscoli .scena { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
+.p-muscoli .olo { position: sticky; top: 76px; height: min(78vh, 820px); min-height: 480px; }
+.p-muscoli .palco { position: absolute; inset: 0; }
+.p-muscoli .palco canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.p-muscoli .fili, .p-muscoli .targhe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.p-muscoli .acceso { opacity: 1; transition: opacity .6s; }
+.p-muscoli .fili path { fill: none; stroke: var(--testo-3); stroke-width: 1; }
+.p-muscoli .fili circle { fill: var(--fondo); stroke: var(--testo-2); stroke-width: 1.5; }
+.p-muscoli .fili .forte { stroke: var(--accento); }
+.p-muscoli .targhe button { position: absolute; border: 0; background: none; padding: 0; display: grid; gap: 1px; cursor: pointer; text-align: left; white-space: nowrap; }
+.p-muscoli .targhe.acceso button { pointer-events: auto; }
+.p-muscoli .targhe .s { text-align: right; }
+.p-muscoli .targhe b { font-weight: 600; font-size: 14px; }
+.p-muscoli .targhe span { font-size: 24px; line-height: 1; font-weight: 740; font-stretch: 78%; color: var(--testo-2); }
+.p-muscoli .targhe .prima span { color: var(--accento); }
+.p-muscoli .viste { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; justify-content: center; }
+.p-muscoli .viste .bottone { background: color-mix(in srgb, var(--fondo) 70%, transparent); }
+.p-muscoli .senza { display: grid; place-items: center; height: 100%; text-align: center; padding: 30px; }
+.p-muscoli .lato { display: grid; gap: 24px; min-width: 0; }
+.p-muscoli .filtri { display: flex; flex-wrap: wrap; gap: 10px; }
+.p-muscoli .dettaglio { display: grid; gap: 10px; }
+.p-muscoli .dettaglio h2 { display: grid; gap: 2px; font-size: 26px; }
+.p-muscoli .dettaglio small { font-size: 14px; font-weight: 450; font-stretch: 100%; letter-spacing: 0; color: var(--accento); }
+.p-muscoli dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin-top: 4px; }
+.p-muscoli .largo { grid-column: 1 / -1; }
+.p-muscoli dt { font-size: 13px; color: var(--testo-2); }
+.p-muscoli dd { margin: 0; font-weight: 560; }
+.p-muscoli .elenco { display: grid; gap: 10px; }
+.p-muscoli .elenco ol { list-style: none; padding: 0; margin: 0 -8px; }
+.p-muscoli .elenco li button { width: 100%; border: 0; background: none; border-radius: 8px; padding: 6px 8px; display: grid; grid-template-columns: 128px minmax(0, 1fr) 30px; gap: 12px; align-items: center; text-align: left; cursor: pointer; }
+.p-muscoli .elenco li button:hover { background: var(--piano); }
+.p-muscoli .elenco li button[aria-pressed="true"] { background: var(--piano-2); }
+.p-muscoli .barra { height: 8px; }
+.p-muscoli .barra i { display: flex; gap: 2px; height: 100%; transition: width .5s; }
+.p-muscoli .barra em { min-width: 1px; }
+.p-muscoli .barra em:last-child { border-radius: 0 4px 4px 0; }
+.p-muscoli .valore { text-align: right; font-weight: 600; }
+.p-muscoli .legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--testo-2); }
+.p-muscoli .sotto { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px clamp(24px, 4vw, 56px); padding-top: 12px; }
+.p-muscoli .sotto section { display: grid; gap: 10px; align-content: start; }
+.p-muscoli .sotto h2 { display: flex; align-items: center; gap: 8px; }
+.p-muscoli .tre { display: flex; gap: 26px; flex-wrap: wrap; }
+.p-muscoli .tre div { display: grid; gap: 4px; }
+@media (max-width: 900px) {
+  .p-muscoli .scena { grid-template-columns: minmax(0, 1fr); }
+  .p-muscoli .olo { position: relative; top: 0; height: 66vh; min-height: 440px; }
+  .p-muscoli .targhe b { font-size: 12.5px; }
+  .p-muscoli .targhe span { font-size: 19px; }
+}

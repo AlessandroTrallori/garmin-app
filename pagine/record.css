@@ -1,0 +1,95 @@
+.p-record .fogli { display: grid; gap: clamp(44px, 5vw, 72px); }
+.p-record .fogli > * { min-width: 0; }
+.p-record section > header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.p-record section > header h2 { font-size: 28px; }
+.p-record strong { font-weight: 680; color: var(--testo); }
+
+.p-record .ultimo { display: grid; gap: 24px 48px; align-items: center; min-height: min(46vh, 420px); }
+.p-record .racconto { display: grid; gap: 16px; justify-items: start; }
+.p-record .ultimo h1 { font-stretch: normal; display: grid; gap: 18px; }
+.p-record .ultimo .quale { font-size: clamp(26px, 3vw, 38px); font-stretch: 118%; font-weight: 700; }
+.p-record .ultimo .numerone { font-size: clamp(104px, 17vw, 236px); margin-left: -.03em; line-height: .8; font-variant-numeric: proportional-nums; }
+.p-record .grande { font-size: 20px; color: var(--testo-2); margin-top: 10px; text-wrap: pretty; }
+.p-record .ultimo .bottone { margin-top: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-record .sagoma { justify-self: center; }
+.p-record .sagoma svg { width: 100%; height: auto; max-width: 340px; overflow: visible; display: block; }
+.p-record .sagoma polyline { stroke-width: .016; stroke-dasharray: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .p-record .sagoma polyline { animation: p-record-traccia 1.8s cubic-bezier(.3, 0, .2, 1) both; }
+}
+@keyframes p-record-traccia { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (min-width: 900px) { .p-record .ultimo:has(.sagoma) { grid-template-columns: minmax(0, 1fr) minmax(220px, 340px); } }
+.p-record .copertura { margin-top: calc(-1 * clamp(14px, 2vw, 32px)); max-width: 74ch; }
+
+.p-record .distanze { --colonne: 124px 128px 112px minmax(160px, 1fr) 132px; }
+.p-record .testata-righe { display: grid; grid-template-columns: var(--colonne); gap: 24px; font-size: 13px; color: var(--testo-2); padding: 0 12px 8px; }
+.p-record .assi { display: flex; justify-content: space-between; }
+.p-record ol, .p-record ul { list-style: none; padding: 0; margin: 0; }
+.p-record .distanze li { position: relative; border-top: 1px solid var(--linea); }
+.p-record .riga { display: grid; grid-template-columns: var(--colonne); gap: 24px; align-items: center; min-height: 82px; padding: 10px 12px; text-decoration: none; }
+.p-record .riga:hover { background: var(--piano); }
+.p-record .distanza { font-size: 17px; font-weight: 640; }
+.p-record .riga .numero { font-size: 38px; }
+.p-record .ritmo { color: var(--testo-2); }
+.p-record .quando { grid-column: 5; display: grid; }
+.p-record .quando small { color: var(--testo-2); font-size: 13px; }
+/* La linea sta sopra la riga ma fuori dal suo link: ogni punto apre la propria attività. */
+.p-record .gradini { position: absolute; top: 12px; bottom: 12px; left: calc(12px + 124px + 128px + 112px + 72px); right: calc(12px + 132px + 24px); pointer-events: none; }
+.p-record .gradini svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.p-record .gradini path { fill: none; stroke: var(--colore); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.p-record .punto { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; }
+.p-record .punto::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--colore); box-shadow: 0 0 0 2px var(--fondo); transition: scale .12s; }
+.p-record .punto.attuale::before { width: 11px; height: 11px; background: var(--testo); }
+.p-record .punto:is(:hover, :focus-visible) { z-index: 5; }
+.p-record .punto:is(:hover, :focus-visible)::before { scale: 1.4; }
+.p-record .nota { position: absolute; bottom: 28px; left: 50%; translate: -50% 0; display: none; gap: 1px; padding: 9px 12px; border-radius: 9px; background: var(--piano-2); border: 1px solid var(--linea); font-size: 13px; color: var(--testo-2); white-space: nowrap; pointer-events: none; }
+.p-record .nota strong { font-size: 15px; }
+.p-record .a-destra .nota { left: auto; right: 0; translate: none; }
+.p-record .a-sinistra .nota { left: 0; translate: none; }
+.p-record .punto:is(:hover, :focus-visible) .nota { display: grid; }
+
+.p-record .in-gara { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 40px; margin-top: 18px; padding: 16px 12px 0; border-top: 1px solid var(--linea); }
+.p-record .in-gara p { flex: 1 1 260px; }
+.p-record .in-gara ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.p-record .in-gara li { border: 0; }
+.p-record .in-gara a { display: grid; grid-template-columns: auto auto; gap: 0 12px; align-items: baseline; padding: 10px 14px; border-radius: 10px; background: var(--piano); text-decoration: none; }
+.p-record .in-gara a:hover { background: var(--piano-2); }
+.p-record .in-gara b { font-size: 19px; font-weight: 700; text-align: right; }
+.p-record .in-gara small { grid-column: 1 / -1; font-size: 13px; color: var(--testo-2); }
+
+.p-record .spiega { max-width: 74ch; margin-bottom: 24px; }
+.p-record .curve { display: grid; gap: 40px 56px; }
+.p-record .curva { min-width: 0; display: grid; gap: 12px; }
+@media (min-width: 900px) { .p-record .curve:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; } }
+.p-record .watt { display: flex; flex-wrap: wrap; gap: 8px 36px; }
+.p-record .watt div { display: flex; gap: 8px; align-items: baseline; }
+.p-record .watt dt { color: var(--testo-2); font-size: 13px; }
+.p-record .watt dd { margin: 0; font-weight: 660; }
+.p-record .watt a { text-decoration-color: var(--testo-3); text-underline-offset: 3px; }
+.p-record .fumetto-r { display: grid; gap: 1px; font-size: 13px; color: var(--testo-2); }
+.p-record .fumetto-r strong { font-size: 15px; }
+
+.p-record .primati { display: grid; column-gap: 56px; }
+@media (min-width: 900px) { .p-record .primati { grid-template-columns: 1fr 1fr; } }
+.p-record .primati li { border-top: 1px solid var(--linea); }
+.p-record .primati li > * { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: center; padding: 14px 12px; text-decoration: none; }
+.p-record .primati a:hover { background: var(--piano); }
+.p-record .primati .titolo-primato { font-weight: 620; }
+.p-record .primati .numero { grid-column: 2; grid-row: 1 / 3; }
+.p-record .primati .tenue { font-size: 13px; padding-left: 16px; }
+
+@media (max-width: 899px) {
+  .p-record .testata-righe { display: none; }
+  .p-record .riga { grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 0 74px; }
+  .p-record .riga .numero { grid-column: 2; grid-row: 1 / 3; }
+  .p-record .quando { grid-column: 1; display: block; color: var(--testo-2); font-size: 13px; }
+  .p-record .quando small { margin-left: 8px; }
+  .p-record .ritmo { grid-column: 2; font-size: 13px; text-align: right; }
+  .p-record .gradini { top: auto; bottom: 12px; height: 50px; left: 6px; right: 6px; }
+  .p-record .ultimo { min-height: 0; }
+  .p-record .sagoma { width: 210px; }
+  .p-record .in-gara { padding-inline: 0; }
+  .p-record .in-gara ul { display: grid; width: 100%; }
+  .p-record .in-gara a { grid-template-columns: 1fr auto; }
+  .p-record .primati li > * { padding-inline: 0; }
+}

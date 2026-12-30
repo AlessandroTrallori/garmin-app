@@ -1,0 +1,124 @@
+.p-calendario:not(dialog) { display: grid; gap: clamp(20px, 2.4vw, 34px); }
+.p-calendario > * { min-width: 0; }
+.p-calendario .capo { display: flex; flex-wrap: wrap; gap: 18px 32px; justify-content: space-between; align-items: end; }
+.p-calendario h1 .anno { color: var(--testo-3); font-weight: 500; }
+.p-calendario .sommario { color: var(--testo-2); font-size: 17px; margin-top: 10px; }
+.p-calendario .comandi { display: flex; gap: 6px; align-items: center; }
+.p-calendario .comandi .primario { margin-left: 8px; }
+.p-calendario .freccia { width: 40px; height: 40px; border: 0; border-radius: 9px; background: var(--piano-2); font-size: 21px; line-height: 1; cursor: pointer; flex: none; }
+.p-calendario .freccia:hover { background: var(--linea); }
+
+.p-calendario .giorni-settimana, .p-calendario .settimana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 148px; gap: 4px; }
+.p-calendario .giorni-settimana { color: var(--testo-2); font-size: 13px; margin-bottom: 6px; }
+.p-calendario .giorni-settimana span { padding-left: 10px; }
+.p-calendario .settimana + .settimana { margin-top: 4px; }
+.p-calendario .giorno { position: relative; min-height: 142px; min-width: 0; padding: 6px; border-radius: 10px; background: var(--piano); display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.p-calendario .giorno:hover { background: var(--piano-2); }
+.p-calendario .giorno.futuro { background: color-mix(in srgb, var(--piano) 45%, var(--fondo)); }
+.p-calendario .giorno.futuro:hover { background: var(--piano-2); }
+.p-calendario .fuori > .contenuto { opacity: .5; }
+.p-calendario .fuori .numero-giorno { color: var(--testo-3); opacity: .6; }
+.p-calendario .numero-giorno { position: absolute; top: 6px; left: 6px; border: 0; background: none; padding: 0 6px; min-width: 28px; height: 26px; border-radius: 8px; cursor: pointer; color: var(--testo-2); font-weight: 600; }
+.p-calendario .oggi .numero-giorno { background: var(--accento); color: var(--su-accento); opacity: 1; }
+.p-calendario .giorno-lungo { display: none; }
+.p-calendario .piu { position: absolute; top: 4px; right: 12px; font-size: 19px; color: var(--testo-3); opacity: 0; }
+.p-calendario .giorno:hover .piu { opacity: 1; }
+.p-calendario .contenuto { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; align-content: center; padding-top: 6px; }
+.p-calendario .contenuto:has(> .piano) { padding-top: 26px; }
+
+.p-calendario .svolta { display: grid; justify-items: center; gap: 5px; text-decoration: none; padding: 2px 4px; border-radius: 9px; min-width: 0; max-width: 100%; }
+.p-calendario .disco { width: var(--lato); height: var(--lato); border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--colore) 20%, transparent); transition: background .15s; }
+.p-calendario .svolta:hover .disco { background: color-mix(in srgb, var(--colore) 38%, transparent); }
+.p-calendario .disco svg { display: block; overflow: visible; }
+.p-calendario .disco i { width: 34%; height: 34%; border-radius: 50%; background: var(--colore); }
+.p-calendario .testo { display: grid; justify-items: center; min-width: 0; max-width: 100%; }
+.p-calendario .chiave { font-weight: 680; font-stretch: 88%; line-height: 1.2; white-space: nowrap; }
+.p-calendario .svolta .nome { display: none; }
+.p-calendario .fatto { font-size: 12px; color: var(--testo-2); }
+.p-calendario .piano { width: 100%; text-align: left; display: grid; background: none; border: 1.5px dashed var(--colore); border-radius: 9px; padding: 6px 9px; cursor: pointer; font-size: 13px; line-height: 1.35; min-width: 0; }
+.p-calendario .piano:hover { background: color-mix(in srgb, var(--colore) 14%, transparent); }
+.p-calendario .titolo-piano { font-weight: 640; overflow-wrap: anywhere; }
+.p-calendario .piano.saltato { border-color: var(--linea); }
+.p-calendario .piano.saltato .titolo-piano { color: var(--testo-2); }
+.p-calendario .piano.riuscito { border-style: solid; }
+
+/* Il coach: stesso riquadro dei piani a mano, con il bordo pieno e una tinta leggera */
+.p-calendario .piano.del-coach { border-style: solid; border-color: color-mix(in srgb, var(--colore) 55%, transparent); background: color-mix(in srgb, var(--colore) 9%, transparent); }
+.p-calendario .piano.del-coach:hover { background-color: color-mix(in srgb, var(--colore) 14%, transparent); }
+.p-calendario .piano.del-coach.saltato { border-color: var(--linea); background: none; }
+.p-calendario .gara { width: 100%; text-align: left; display: grid; border: 0; border-radius: 9px; padding: 7px 10px; cursor: pointer; font-size: 13px; line-height: 1.35; background: var(--accento); color: var(--su-accento); min-width: 0; }
+.p-calendario .gara:hover { filter: brightness(1.08); }
+.p-calendario .contenuto:has(> .gara) { padding-top: 26px; }
+.p-calendario .del-giorno .con-gara > a { border-left-color: var(--accento); }
+.p-calendario .del-giorno .note { font-size: 13px; margin-top: 3px; }
+
+.p-calendario .totale { display: grid; align-content: center; gap: 5px; padding: 8px 0 8px 14px; min-width: 0; }
+.p-calendario .totale .arco { font-size: 12px; display: none; }
+.p-calendario .ore { font-size: 19px; font-weight: 700; font-stretch: 86%; }
+.p-calendario .ore.zero { color: var(--testo-3); font-weight: 500; font-size: 15px; font-stretch: 100%; }
+.p-calendario .striscia { display: flex; gap: 2px; height: 8px; min-width: 6px; }
+.p-calendario .striscia i { flex: 0 1 0; min-width: 2px; border-radius: 1px; }
+.p-calendario .striscia i:last-child { border-radius: 1px 4px 4px 1px; }
+
+.p-calendario .obiettivi { margin-top: 20px; }
+.p-calendario .obiettivi > header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; }
+.p-calendario .obiettivi h2 { font-size: 28px; }
+.p-calendario .obiettivi ul { list-style: none; padding: 0; }
+.p-calendario .obiettivo { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(220px, 2fr) 250px 36px; gap: 12px 36px; align-items: center; border-top: 1px solid var(--linea); padding: 20px 0; }
+.p-calendario .obiettivo h3 { font-size: 17px; }
+.p-calendario .obiettivo .tenue { font-size: 13px; }
+.p-calendario .pista { position: relative; height: 14px; border-radius: 4px; background: var(--piano-2); }
+.p-calendario .pista i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--colore); transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+.p-calendario .pista b { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--testo); box-shadow: 0 0 0 2px var(--fondo); }
+.p-calendario .scala { position: relative; height: 18px; margin-top: 8px; font-size: 12px; color: var(--testo-2); }
+.p-calendario .tacca { position: absolute; white-space: nowrap; }
+.p-calendario .stato { display: grid; gap: 4px; }
+.p-calendario .stato strong { font-weight: 560; color: var(--testo-2); }
+.p-calendario .togli { width: 36px; height: 36px; border: 0; background: none; border-radius: 9px; font-size: 20px; color: var(--testo-3); cursor: pointer; }
+.p-calendario .togli:hover { background: var(--piano-2); color: var(--testo); }
+
+.p-calendario.finestra > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.p-calendario.finestra h3 { margin-bottom: 12px; }
+.p-calendario.finestra form { display: grid; gap: 14px; }
+.p-calendario.finestra form > .scelte, .p-calendario.finestra form > div > .scelte { justify-self: start; }
+.p-calendario.finestra .voce { display: grid; gap: 5px; font-size: 13px; color: var(--testo-2); min-width: 0; }
+.p-calendario.finestra .voce .campo { font-size: 16px; color: var(--testo); min-width: 0; }
+.p-calendario.finestra .tre { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 10px; }
+.p-calendario.finestra .errore { border-left: 3px solid var(--male); padding-left: 10px; }
+.p-calendario .del-giorno { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 8px; }
+.p-calendario .del-giorno li { border-radius: 10px; background: var(--piano-2); }
+.p-calendario .del-giorno li > a, .p-calendario .del-giorno li > div { display: grid; text-decoration: none; min-width: 0; }
+.p-calendario .del-giorno li > a { padding: 11px 14px; border-left: 4px solid var(--colore); border-radius: 10px; }
+.p-calendario .del-giorno .previsto { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; background: none; border: 1.5px dashed var(--colore); }
+
+@media (max-width: 899px) {
+  .p-calendario .giorni-settimana { display: none; }
+  .p-calendario .comandi { width: 100%; }
+  .p-calendario .comandi .primario { margin-left: auto; }
+  .p-calendario .settimana { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .p-calendario .settimana + .settimana { margin-top: 26px; }
+  .p-calendario .totale { order: -1; grid-template-columns: auto 1fr; align-items: baseline; padding: 0 0 8px; gap: 4px 12px; }
+  .p-calendario .totale .arco { display: block; font-size: 14px; order: 0; }
+  .p-calendario .ore { justify-self: end; }
+  .p-calendario .striscia { grid-column: 1 / -1; order: 3; }
+  .p-calendario .totale .piccolo { display: none; }
+  .p-calendario .giorno { min-height: 0; flex-direction: row; gap: 10px; padding: 8px 10px; align-items: flex-start; }
+  .p-calendario .giorno.libero { background: none; padding-block: 3px; }
+  .p-calendario .giorno-lungo { display: inline-block; width: 34px; font-weight: 500; text-align: left; }
+  .p-calendario .numero-giorno { position: static; width: 70px; flex: none; text-align: left; height: 36px; white-space: nowrap; }
+  .p-calendario .libero .numero-giorno { font-weight: 500; }
+  .p-calendario .libero:not(.oggi) .numero-giorno { color: var(--testo-3); }
+  .p-calendario .piu { position: static; margin-left: auto; opacity: .7; align-self: center; order: 3; }
+  .p-calendario .giorno:not(.libero) .piu { display: none; }
+  .p-calendario .contenuto, .p-calendario .contenuto:has(> .piano), .p-calendario .contenuto:has(> .gara) { padding-top: 0; flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+  .p-calendario .svolta { grid-template-columns: 56px 1fr; align-items: center; justify-items: start; gap: 12px; padding: 0; }
+  .p-calendario .disco { justify-self: center; scale: .72; margin: calc(var(--lato) * -.14); }
+  .p-calendario .testo { justify-items: start; }
+  .p-calendario .svolta .nome { display: block; color: var(--testo-2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .p-calendario .obiettivo { grid-template-columns: 1fr 36px; gap: 14px 10px; }
+  .p-calendario .obiettivo .avanzamento { grid-column: 1 / -1; order: 3; }
+  .p-calendario .obiettivo .stato { grid-column: 1 / -1; order: 4; }
+  .p-calendario.finestra { padding: 20px; }
+  .p-calendario.finestra .tre { grid-template-columns: 1fr 1fr; }
+  .p-calendario.finestra .tre > :first-child { grid-column: 1 / -1; }
+}

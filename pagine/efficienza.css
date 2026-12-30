@@ -1,0 +1,87 @@
+.p-efficienza { display: grid; gap: clamp(20px, 2.4vw, 32px); }
+.p-efficienza > *, .p-efficienza .corpo > * { min-width: 0; }
+.p-efficienza .corpo { display: grid; gap: clamp(40px, 4.6vw, 68px); transition: opacity .2s; }
+.p-efficienza .corpo.attesa { opacity: .5; }
+.p-efficienza .comandi { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.p-efficienza .percorso { width: auto; max-width: 100%; padding: 7px 12px; }
+.p-efficienza .in-calcolo { background: var(--piano-2); padding: 9px 14px; border-radius: 10px; font-size: 13px; justify-self: start; }
+.p-efficienza h2 .perche { vertical-align: 3px; }
+.p-efficienza .frase { font-size: 17px; max-width: 54ch; }
+
+.p-efficienza .risposta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px clamp(36px, 6vw, 96px); align-items: end; }
+.p-efficienza .valore { display: grid; gap: 14px; }
+.p-efficienza .domanda { display: flex; align-items: center; gap: 9px; font-size: clamp(19px, 2vw, 25px); font-weight: 640; font-stretch: 108%; white-space: nowrap; }
+.p-efficienza .domanda b { font-weight: 760; min-width: 2.1em; text-align: center; }
+.p-efficienza .passo { width: 34px; height: 34px; border: 1px solid var(--linea); border-radius: 50%; background: var(--piano-2); font-size: 19px; line-height: 1; padding: 0; cursor: pointer; }
+.p-efficienza .passo:hover:not([disabled]) { background: var(--linea); }
+.p-efficienza .passo[disabled] { opacity: .35; cursor: default; }
+.p-efficienza .numerone { font-size: clamp(92px, 14vw, 196px); font-variant-numeric: proportional-nums; white-space: nowrap; padding-bottom: .06em; }
+.p-efficienza .numerone small { font-size: .2em; }
+.p-efficienza .verdetto { display: grid; gap: 16px; padding-bottom: 6px; }
+.p-efficienza .verdetto h1 { font-size: clamp(28px, 3.5vw, 48px); max-width: 17ch; }
+.p-efficienza .sale h1 { color: var(--accento); }
+.p-efficienza .contesto { color: var(--testo-2); max-width: 60ch; padding-left: 14px; border-left: 2px solid var(--linea); }
+.p-efficienza .tappe { display: flex; gap: 5px; max-width: 340px; }
+.p-efficienza .tappe i { flex: 1; height: 10px; border-radius: 4px; background: var(--piano-2); }
+.p-efficienza .tappe .fatta { background: var(--accento); }
+.p-efficienza .risposta-vuota { display: grid; gap: 18px; max-width: 760px; }
+.p-efficienza .sopra { display: flex; align-items: center; gap: 8px; color: var(--testo-2); font-weight: 560; }
+
+.p-efficienza .coppia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px clamp(28px, 3.6vw, 56px); }
+.p-efficienza .pannello { display: grid; gap: 12px; align-content: start; min-width: 0; overflow-x: clip; }
+.p-efficienza .pannello header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 8px 20px; }
+.p-efficienza .pannello header p { margin-top: 5px; }
+.p-efficienza .alto { height: 380px; }
+.p-efficienza .legenda { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--testo-2); font-size: 13px; }
+.p-efficienza .legenda li { display: flex; align-items: center; gap: 7px; }
+.p-efficienza .legenda i { width: 16px; height: 3px; border-radius: 2px; }
+
+.p-efficienza .tenuta { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 5vw, 80px); align-items: start; }
+.p-efficienza .tenuta > :only-child, .p-efficienza .tenuta > h2, .p-efficienza .tenuta > p { grid-column: 1 / -1; }
+.p-efficienza .lettura { display: grid; gap: 12px; align-content: start; }
+.p-efficienza .barre { min-width: 0; }
+.p-efficienza .riga, .p-efficienza .scala { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 58px; gap: 16px; align-items: center; }
+.p-efficienza .riga { padding: 5px 0; text-decoration: none; border-radius: 6px; }
+.p-efficienza .riga:hover { background: var(--piano); }
+.p-efficienza .chi { display: flex; gap: 10px; min-width: 0; white-space: nowrap; }
+.p-efficienza .chi b { font-weight: 620; min-width: 3.6em; }
+.p-efficienza .chi .tenue { overflow: hidden; text-overflow: ellipsis; }
+.p-efficienza .scala { font-size: 12px; color: var(--testo-2); height: 20px; }
+.p-efficienza .scala div { position: relative; height: 100%; }
+.p-efficienza .scala i { position: absolute; font-style: normal; transform: translateX(-50%); }
+.p-efficienza .pista { position: relative; height: 26px; }
+.p-efficienza .tacca { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--linea); }
+.p-efficienza .barra { position: absolute; top: 5px; height: 16px; background: var(--colore); border-radius: 0 4px 4px 0; }
+.p-efficienza .barra.sotto { background: var(--testo-3); border-radius: 4px 0 0 4px; }
+.p-efficienza .quanto { text-align: right; font-weight: 620; }
+
+.p-efficienza .limiti { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 36px clamp(28px, 4vw, 60px); }
+.p-efficienza .giro { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.p-efficienza .giro header { display: grid; gap: 4px; }
+.p-efficienza .giro th:first-child, .p-efficienza .giro td:first-child { padding-left: 0; }
+
+.p-efficienza .elenco { display: grid; gap: 16px; justify-items: start; }
+.p-efficienza .tabella { width: 100%; min-width: 0; }
+.p-efficienza .tabella th, .p-efficienza .tabella td { text-align: right; }
+.p-efficienza .tabella th:first-child, .p-efficienza .tabella td:first-child { text-align: left; padding-left: 0; }
+.p-efficienza td a { text-decoration: none; }
+.p-efficienza td a:hover { text-decoration: underline; }
+.p-efficienza td b { font-weight: 620; margin-right: 6px; }
+.p-efficienza .base-dati { display: grid; gap: 8px; max-width: 80ch; }
+.p-efficienza .base-dati .perche { vertical-align: 1px; }
+
+@media (min-width: 1001px) {
+  .p-efficienza .pannello { grid-row: span 3; grid-template-rows: subgrid; }
+  .p-efficienza .coppia { row-gap: 12px; }
+}
+@media (max-width: 1000px) {
+  .p-efficienza .risposta, .p-efficienza .coppia, .p-efficienza .tenuta { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .p-efficienza .alto { height: 300px; }
+  .p-efficienza .domanda { gap: 7px; }
+  .p-efficienza .riga, .p-efficienza .scala { grid-template-columns: 56px minmax(0, 1fr) 54px; gap: 10px; }
+  .p-efficienza .chi .tenue, .p-efficienza .largo { display: none; }
+  .p-efficienza .tabella th, .p-efficienza .tabella td { padding-inline: 5px; }
+  .p-efficienza td a .tenue { display: block; }
+}

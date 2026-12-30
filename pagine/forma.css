@@ -1,0 +1,56 @@
+.p-forma { display: grid; gap: clamp(28px, 3.4vw, 48px); }
+.p-forma > * { min-width: 0; }
+.p-forma .cima { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 60px; }
+.p-forma .frase { margin-top: 14px; max-width: 52ch; font-size: 17px; }
+.p-forma .indici { display: flex; flex-wrap: wrap; gap: 18px 40px; }
+.p-forma .indici .numero { font-size: 46px; }
+.p-forma .comandi { margin-bottom: -14px; min-width: 0; }
+.p-forma .andamento { display: grid; gap: 26px; }
+.p-forma .pannello { min-width: 0; }
+.p-forma .pannello header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; margin-bottom: 6px; }
+.p-forma .pannello .nota { margin-left: auto; }
+.p-forma .letto { display: inline-flex; flex-wrap: wrap; gap: 2px 20px; }
+.p-forma .voce { display: inline-flex; align-items: center; gap: 7px; }
+.p-forma .voce i { width: 14px; height: 3px; border-radius: 2px; }
+.p-forma .voce b { font-weight: 680; min-width: 2.2em; }
+.p-forma .fasce ol { list-style: none; padding: 0; margin-top: 14px; }
+.p-forma .fasce li { display: grid; grid-template-columns: 170px 130px minmax(0, 1fr) auto; gap: 4px 20px; align-items: baseline; padding: 11px 14px; border-radius: 10px; }
+.p-forma .fasce li b { font-weight: 640; }
+.p-forma .fasce .qui { background: var(--piano-2); }
+.p-forma .oggi-qui { color: var(--accento); font-weight: 640; }
+.p-forma .zone { display: grid; gap: 26px; transition: opacity .2s; }
+.p-forma .zone.attesa { opacity: .45; }
+.p-forma .zone > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; }
+.p-forma .polare { display: grid; gap: 12px; }
+.p-forma .lettura-polare { display: flex; align-items: center; gap: 10px; font-size: clamp(26px, 3vw, 40px); line-height: 1.1; font-weight: 720; font-stretch: 108%; letter-spacing: -.02em; }
+.p-forma .barra-tre { display: flex; gap: 2px; height: 28px; }
+.p-forma .barra-tre i { border-radius: 4px; flex-basis: 0; min-width: 3px; }
+.p-forma .nomi-tre { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; color: var(--testo-2); }
+.p-forma .nomi-tre i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; }
+.p-forma .nomi-tre b { color: var(--testo); }
+.p-forma .zone-coppia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(28px, 4vw, 64px); align-items: center; }
+.p-forma .zone-coppia > :only-child { grid-column: 1 / -1; }
+.p-forma .per-settimana { min-width: 0; }
+.p-forma .zone-tabella th, .p-forma .zone-tabella td { border: 0; padding: 11px 12px 11px 0; white-space: nowrap; }
+.p-forma .zone-tabella th { color: var(--testo); font-size: 15px; font-weight: 620; }
+.p-forma .zone-tabella th .tenue { font-weight: 400; }
+.p-forma .zone-tabella .lunga { width: 45%; }
+.p-forma .zone-tabella .lunga i { display: block; height: 16px; min-width: 2px; border-radius: 0 4px 4px 0; }
+.p-forma .zone-tabella .quanto { text-align: right; padding-right: 0; font-weight: 600; }
+.p-forma .base-dati { display: grid; gap: 8px; max-width: 80ch; }
+.p-forma .base-dati b { color: var(--testo); }
+.p-forma .base-dati .perche, .p-forma .nota-indici .perche { vertical-align: 1px; margin-left: 4px; }
+.p-forma .nota-indici { text-align: center; color: var(--testo-2); }
+
+@media (max-width: 899px) {
+  .p-forma .zone-coppia { grid-template-columns: minmax(0, 1fr); }
+  .p-forma .fasce li { grid-template-columns: 1fr auto; }
+  .p-forma .fasce li .tenue { grid-column: 1 / -1; }
+  .p-forma .oggi-qui { grid-column: 1 / -1; }
+  .p-forma .pannello .nota { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .p-forma .indici { gap: 18px 24px; }
+  .p-forma .indici .numero { font-size: 38px; }
+  .p-forma .zone-tabella th .tenue { display: none; }
+}

@@ -1,0 +1,216 @@
+/* La sfida occupa tutta la finestra. --a e --b sono i colori delle due uscite. */
+.p-sfida .uscite { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.p-sfida .arena { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: var(--fondo); }
+.p-sfida .tela, .p-sfida .velo, .p-sfida .luci, .p-sfida .gara { position: absolute; inset: 0; }
+.p-sfida .tela.maplibregl-map { font: inherit; }
+.p-sfida .velo, .p-sfida .luci { pointer-events: none; }
+.p-sfida .luci { width: 100%; height: 100%; }
+.p-sfida .gara { pointer-events: none; }
+.p-sfida .arena:not([data-fase="gara"]) .gara, .p-sfida .arena:not([data-fase="prima"]) .inizio, .p-sfida .arena:not([data-fase="esito"]) .finale { display: none; }
+.p-sfida [data-fase="gara"] .velo { background: linear-gradient(to bottom, color-mix(in srgb, var(--fondo) 82%, transparent), transparent 30%, transparent 58%, color-mix(in srgb, var(--fondo) 88%, transparent) 84%, var(--fondo)); }
+.p-sfida [data-fase="prima"] .velo { background: linear-gradient(to bottom, color-mix(in srgb, var(--fondo) 40%, transparent), transparent 24%, color-mix(in srgb, var(--fondo) 60%, transparent) 56%, var(--fondo) 92%); }
+.p-sfida .salta-vista { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Cerchio pieno e rombo vuoto: le due uscite si distinguono anche senza colore */
+.p-sfida .segno { flex: none; display: inline-block; width: 13px; height: 13px; }
+.p-sfida .a > .segno, .p-sfida .a > header > .segno, .p-sfida .segno.a { border-radius: 50%; background: var(--a); }
+.p-sfida .b > .segno, .p-sfida .b > header > .segno, .p-sfida .segno.b { width: 11px; height: 11px; margin: 1px; rotate: 45deg; border: 2.5px solid var(--b); }
+
+/* Prima del via */
+.p-sfida .inizio { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(22px, 4vh, 44px); padding: 20px max(var(--spazio), 4vw) 30px; overflow-y: auto; pointer-events: none; transition: opacity .25s; }
+.p-sfida .inizio > * { pointer-events: auto; }
+.p-sfida .inizio > .duello { pointer-events: none; }
+.p-sfida .inizio button { pointer-events: auto; }
+.p-sfida .attende { opacity: .45; }
+.p-sfida .chiudi { position: absolute; left: max(var(--spazio), 4vw); top: 20px; background: color-mix(in srgb, var(--fondo) 72%, transparent); backdrop-filter: blur(8px); }
+.p-sfida .chiudi:hover { background: var(--piano-2); }
+.p-sfida .duello { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 4vw, 70px); }
+.p-sfida .sfidante { display: grid; justify-items: start; gap: 6px; text-shadow: 0 2px 26px var(--fondo), 0 0 8px var(--fondo); }
+.p-sfida .sfidante.b { justify-items: end; text-align: right; }
+.p-sfida .sfidante > .segno { width: 26px; height: 26px; margin-bottom: 10px; box-shadow: 0 0 34px 8px color-mix(in srgb, var(--a) 60%, transparent); }
+.p-sfida .sfidante.b > .segno { width: 22px; height: 22px; border-width: 5px; margin: 2px 4px 12px; box-shadow: 0 0 34px 6px color-mix(in srgb, var(--b) 45%, transparent); }
+.p-sfida .sfidante h2 { font-size: clamp(30px, 5.6vw, 88px); line-height: .98; font-weight: 780; font-stretch: 112%; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.p-sfida .sfidante .nome { font-weight: 560; font-size: 17px; overflow-wrap: anywhere; }
+.p-sfida .sfidante .tempo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px; }
+.p-sfida .sfidante.b .tempo { justify-content: flex-end; }
+.p-sfida .sfidante .numero { font-size: clamp(30px, 3.6vw, 54px); font-weight: 780; font-stretch: 72%; }
+.p-sfida .mezzo { display: grid; justify-items: center; gap: 14px; color: var(--testo-2); font-size: 17px; }
+.p-sfida .mezzo .bottone { background: color-mix(in srgb, var(--fondo) 72%, transparent); color: var(--testo); }
+.p-sfida .mezzo .bottone:hover { background: var(--piano-2); }
+.p-sfida .partenza { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.p-sfida .avversari h3 { margin-bottom: 9px; color: var(--testo-2); font-weight: 540; }
+.p-sfida .rosa { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 8px; }
+.p-sfida .rivale { flex: none; display: grid; gap: 1px; min-width: 132px; text-align: left; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--linea); background: color-mix(in srgb, var(--piano) 86%, transparent); cursor: pointer; }
+.p-sfida .rivale:hover { background: var(--piano-2); }
+.p-sfida .rivale[aria-pressed="true"] { border-color: var(--b); box-shadow: inset 0 0 0 1px var(--b); }
+.p-sfida .rivale strong { font-weight: 660; font-size: 16px; }
+.p-sfida .rivale small { color: var(--testo-2); font-size: 12px; }
+.p-sfida .riga-via { display: flex; align-items: center; justify-content: space-between; gap: 18px 30px; }
+.p-sfida .condizioni { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.p-sfida .avversari h3 small { margin-left: 10px; font-weight: 400; color: var(--testo-2); }
+.p-sfida .riga-via .perche { display: inline-block; vertical-align: 1px; }
+.p-sfida .parti { font-size: 22px; font-weight: 720; padding: 14px 54px; border-radius: 14px; box-shadow: 0 10px 44px color-mix(in srgb, var(--accento) 34%, transparent); }
+
+/* Conto alla rovescia */
+.p-sfida .conto { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.p-sfida .conto b { font-size: clamp(160px, 34vh, 340px); line-height: 1; font-weight: 820; font-stretch: 80%; text-shadow: 0 0 80px var(--fondo); animation: conta .8s cubic-bezier(.2, .8, .3, 1) both; }
+.p-sfida .conto .via { font-stretch: 112%; color: var(--accento); }
+@keyframes conta { from { scale: 1.6; opacity: 0; } 30% { opacity: 1; } 75% { opacity: 1; } to { scale: .86; opacity: 0; } }
+
+/* In gara: a sinistra la prima uscita, a destra la seconda, il distacco dalla parte di chi è davanti */
+.p-sfida .fianco { position: absolute; top: 20px; width: min(340px, 44vw); display: grid; gap: 14px; text-shadow: 0 1px 14px var(--fondo); }
+.p-sfida .fianco.a { left: max(var(--spazio), 3vw); }
+.p-sfida .fianco.b { right: max(var(--spazio), 3vw); justify-items: end; text-align: right; }
+.p-sfida .fianco header { display: flex; align-items: center; gap: 12px; }
+.p-sfida .fianco.b header { flex-direction: row-reverse; }
+.p-sfida .fianco header > div { display: grid; min-width: 0; }
+.p-sfida .fianco header strong { font-size: 22px; line-height: 1.15; font-weight: 700; font-stretch: 108%; white-space: nowrap; }
+.p-sfida .fianco header .tenue { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-sfida .stato { font-size: 12px; font-weight: 640; padding: 3px 9px; border-radius: 99px; background: var(--testo); color: var(--fondo); text-shadow: none; white-space: nowrap; }
+.p-sfida .fianco .valori { display: flex; gap: 24px; }
+.p-sfida .fianco.b .valori { flex-direction: row-reverse; }
+.p-sfida .fianco .valori > div { display: grid; gap: 4px; color: var(--testo-2); font-size: 13px; }
+.p-sfida .fianco .numero { font-size: clamp(24px, 2.5vw, 36px); color: var(--testo); white-space: nowrap; }
+.p-sfida .fianco .numero small { font-size: 13px; }
+
+.p-sfida .distacco { position: absolute; top: 146px; left: max(var(--spazio), 3vw); display: grid; gap: 2px; text-shadow: 0 4px 40px var(--fondo), 0 0 12px var(--fondo); transition: left .7s cubic-bezier(.3, 1.3, .4, 1), translate .7s cubic-bezier(.3, 1.3, .4, 1); }
+.p-sfida .distacco[data-chi="b"] { left: calc(100% - max(var(--spazio), 3vw)); translate: -100% 0; text-align: right; }
+.p-sfida .distacco[data-chi="pari"] { left: 50%; translate: -50% 0; text-align: center; }
+.p-sfida .secondi { font-size: clamp(110px, 15.5vw, 230px); line-height: .84; font-weight: 820; font-stretch: 66%; letter-spacing: -.035em; white-space: nowrap; }
+.p-sfida .distacco.lungo .secondi { font-size: clamp(84px, 11.5vw, 170px); }
+.p-sfida .secondi small { font-size: .26em; font-weight: 640; font-stretch: 90%; letter-spacing: 0; margin-left: .14em; color: var(--testo-2); }
+.p-sfida .distacco[data-chi="pari"] .secondi { font-size: clamp(46px, 6vw, 84px); font-stretch: 100%; line-height: 1; }
+.p-sfida .distacco p { display: flex; align-items: baseline; gap: 6px 16px; padding-top: 12px; border-top: 5px solid var(--a); white-space: nowrap; }
+.p-sfida .distacco[data-chi="b"] p { flex-direction: row-reverse; border-top-color: var(--b); }
+.p-sfida .distacco[data-chi="pari"] p { border-color: transparent; }
+.p-sfida .metri { font-size: 30px; font-weight: 720; font-stretch: 82%; }
+.p-sfida .distacco .chi { color: var(--testo-2); }
+
+.p-sfida .annuncio { position: absolute; left: 50%; top: 40%; translate: -50% -50%; width: max-content; max-width: 94vw; display: grid; justify-items: center; gap: 4px; opacity: 0; text-align: center; text-shadow: 0 2px 30px var(--fondo), 0 0 10px var(--fondo); }
+.p-sfida .annuncio b { font-size: clamp(40px, 7.4vw, 116px); line-height: 1; font-weight: 800; font-stretch: 120%; letter-spacing: -.035em; }
+.p-sfida .annuncio span { font-size: clamp(15px, 1.5vw, 20px); font-weight: 560; padding-top: 8px; border-top: 4px solid var(--a); }
+.p-sfida .annuncio[data-chi="b"] span { border-color: var(--b); }
+.p-sfida .annuncio.vivo { animation: annuncia 2.1s both; }
+@keyframes annuncia { from { opacity: 0; scale: 1.5 1; letter-spacing: .3em; } 14% { opacity: 1; scale: 1; letter-spacing: 0; } 74% { opacity: 1; scale: 1; } to { opacity: 0; scale: .97; } }
+
+.p-sfida .plancia { position: absolute; inset: auto 0 0; padding: 0 max(var(--spazio), 3vw) 22px; display: grid; gap: 14px; pointer-events: auto; }
+.p-sfida .striscia { --fatto: 0%; --dietro: 0%; display: grid; gap: 4px; }
+.p-sfida .titolo-striscia { display: flex; align-items: center; gap: 6px 18px; font-size: 13px; color: var(--testo-2); }
+.p-sfida .titolo-striscia span { display: inline-flex; align-items: center; gap: 7px; }
+.p-sfida .titolo-striscia .segno { scale: .8; }
+.p-sfida .onda { position: relative; height: clamp(66px, 11vh, 104px); }
+.p-sfida .onda svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.p-sfida .zero { position: absolute; inset: 50% 0 auto; height: 1px; background: var(--testo-3); opacity: .7; }
+.p-sfida .fatto { position: absolute; inset: -4px 0; clip-path: inset(0 calc(100% - var(--fatto)) 0 0); }
+.p-sfida .fatto svg { inset: 4px 0; height: calc(100% - 8px); }
+.p-sfida .sopra { fill: var(--a); clip-path: inset(0 0 50% 0) view-box; }
+.p-sfida .sotto { fill: var(--b); clip-path: inset(50% 0 0 0) view-box; }
+.p-sfida .sorpasso { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--testo); }
+.p-sfida .fatto .sosta, .p-sfida .titolo-striscia .sosta { width: 8px; height: 8px; background: var(--testo); box-shadow: 0 0 0 2px var(--fondo); }
+.p-sfida .fatto .sosta { position: absolute; margin-left: -4px; }
+.p-sfida .fatto .sosta.a { top: calc(50% + 6px); } .p-sfida .fatto .sosta.b { top: calc(50% - 14px); }
+.p-sfida .testa, .p-sfida .coda { position: absolute; top: -4px; bottom: -4px; left: var(--fatto); width: 2px; margin-left: -1px; background: var(--testo); }
+.p-sfida .coda { left: var(--dietro); background: var(--testo-3); }
+.p-sfida .onda input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; }
+.p-sfida .onda:has(input:focus-visible) { outline: 2px solid var(--accento); outline-offset: 5px; border-radius: 4px; }
+.p-sfida .quota { width: 100%; height: 20px; display: block; }
+.p-sfida .quota path { fill: color-mix(in srgb, var(--testo) 20%, transparent); }
+.p-sfida .tacche { position: relative; height: 16px; font-size: 12px; color: var(--testo-2); }
+.p-sfida .tacche span { position: absolute; translate: -50% 0; }
+.p-sfida .tacche .unita { right: 0; translate: none; }
+.p-sfida .tasti { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.p-sfida .gioca { min-width: 98px; }
+.p-sfida .orologio { display: flex; align-items: baseline; gap: 14px; margin: 0 auto 0 14px; }
+.p-sfida .orologio strong { font-size: 27px; line-height: 1; font-weight: 720; font-stretch: 80%; min-width: 3.1em; }
+
+/* Esito */
+.p-sfida .finale { position: absolute; inset: 16px 16px 16px auto; width: min(560px, 44vw); overflow-y: auto; scrollbar-width: thin; display: grid; align-content: start; gap: 22px; padding: 26px 28px; border-radius: 20px; background: color-mix(in srgb, var(--piano) 93%, transparent); backdrop-filter: blur(18px); }
+.p-sfida .finale > * { min-width: 0; }
+.p-sfida .finale header { display: grid; gap: 4px; padding-left: 16px; border-left: 6px solid var(--testo-3); }
+.p-sfida .finale[data-chi="a"] header { border-color: var(--a); }
+.p-sfida .finale[data-chi="b"] header { border-color: var(--b); }
+.p-sfida .finale header p { font-size: 17px; }
+.p-sfida .finale h1 { font-size: clamp(48px, 6vw, 86px); line-height: .92; font-weight: 800; font-stretch: 84%; letter-spacing: -.03em; }
+.p-sfida .finale h1 small { font-size: .42em; font-weight: 640; margin-left: .2em; letter-spacing: 0; color: var(--testo-2); }
+.p-sfida .finale h2 { font-size: 17px; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.p-sfida .finale table { table-layout: fixed; }
+.p-sfida .finale th:first-child { padding-left: 0; }
+.p-sfida .finale thead .segno { margin-right: 8px; scale: .8; vertical-align: -1px; }
+.p-sfida .finale thead th { color: var(--testo); font-weight: 640; }
+.p-sfida .finale tbody th { border-bottom-color: var(--piano-2); font-weight: 480; }
+.p-sfida .finale td { font-weight: 640; font-size: 16px; white-space: nowrap; }
+.p-sfida .finale .nota { font-size: 14px; margin-top: -8px; }
+.p-sfida .finale .grafico { position: relative; height: 210px; }
+.p-sfida .zona { position: absolute; left: 54px; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--testo-2); pointer-events: none; text-shadow: 0 0 6px var(--piano), 0 0 6px var(--piano); }
+.p-sfida .zona .segno { scale: .75; }
+.p-sfida .zona.a { top: 20px; } .p-sfida .zona.b { bottom: 28px; }
+.p-sfida .svolte { display: grid; margin-inline: -10px; }
+.p-sfida .svolta { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 10px; border: 0; border-radius: 9px; background: none; text-align: left; cursor: pointer; }
+.p-sfida .svolta:hover { background: var(--piano-2); }
+.p-sfida .svolta[aria-pressed="true"] { background: var(--piano-2); box-shadow: inset 0 0 0 1px var(--testo-3); }
+.p-sfida .svolta:focus-visible { outline-offset: -2px; }
+.p-sfida .svolta .segno { scale: .8; }
+.p-sfida .svolta small { color: var(--testo-2); font-size: 13px; white-space: nowrap; }
+.p-sfida .finale .azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+.p-sfida .aperture a:hover { color: var(--testo); }
+
+/* Mappa */
+.p-sfida .comandi { position: absolute; z-index: 1; left: max(var(--spazio), 3vw); top: 50%; translate: 0 -50%; display: grid; border-radius: 10px; overflow: hidden; background: color-mix(in srgb, var(--fondo) 74%, transparent); }
+.p-sfida .arena:not([data-fase="esito"]) .comandi { display: none; }
+.p-sfida .comandi button { width: 38px; height: 38px; border: 0; background: none; font-size: 19px; line-height: 1; cursor: pointer; display: grid; place-items: center; color: var(--testo-2); }
+.p-sfida .comandi button:hover { background: var(--piano-2); color: var(--testo); }
+.p-sfida .comandi button:focus-visible { outline-offset: -3px; }
+.p-sfida .ago { width: 8px; height: 22px; background: linear-gradient(var(--accento) 50%, var(--testo-3) 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.p-sfida .fonti-riga { position: absolute; right: max(var(--spazio), 3vw); bottom: 4px; }
+.p-sfida [data-fase="esito"] .fonti-riga { right: auto; left: max(var(--spazio), 3vw); }
+.p-sfida .senza-webgl .fonti-riga { display: none; }
+.p-sfida .fonti { font-size: 11px; color: var(--testo-3); text-shadow: 0 0 5px var(--fondo); }
+.p-sfida .fonti a { text-decoration: none; }
+.p-sfida .fonti a:hover { text-decoration: underline; color: var(--testo); }
+
+@media (max-width: 900px) {
+  .p-sfida .finale { inset: auto 0 0; width: auto; height: 60%; border-radius: 20px 20px 0 0; padding: 20px var(--spazio) 26px; }
+  .p-sfida [data-fase="esito"] .fonti-riga { bottom: calc(60% + 4px); }
+  .p-sfida .comandi { top: 14px; translate: none; left: auto; right: 12px; }
+}
+@media (max-width: 700px) {
+  .p-sfida .inizio { gap: 20px; padding-bottom: 26px; }
+  .p-sfida .duello { gap: 10px; align-items: start; }
+  .p-sfida .mezzo { align-self: center; font-size: 14px; }
+  .p-sfida .mezzo .bottone { padding: 7px 10px; font-size: 13px; }
+  .p-sfida .sfidante h2 { font-size: 27px; font-stretch: 100%; }
+  .p-sfida .sfidante p.tenue, .p-sfida .sfidante .nome, .p-sfida .sfidante .tempo .tenue { font-size: 13px; line-height: 1.35; }
+  .p-sfida .riga-via { flex-direction: column; align-items: stretch; gap: 14px; }
+  .p-sfida .riga-via p { font-size: 13px; }
+  .p-sfida .fianco { top: 14px; gap: 9px; }
+  .p-sfida .fianco header { gap: 8px; }
+  .p-sfida .fianco header strong { font-size: 17px; }
+  .p-sfida .fianco header .tenue { display: none; }
+  .p-sfida .fianco .valori { gap: 12px; }
+  .p-sfida .fianco .valori > div { font-size: 11px; }
+  .p-sfida .fianco .numero { font-size: 22px; }
+  .p-sfida .fianco .numero small { font-size: 11px; }
+  .p-sfida .distacco { top: 100px; }
+  .p-sfida .secondi { font-size: 104px; } .p-sfida .distacco.lungo .secondi { font-size: 78px; }
+  .p-sfida .metri { font-size: 23px; }
+  .p-sfida .plancia { gap: 10px; padding-bottom: 24px; }
+  .p-sfida .tasti { gap: 7px; }
+  .p-sfida .tasti .bottone { padding: 8px 11px; }
+  .p-sfida .orologio { order: -2; flex: 1 1 200px; margin: 0; }
+  .p-sfida .coda-tasti { order: -1; }
+  .p-sfida .gioca { min-width: 74px; }
+  .p-sfida .parti { padding: 13px; }
+  .p-sfida .finale h1 { font-size: 54px; }
+}
+/* Telefono in orizzontale: resta spazio per la strada */
+@media (max-height: 560px) and (min-width: 701px) {
+  .p-sfida .distacco { top: 104px; }
+  .p-sfida .secondi, .p-sfida .distacco.lungo .secondi { font-size: 68px; }
+  .p-sfida .distacco p { padding-top: 6px; border-top-width: 3px; }
+  .p-sfida .metri { font-size: 20px; }
+  .p-sfida .fianco { top: 12px; gap: 6px; }
+  .p-sfida .onda { height: 44px; }
+  .p-sfida .quota, .p-sfida .titolo-striscia { display: none; }
+  .p-sfida .plancia { gap: 6px; padding-bottom: 18px; }
+  .p-sfida .inizio { justify-content: flex-start; padding-top: 74px; }
+}
