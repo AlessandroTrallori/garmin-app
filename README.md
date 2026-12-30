@@ -117,7 +117,7 @@ Ogni aiuto è benvenuto, anche senza saper programmare: segnalare un errore, mig
 - **Da dove cominciare:** i [compiti adatti a chi inizia](https://github.com/AlessandroTrallori/garmin-app/labels/good%20first%20issue).
 - **Come si fa:** la guida è in [CONTRIBUTING.it.md](CONTRIBUTING.it.md).
 
-Tutti possono modificare la versione `aperta`: se le prove passano, la modifica entra da sola. La versione `main`, quella da scaricare, resta stabile, e le versioni precedenti sono in [Releases](https://github.com/AlessandroTrallori/garmin-app/releases).
+Tutti possono modificare la versione `aperta`: se le prove passano, la modifica entra da sola. La versione `main`, quella da scaricare, resta stabile, e le versioni precedenti sono in [Tags](https://github.com/AlessandroTrallori/garmin-app/tags).
 
 Non serve un orologio Garmin: l'app si prova con dati finti.
 
