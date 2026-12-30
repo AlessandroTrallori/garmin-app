@@ -46,8 +46,8 @@ let libreria;
 function caricaLibreria() {
   libreria ??= Promise.all([
     import("./vendor/maplibre-gl.mjs"),
-    new Promise((ok) => document.head.prepend(h("link", { rel: "stylesheet", href: "/vendor/maplibre-gl.css", onload: ok, onerror: ok }))),
-  ]).then(([ml]) => { ml.setWorkerUrl("/vendor/maplibre-gl-worker.mjs"); return ml; });
+    new Promise((ok) => document.head.prepend(h("link", { rel: "stylesheet", href: "vendor/maplibre-gl.css", onload: ok, onerror: ok }))),
+  ]).then(([ml]) => { ml.setWorkerUrl(new URL("./vendor/maplibre-gl-worker.mjs", import.meta.url).href); return ml; });
   libreria.catch(() => { libreria = null; });
   return libreria;
 }

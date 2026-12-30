@@ -206,3 +206,13 @@ Tabelle `salute_azioni` e `salute_diario`, create da `api_salute`. Nel profilo: 
 - I formati `prova` e `test_soglia` non hanno limiti di battito sull'orologio.
 - `copie.py`: una copia al giorno (zip con `garmin.db` ed `esplora.db`, mai `.env`), 7 giornaliere e una al mese per 12 mesi; tocca solo file con il proprio nome. La cartella scelta sta in `dati/copie.json`, fuori dal database. Il ripristino controlla la copia e salva prima lo stato di adesso. Si apre dal fondo della pagina, non dal menu. `GET/POST /copie`, `PUT /copie/luogo`, `GET /copie/<nome>`, `POST /copie/ripristina`.
 - `riempi` in `static/comune.js`: come `replaceChildren`, ma salta i valori mancanti.
+
+## Oltrepasso sul telefono (30/12/2026)
+
+- `strumenti/telefono.py` prepara una cartella di soli file (nessun dato, nessuna chiave): pagine, Pyodide e il codice Python in `app.zip`. `telefono/avvio.js` sostituisce `fetch` per `/api/…`, `motore.js` è il motore (una richiesta alla volta), `ponte.py` toglie rete, server e lavori in sottofondo, `cerca.js` è un secondo motore solo per la ricerca di percorsi.
+- Percorsi dei file sempre relativi: la versione per telefono non sta alla radice del sito.
+- Una modifica si conferma solo dopo che è scritta nella memoria del telefono.
+- `telefono/postino.py` gira in uno spazio GitHub privato. In chiaro restano solo date, esito e metà pubblica della chiave del telefono (`stato.json`); i pacchi sono cifrati (ECDH P-256, HKDF, AES-GCM). Mai stampare dati, chiavi o risposte di Garmin. Gli errori sono parole fisse, tradotte da `ponte.GUASTI`.
+- `postino.yml` prende il codice da un commit preciso: si cambia solo dopo averlo letto. Il codice GitHub del telefono ha solo Contents in lettura e Actions in scrittura.
+- La metà segreta sta in IndexedDB e non si può esportare: con un telefono nuovo il postino butta i vecchi pacchi e riparte da capo.
+- Sul telefono non funziona l'invio all'orologio; diario e piano non si uniscono a quelli del computer.

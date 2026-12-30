@@ -1,0 +1,42 @@
+# Da mettere in uno spazio GitHub PRIVATO chiamato «oltrepasso-dati», in .github/workflows/postino.yml.
+# La chiave Garmin va in Settings > Secrets and variables > Actions, con il nome CHIAVE_GARMIN.
+name: Postino
+on:
+  schedule:
+    - cron: "17 4,10,16,20 * * *"
+  workflow_dispatch:
+    inputs:
+      telefono: { description: "Codice pubblico del telefono", required: false }
+      tutto: { description: "Riscarica tutto", required: false, default: "false" }
+      richiesta: { description: "Numero della richiesta", required: false }
+permissions:
+  contents: write
+concurrency: postino
+jobs:
+  porta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: spazio }
+      # Sempre lo stesso codice già controllato: cambia solo cambiando questa riga.
+      - uses: actions/checkout@v4
+        with: { repository: AlessandroTrallori/garmin-app, ref: __COMMIT__, path: app, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install --quiet garmin-connect-personal-api-python==1.1.0 garmin-fit-sdk==21.225.0 cryptography==51.0.1
+      - run: python app/telefono/postino.py spazio
+        env:
+          TZ: Europe/Rome
+          CHIAVE_GARMIN: ${{ secrets.CHIAVE_GARMIN }}
+          TELEFONO: ${{ inputs.telefono }}
+          TUTTO: ${{ inputs.tutto }}
+          RICHIESTA: ${{ inputs.richiesta }}
+      - run: |
+          git config user.name postino
+          git config user.email postino@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || git commit --quiet -m "Dati aggiornati"
+          git pull --quiet --rebase
+          git push --quiet
+        working-directory: spazio

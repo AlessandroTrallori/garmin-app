@@ -1,0 +1,10 @@
+#attesa { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+#attesa h1 { margin: 0; font-size: 1.6rem; }
+#attesa p { margin: 0; max-width: 32ch; }
+#attesa input[type="file"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#attesa label:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
+body { padding-bottom: env(safe-area-inset-bottom); }
+.collega { display: grid; gap: 12px; text-align: left; max-width: 40ch; justify-items: start; }
+.collega ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.collega .campo { width: 100%; font-size: 16px; }
+.collega .errore:empty { display: none; }

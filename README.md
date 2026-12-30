@@ -88,6 +88,16 @@ La forza passa solo con il cavo. Trovi il cavo nella stessa finestra, in **Prefe
 
 L'invio senza cavo è stato provato con un Garmin vero: le sedute possono metterci qualche minuto. Il cavo è stato provato solo con un orologio simulato.
 
+## Oltrepasso su iPhone, senza computer
+
+L'app può vivere anche sul telefono: lo stesso codice gira dentro la pagina, si apre dalla schermata Home e funziona pure senza rete. Garmin però non lascia leggere i dati direttamente a una pagina, quindi serve un «postino»: uno spazio GitHub **privato**, tuo, che scarica le novità, le cifra e le consegna. I pacchi li apre solo il tuo telefono.
+
+1. Crea un repository privato chiamato `oltrepasso-dati`, con dentro `.github/workflows/postino.yml` preso da [telefono/postino.yml](telefono/postino.yml). Al posto di `__COMMIT__` metti il numero del commit di questo progetto che vuoi usare.
+2. In quel repository, *Settings › Secrets and variables › Actions*, aggiungi `CHIAVE_GARMIN` con la tua chiave.
+3. Apri la pagina dell'app con Safari, *Condividi › Aggiungi a schermata Home*, e segui i passi che vedi al primo avvio.
+
+Da sapere: la chiave Garmin sta tra i segreti di quel repository, e per qualche minuto i computer di GitHub vedono i dati in chiaro, mentre li scaricano e li cifrano. Diario e piano del telefono non si uniscono a quelli del computer. L'invio degli allenamenti all'orologio si fa solo dal computer.
+
 ## Dove stanno i dati
 
 La chiave sta nel file `.env`, gli allenamenti nella cartella `dati/`, entrambi sul tuo computer. Git li ignora: non aggiungerli a mano.

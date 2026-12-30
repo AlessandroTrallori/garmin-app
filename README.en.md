@@ -88,6 +88,16 @@ Strength only goes over the cable. You will find the cable in the same window, u
 
 Sending without a cable has been tested with a real Garmin: sessions can take a few minutes to arrive. The cable has only been tested with a simulated watch.
 
+## Oltrepasso on iPhone, no computer needed
+
+The app can also live on your phone: the same code runs inside the page, opens from the Home Screen and works offline. Garmin does not let a web page read your data directly, so you need a “courier”: your own **private** GitHub repository that downloads what's new, encrypts it and hands it over. Only your phone can open the parcels.
+
+1. Create a private repository called `oltrepasso-dati` containing `.github/workflows/postino.yml`, copied from [telefono/postino.yml](telefono/postino.yml). Replace `__COMMIT__` with the commit of this project you want to use.
+2. In that repository, under *Settings › Secrets and variables › Actions*, add `CHIAVE_GARMIN` with your key.
+3. Open the app page in Safari, *Share › Add to Home Screen*, and follow the steps shown on first launch.
+
+Good to know: your Garmin key is stored among that repository's secrets, and for a few minutes GitHub's computers see your data unencrypted while they download and encrypt it. The diary and plan on the phone are not merged with those on the computer. Sending workouts to the watch works from the computer only.
+
 ## Where your data stays
 
 The key is stored in `.env` and your workouts in the `dati/` folder, both on your computer. Git ignores them: do not add them by hand.
