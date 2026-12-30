@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -434,9 +435,11 @@ def test_troppe_richieste(garmin):
     assert garmin.conta("search/activities") == 4
 
 
-def test_pausa_fra_richieste(garmin):
+def test_pausa_fra_richieste(garmin, monkeypatch):
+    # Orologio fermo: su un computer lento una richiesta lunga accorcia la pausa che segue.
+    monkeypatch.setattr(sincronizza, "time", SimpleNamespace(monotonic=lambda: 0.0))
     scarica()
-    assert len([a for a in garmin.attese if 0.3 < a <= sincronizza.PAUSA]) >= len(garmin.richieste) - 1
+    assert garmin.attese.count(sincronizza.PAUSA) >= len(garmin.richieste) - 1
 
 
 def test_senza_rete(garmin, monkeypatch):

@@ -32,7 +32,7 @@ def _comprimi(pacchetti: Path, uscita: Path) -> None:
     voci = [(f, f.name) for f in sorted(APP.glob("*.py"))] + [(APP / "telefono" / "ponte.py", "ponte.py")]
     voci += [(f, str(f.relative_to(APP))) for f in sorted((APP / "lingue").rglob("*.json"))] + [(APP / "static" / "index.html", "static/index.html")]
     for nome in PACCHETTI:
-        voci += [(f, str(f.relative_to(pacchetti))) for f in sorted((pacchetti / nome).rglob("*")) if f.is_file() and "__pycache__" not in f.parts]
+        voci += [(f, str(f.relative_to(pacchetti))) for f in sorted((pacchetti / nome).rglob("*")) if f.is_file() and "__pycache__" not in f.parts and f.suffix not in (".so", ".pyd", ".c", ".pyi")]  # i pezzi compilati valgono solo sul computer
     for info in sorted(pacchetti.glob("*.dist-info/**/*")):
         if info.is_file() and info.name != "RECORD":  # versioni e licenze
             voci.append((info, str(info.relative_to(pacchetti))))
