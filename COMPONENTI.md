@@ -9,7 +9,7 @@ La licenza di questo progetto non cambia quelle qui sotto.
 | [Archivo](https://github.com/Omnibus-Type/Archivo) | `static/font/archivo.woff2` | SIL Open Font License 1.1: `LICENSE-archivo` |
 | Corpo 3D, ricavato da [MakeHuman](https://github.com/makehumancommunity/makehuman) | `static/ologramma/corpo.bin` | CC0 1.0 |
 
-Installati a parte, non inclusi qui: [client ufficiale della Personal API](https://github.com/garmin/connect-personal-api-python) (Apache 2.0), Garmin FIT SDK (licenza FIT di Garmin), Flask, Waitress.
+Installati a parte, non inclusi qui: [client ufficiale della Personal API](https://github.com/garmin/connect-personal-api-python) (Apache 2.0), Garmin FIT SDK (licenza FIT di Garmin), Flask, Waitress, [PyUSB](https://github.com/pyusb/pyusb) (BSD a 3 clausole), [libusb-package](https://github.com/pyocd/libusb-package) (Apache 2.0, contiene libusb, LGPL 2.1).
 
 Scaricati durante l'uso, non inclusi qui:
 

@@ -270,7 +270,7 @@ def scheda(s: dict, atleta: dict | None = None, passi: dict | None = None, turno
     if tipo == "forza":
         f = esercizi_forza(durata, atleta, turno)
         esito["riscaldamento"] = [tr("5 min di movimento leggero: cyclette, corda o camminata veloce"), tr("una serie leggera del primo esercizio")]
-        esito["esercizi"] = f["esercizi"]
+        esito["esercizi"], esito["pausa_s"] = f["esercizi"], f["pausa_s"]
         esito["centrale"] = [f"{e['serie']} × {e['ripetizioni']} · {tr(e['nome'])}: {tr(e['come'])}" for e in f["esercizi"]]
         esito["recuperi"] = tr("{} tra le serie. Con meno pausa si alza meno peso.", minuti(f['pausa_s']))
         esito["defaticamento"] = [tr("2–3 min di respiro tranquillo e movimenti ampi")]
@@ -310,6 +310,7 @@ def scheda(s: dict, atleta: dict | None = None, passi: dict | None = None, turno
         }[tipo]]
         if tipo == "facile" and sport == "corsa" and atleta.get("livello") == "inizio":
             corri, cammina = CORRI_CAMMINA[min(len(CORRI_CAMMINA) - 1, (max(1, atleta.get("settimana_piano") or 1) - 1) // 2)]
+            esito["corri_cammina"] = [corri, cammina]
             esito["centrale"] = [tr("{} alternando {} {} di corsa lenta e {} di cammino; se il respiro sale troppo, cammina prima", minuti(corpo), corri, tr('minuto') if corri == 1 else tr('minuti'), cammina), tr("ogni due settimane il tratto di corsa si allunga; se per te è già facile, cammina solo quando serve")]
         if tipo == "facile" and sport == "bici":
             esito["centrale"].append(tr("rapporto leggero, pedalata agile e senza strappi"))

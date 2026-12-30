@@ -1828,5 +1828,17 @@ export default {
  "È già tra le tue azioni.": "It is already among your actions.",
  "È la tua uscita più veloce delle {} fatte qui: {} meglio della seconda.": "This is your fastest of the {0} activities here: {1} better than the second.",
  "È una stima da {} attività su {}: Garmin non misura i muscoli uno per uno. {}": "This is an estimate from {0} activities out of {1}: Garmin does not measure muscles one by one. {2}",
- "−{} dal primo": "−{0} from the first"
+ "−{} dal primo": "−{0} from the first",
+ "Manda all'orologio": "Send to the watch",
+ "In questa settimana non ci sono sedute da mandare.": "There are no sessions to send in this week.",
+ "Scarica i file": "Download the files",
+ "Collega l'orologio al computer con il suo cavo e sbloccalo. Lo riconosco da solo.": "Connect the watch to the computer with its cable and unlock it. I will spot it by myself.",
+ "L'orologio non viene riconosciuto?": "Is the watch not recognised?",
+ "Prova un altro cavo: alcuni caricano soltanto. Chiudi Garmin Express e aspetta mezzo minuto. In alternativa copia i file a mano nella cartella GARMIN/NewFiles dell'orologio; sul Mac, se non compare nel Finder, serve un programma gratuito come OpenMTP.": "Try another cable: some only charge. Close Garmin Express and wait half a minute. Otherwise copy the files by hand into the watch's GARMIN/NewFiles folder; on a Mac, if it does not appear in Finder, you need a free program such as OpenMTP.",
+ "Se poi il piano cambia, l'orologio non lo sa: rimanda la seduta e cancella lì quella vecchia.": "If the plan changes later, the watch does not know: send the session again and delete the old one there.",
+ "Manda": "Send",
+ "Scegli almeno una seduta.": "Choose at least one session.",
+ "Seduta copiata. Ora stacca il cavo: sull'orologio apri lo sport, poi Allenamento e Allenamenti.": "Session copied. Now unplug the cable: on the watch open the sport, then Training and Workouts.",
+ "Orologio collegato: {}.": "Watch connected: {0}.",
+ "{} sedute copiate. Ora stacca il cavo: sull'orologio apri lo sport, poi Allenamento e Allenamenti.": "{0} sessions copied. Now unplug the cable: on the watch open the sport, then Training and Workouts."
 };

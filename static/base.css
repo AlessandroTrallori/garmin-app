@@ -159,6 +159,11 @@ dialog dd { margin: 0; white-space: pre-line; }
 .finestra-coach .azioni { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .finestra-coach .azioni > :first-child:nth-last-child(3) { margin-right: auto; }
 .finestra-coach .errore { border-left: 3px solid var(--male); padding-left: 10px; }
+.finestra-coach .da-mandare { display: grid; gap: 12px; }
+.finestra-coach .da-mandare b { display: block; font-weight: 620; }
+.finestra-coach .orologio { border-left: 3px solid var(--linea); padding-left: 12px; color: var(--testo-2); }
+.finestra-coach .orologio.collegato { border-color: var(--bene); color: var(--testo); font-weight: 620; }
+.finestra-coach details p { margin-top: 8px; }
 .finestra-coach .dove { display: grid; gap: 6px; font-size: 14px; color: var(--testo-2); }
 .finestra-coach .dove .campo { font-size: 15px; color: var(--testo); }
 .finestra-coach .avviso-dolore { border-left: 3px solid var(--attenzione); padding-left: 12px; }

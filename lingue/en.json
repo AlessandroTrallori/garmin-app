@@ -1803,5 +1803,13 @@
  "È un accordo tra esperti: non fissa una soglia oltre la quale l'irregolarità fa male.": "It is an agreement among experts: it does not set a threshold beyond which irregularity is harmful.",
  "È un'associazione {}, non una causa. {}": "It is a {0} association, not a cause. {1}",
  "È una media: la risposta cambia molto da persona a persona e può calare nel tempo.": "It is an average: the response varies a lot from person to person and may fade over time.",
- "È una stima dichiarata, non una garanzia: è stata tarata su atleti simulati, perché servono molte gare per misurarla su una persona sola. Su una distanza mai avvicinata in allenamento cresce di più dal lato lento. Una gara calda può andare oltre: qui il caldo non è previsto.": "It is a declared estimate, not a guarantee: it was tuned on simulated athletes, because many races are needed to measure it on one person. Over a distance never approached in training it grows more on the slow side. A hot race can go beyond it: heat is not predicted here."
+ "È una stima dichiarata, non una garanzia: è stata tarata su atleti simulati, perché servono molte gare per misurarla su una persona sola. Su una distanza mai avvicinata in allenamento cresce di più dal lato lento. Una gara calda può andare oltre: qui il caldo non è previsto.": "It is a declared estimate, not a guarantee: it was tuned on simulated athletes, because many races are needed to measure it on one person. Over a distance never approached in training it grows more on the slow side. A hot race can go beyond it: heat is not predicted here.",
+ "Nel frattempo la settimana è cambiata. Chiudi, guarda le sedute e riprova.": "The week has changed in the meantime. Close this, look at the sessions and try again.",
+ "«{}» non ha una struttura da mandare all'orologio.": "“{0}” has no steps to send to the watch.",
+ "La copia sull'orologio non è riuscita. Sbloccalo, stacca e riattacca il cavo, poi riprova.": "Copying to the watch did not work. Unlock it, unplug the cable and plug it back in, then try again.",
+ "pausa": "rest",
+ "corsa lenta": "slow run",
+ "Non vedo l'orologio. Collegalo al computer con il suo cavo e riprova.": "I can't see the watch. Connect it to the computer with its cable and try again.",
+ "Un altro programma sta usando l'orologio. Chiudi Garmin Express o OpenMTP, stacca e riattacca il cavo, poi riprova.": "Another program is using the watch. Close Garmin Express or OpenMTP, unplug the cable and plug it back in, then try again.",
+ "La copia si è fermata: {} su {} sono già sull'orologio. Stacca e riattacca il cavo, poi manda solo le altre.": "Copying stopped: {0} of {1} are already on the watch. Unplug the cable and plug it back in, then send only the others."
 }

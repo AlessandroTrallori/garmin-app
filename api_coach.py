@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import io
 import json
 import sqlite3
+import zipfile
 from datetime import date, timedelta
 from statistics import median
 
-from flask import Blueprint, abort, jsonify, request
+from flask import Blueprint, Response, abort, jsonify, request
 
 import analisi
 import api_analisi
@@ -16,6 +18,7 @@ import archivio
 import atleta as conoscenza
 import coach
 import lingua
+import orologio
 import previsioni
 import programma
 import sedute
@@ -545,3 +548,57 @@ def ripristina():
                 rimesse.append(_scrivi(db, x, codice))
                 occupate.add(x["chiave"])
     return jsonify(rimesse=rimesse)
+
+
+# --- L'orologio --------------------------------------------------------------------------------
+
+def _da_mandare(settimana: object) -> tuple[list[dict], dict]:
+    """Le sedute ancora da fare di quella settimana che hanno dei passi, con la scheda; e le zone per sport."""
+    s = storico()
+    with archivio.database() as db:
+        d = _dati(db, s)
+    p = _con_schede(coach.piano(d, _lunedi(settimana, d)), d, s)
+    a = d["oggi"].isoformat()
+    return [x for x in p["sedute"] if x["stato"] in ("proposta", "in_calendario") and x["data"] >= a and orologio.passi(x, p["zone"].get(x["sport"]))], p["zone"]
+
+
+def _file(settimana: object, chiavi: object) -> dict[str, bytes]:
+    if not isinstance(chiavi, list) or not chiavi or len(chiavi) > 50 or any(not isinstance(k, str) for k in chiavi):
+        raise ErroreApp(tr("Scegli almeno una seduta."))
+    pronte, zone = _da_mandare(settimana)
+    scelte = [x for x in pronte if x["chiave"] in chiavi]
+    if len(scelte) != len(set(chiavi)):
+        raise ErroreApp(tr("Nel frattempo la settimana è cambiata. Chiudi, guarda le sedute e riprova."))
+    return {orologio.nome_file(x): orologio.file_fit(x, zone.get(x["sport"])) for x in scelte}
+
+
+@api.get("/coach/orologio")
+def guarda_orologio():
+    """L'orologio collegato, se c'è, e le sedute che si possono mandare. Con `solo_orologio` non ricalcola la settimana."""
+    nome = orologio.collegato()
+    if request.args.get("solo_orologio"):
+        return jsonify(orologio=nome)
+    pronte, _ = _da_mandare(request.args.get("settimana"))
+    return jsonify(orologio=nome, sedute=[{k: x[k] for k in ("chiave", "data", "titolo", "sport", "durata_s")} for x in pronte])
+
+
+@api.post("/coach/orologio")
+def manda_all_orologio():
+    c = _corpo()
+    file = _file(c.get("settimana"), c.get("chiavi"))
+    orologio.copia(file)
+    return jsonify(mandate=len(file))
+
+
+@api.get("/coach/orologio/file")
+def scarica_allenamenti():
+    """Gli stessi file da copiare a mano: uno solo così com'è, più di uno in uno zip."""
+    file = _file(request.args.get("settimana"), request.args.getlist("chiave"))
+    nome, dati = next(iter(file.items()))
+    if len(file) > 1:
+        pacco = io.BytesIO()
+        with zipfile.ZipFile(pacco, "w") as z:
+            for n, x in file.items():
+                z.writestr(n, x)
+        nome, dati = "allenamenti-coach.zip", pacco.getvalue()
+    return Response(dati, mimetype="application/octet-stream", headers={"Content-Disposition": f'attachment; filename="{nome}"'})

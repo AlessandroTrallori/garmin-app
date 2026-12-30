@@ -92,7 +92,8 @@ def programma() -> dict[str, str]:
         for x in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             if isinstance(x, ast.Call) and getattr(x.func, "id", "") == "tr" and x.args and isinstance(x.args[0], ast.Constant) and isinstance(x.args[0].value, str):
                 trovati.setdefault(x.args[0].value, f.name)
-            if isinstance(x, ast.Raise) and isinstance(x.exc, ast.Call) and x.exc.args and isinstance(x.exc.args[0], ast.Constant) and isinstance(x.exc.args[0].value, str):
+            # ErroreMtp va solo nel registro: chi usa l'app legge le frasi di orologio.py.
+            if isinstance(x, ast.Raise) and isinstance(x.exc, ast.Call) and getattr(x.exc.func, "id", getattr(x.exc.func, "attr", "")) != "ErroreMtp" and x.exc.args and isinstance(x.exc.args[0], ast.Constant) and isinstance(x.exc.args[0].value, str):
                 trovati.setdefault(x.exc.args[0].value, f.name)
         if f.name == "server.py":  # si accende importandolo: basta leggerne i testi
             for x in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):

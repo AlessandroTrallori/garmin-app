@@ -153,7 +153,7 @@ export async function monta(el, { params, segnale }) {
   }
 
   function apriScheda(s) {
-    const f = h("dialog.p-coach.finestra.larga", { "aria-label": s.titolo, onclose: () => f.remove(), onmousedown: (e) => e.target === f && f.close() }, h("h2", s.titolo), h("p.tenue", `${durata(s.durata_s)}. ${s.perche}`), scheda(s), h("div.azioni", h("button.bottone", { type: "button", onclick: () => f.close() }, tr("Chiudi"))));
+    const f = h("dialog.p-coach.finestra.larga", { "aria-label": s.titolo, onclose: () => f.remove(), onmousedown: (e) => e.target === f && f.close() }, h("h2", s.titolo), h("p.tenue", `${durata(s.durata_s)}. ${s.perche}`), scheda(s), h("div.azioni", mandabile(s) && h("button.bottone", { type: "button", onclick: () => { f.close(); apriOrologio(s); } }, tr("Manda all'orologio")), h("button.bottone", { type: "button", onclick: () => f.close() }, tr("Chiudi"))));
     document.body.append(f);
     f.showModal();
   }
@@ -292,6 +292,7 @@ export async function monta(el, { params, segnale }) {
           delCoach.length > 0 && !w.passata && h("button.bottone", { type: "button", onclick: togliTutte }, tr("Togli dal calendario")),
           proposte.length > 0 && h("button.bottone.primario.metti", { type: "button", onclick: (e) => metti(proposte.map((s) => s.chiave), e.currentTarget) },
             delCoach.length ? proposte.length > 1 ? tr`Metti nel calendario le altre ${proposte.length}` : tr("Metti nel calendario l'altra") : tr("Metti nel calendario")),
+          [...proposte, ...delCoach].some(mandabile) && h("button.bottone", { type: "button", onclick: () => apriOrologio() }, tr("Manda all'orologio")),
           !proposte.length && delCoach.some((s) => s.stato === "in_calendario") && h("p.tenue", tr("Le sedute del coach sono nel "), h("a", { href: `#/calendario/${w.inizio.slice(0, 7)}` }, tr("calendario")), "."))));
   }
 
@@ -358,7 +359,8 @@ export async function monta(el, { params, segnale }) {
       r && h("p", h("a", { href: `#/attivita/${r.id}` }, tr`Vedi ${r.nome}`)),
       s.stato === "proposta" && h("button.bottone", { type: "button", onclick: (e) => metti([s.chiave], e.currentTarget) }, tr("Metti solo questa nel calendario")),
       s.altre_forme && h("button.bottone", { type: "button", onclick: async (e) => { e.currentTarget.disabled = true; try { await api("coach/altra_forma", { metodo: "POST", dati: { chiave: s.chiave } }); await carica(`[data-chiave="${s.chiave}"]`); } catch (x) { avviso(x.message); } } }, tr("Proponi un'altra forma")),
-      s.stato === "in_calendario" && s.pianificato_id && h("button.bottone", { type: "button", onclick: () => togli({ id: s.pianificato_id }, tr`«${s.titolo}» tolta dal calendario.`) }, tr("Togli dal calendario")));
+      s.stato === "in_calendario" && s.pianificato_id && h("button.bottone", { type: "button", onclick: () => togli({ id: s.pianificato_id }, tr`«${s.titolo}» tolta dal calendario.`) }, tr("Togli dal calendario")),
+      mandabile(s) && h("button.bottone", { type: "button", onclick: () => apriOrologio(s) }, tr("Manda all'orologio")));
     const apri = h("button.apri", { type: "button", "aria-expanded": String(aperta), "aria-controls": id, "data-chiave": s.chiave, onclick: () => {
       const ora = sotto.hidden;
       sotto.hidden = !ora; apri.setAttribute("aria-expanded", String(ora));
@@ -367,6 +369,38 @@ export async function monta(el, { params, segnale }) {
     return voce(`seduta ${s.stato}`, profilo(blocchi, { scala, sport: s.sport, zone: dati.zone[s.sport], zona: s.zona, svolto: !!r, descrizione: r ? tr`Svolta: ${riassumi(blocchi)}` : undefined }),
       [h("p.nome", h("i.punto", { style: { "--colore": coloreSport(s.sport) } }), apri),
         h("p.tenue", [r ? tr`${durata(r.durata_s)} di ${durata(s.durata_s)} previsti` : durata(s.durata_s), s.facoltativa && !r && tr("facoltativa"), stato].filter(Boolean).join(", "))], sotto);
+  }
+
+  // --- L'orologio ------------------------------------------------------------------
+
+  const mandabile = (s) => ["proposta", "in_calendario"].includes(s.stato) && s.data >= isoGiorno(new Date()) && (s.struttura.length > 0 || s.tipo === "forza");
+
+  /** Le sedute da mandare e l'orologio, che si può attaccare anche a finestra aperta. Senza `sola` sono scelte tutte. */
+  async function apriOrologio(sola) {
+    const quale = sola ? isoGiorno(lunedi(comeData(sola.data))) : dati.settimana.inizio;
+    let r;
+    try { r = await api(`coach/orologio?settimana=${quale}`, { segnale }); } catch (errore) { if (errore.name !== "AbortError") avviso(errore.message); return; }
+    if (!r.sedute.length) return avviso(tr("In questa settimana non ci sono sedute da mandare."));
+    const scelte = new Set(r.sedute.filter((s) => !sola || s.chiave === sola.chiave).map((s) => s.chiave));
+    const stato = h("p.orologio", { role: "status" }), scarica = h("a", { download: "" }, tr("Scarica i file"));
+    const segna = (nome) => { stato.classList.toggle("collegato", !!nome); stato.textContent = nome ? tr`Orologio collegato: ${nome}.` : tr("Collega l'orologio al computer con il suo cavo e sbloccalo. Lo riconosco da solo."); };
+    const collega = () => { scarica.href = `/api/coach/orologio/file?settimana=${quale}${[...scelte].map((k) => `&chiave=${encodeURIComponent(k)}`).join("")}`; scarica.parentElement.hidden = !scelte.size; };
+    const amano = h("details", h("summary", tr("L'orologio non viene riconosciuto?")),
+      h("p.tenue", tr("Prova un altro cavo: alcuni caricano soltanto. Chiudi Garmin Express e aspetta mezzo minuto. In alternativa copia i file a mano nella cartella GARMIN/NewFiles dell'orologio; sul Mac, se non compare nel Finder, serve un programma gratuito come OpenMTP.")), h("p", scarica));
+    const f = finestra(tr("Manda all'orologio"), [
+      h("div.da-mandare", r.sedute.map((s) => h("label.spunta", h("input", { type: "checkbox", checked: scelte.has(s.chiave), onchange: (e) => { if (e.target.checked) scelte.add(s.chiave); else scelte.delete(s.chiave); collega(); } }),
+        h("span", h("b", s.titolo), h("span.tenue", `${data(s.data, { weekday: "long", day: "numeric", month: "long" })}, ${durata(s.durata_s)}`))))),
+      stato, amano, h("p.tenue.piccolo", tr("Se poi il piano cambia, l'orologio non lo sa: rimanda la seduta e cancella lì quella vecchia."))],
+    tr("Manda"), async () => {
+      if (!scelte.size) throw new Error(tr("Scegli almeno una seduta."));
+      const { mandate } = await api("coach/orologio", { metodo: "POST", dati: { settimana: quale, chiavi: [...scelte] } });
+      avviso(mandate === 1 ? tr("Seduta copiata. Ora stacca il cavo: sull'orologio apri lo sport, poi Allenamento e Allenamenti.") : tr`${mandate} sedute copiate. Ora stacca il cavo: sull'orologio apri lo sport, poi Allenamento e Allenamenti.`, 15000);
+    });
+    segna(r.orologio); collega();
+    const guarda = setInterval(async () => {
+      if (!f.isConnected || segnale.aborted) return clearInterval(guarda);
+      try { segna((await api("coach/orologio?solo_orologio=1", { segnale })).orologio); } catch { /* si riprova al giro dopo */ }
+    }, 3000);
   }
 
   // --- Calendario -----------------------------------------------------------------

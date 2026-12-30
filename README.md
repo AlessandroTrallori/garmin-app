@@ -15,6 +15,7 @@ Un'app personale e gratuita per guardare i propri allenamenti e il proprio recup
 ## Che cosa fa
 
 - **Oggi e Coach:** che cosa fare oggi e un piano settimanale che parte da ciò che fai davvero.
+- **Dal coach all'orologio:** le sedute diventano allenamenti guidati sul tuo Garmin, con il cavo.
 - **Attività:** elenco con filtri, mappa, grafici, parziali e confronto tra due uscite.
 - **Progressi:** riepiloghi, record, zone di battito, carico (CTL, ATL, TSB), previsioni di gara, efficienza.
 - **Corpo e salute:** sonno, HRV, battito a riposo, abitudini, stima dei muscoli più usati.
@@ -58,6 +59,18 @@ Serve una chiave **tua**, gratuita: si crea nella [pagina della chiave](https://
 - La Personal API è per uso personale e non commerciale. Leggi le [domande frequenti di Garmin](https://developer.garmin.com/gc-developer-program/personal/personal-faq/) e i termini mostrati quando crei la chiave.
 - Ognuno deve usare la propria copia dell'app con la propria chiave. Non metterla su un server per altre persone.
 - La chiave scade, al massimo dopo un anno: l'app ne chiede una nuova.
+
+## Gli allenamenti sull'orologio
+
+La Personal API di Garmin è in sola lettura, quindi l'app non può mandare niente a Garmin Connect. Usa il cavo:
+
+1. Nel Coach premi **Manda all'orologio** e scegli le sedute.
+2. Collega l'orologio al computer e sbloccalo. L'app lo riconosce, anche quando il Mac non lo mostra nel Finder.
+3. Premi **Manda**, stacca il cavo (se l'orologio compare come disco, prima espellilo) e cerca la seduta sull'orologio, in Allenamento, Allenamenti.
+
+L'orologio guida riscaldamento, ripetute e recuperi, con i limiti di battito dove servono. L'app aggiunge file e basta: non legge, non sostituisce e non cancella niente. Le sedute non compaiono nel calendario di Garmin Connect. Se l'orologio non viene riconosciuto, i file si possono scaricare e copiare a mano in `GARMIN/NewFiles`.
+
+Il collegamento con gli orologi che il Mac non mostra nel Finder (MTP) è stato provato solo con un orologio simulato.
 
 ## Dove stanno i dati
 

@@ -174,3 +174,11 @@ Tabelle `salute_azioni` e `salute_diario`, create da `api_salute`. Nel profilo: 
 - I codici (`corsa`, `facile`, `riposo`…) e i nomi dei blocchi in `struttura` viaggiano sempre in italiano; i nomi dati da chi usa l'app non si traducono.
 - Ciò che l'app salva già scritto (sedute in calendario, percorsi proposti, abitudini) porta con sé la lingua; `lingua.rileggi` lo riscrive in quella scelta.
 - Un testo nuovo ha sempre la sua traduzione: `python strumenti/testi.py` elenca quelle che mancano, `test/test_lingua.py` controlla anche valori, spazi e numeri. Per avvisi su dolore, sintomi e medico il significato deve essere identico.
+
+## Allenamenti sull'orologio (30/12/2026)
+- La Personal API è in sola lettura: gli allenamenti passano dal cavo, come file FIT di tipo «workout» in `GARMIN/NewFiles`. L'orologio li importa quando si stacca il cavo; finiscono in Allenamenti, non nel suo calendario.
+- `orologio.py`: dalla seduta (`struttura`, `zona`, `scheda`) ai passi e al file. Stesse durate e stesso ordine del disegno del coach; le coppie uguali diventano un «ripeti». Battiti solo dove servono: mai in acqua, in riscaldamento, recupero, defaticamento e nei formati brevi. Senza zone resta lo sforzo scritto nelle note. Forza: una serie finisce con il tasto LAP.
+- Due modi di copiare: disco (si riconosce da `GarminDevice.xml`) oppure `mtp.py`, il minimo del protocollo MTP su `pyusb`, per gli orologi che macOS non mostra nel Finder. Si aggiungono file e basta: niente letture di allenamenti, sostituzioni o cancellazioni.
+- Il nome del file è diverso a ogni invio: alcuni orologi scartano in silenzio un nome già visto.
+- `GET /coach/orologio?settimana=` → `{orologio: nome|null, sedute:[{chiave, data, titolo, sport, durata_s}]}`; con `solo_orologio=1` solo il nome. `POST /coach/orologio {settimana, chiavi}` → `{mandate}`. `GET /coach/orologio/file?settimana=&chiave=…` scarica il `.fit`, o uno zip se sono più di uno.
+- `test/test_orologio.py` rilegge i file con il decoder di Garmin e prova MTP con un orologio finto. Con un orologio vero il passaggio MTP non è ancora stato provato.
