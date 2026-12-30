@@ -1,5 +1,6 @@
 """L'invio senza fili: un Intervals.icu finto legge il testo delle sedute con le sue regole e tiene un calendario."""
 
+import os
 import json
 import re
 
@@ -132,7 +133,9 @@ def test_le_due_chiavi_convivono(collegato):
     archivio.salva_chiave("garmin-1")
     assert (archivio.leggi_chiave(), archivio.leggi_segreto(senza_fili.CHIAVE)) == ("garmin-1", "buona")
     archivio.salva_chiave("garmin-2")
-    assert archivio.leggi_segreto(senza_fili.CHIAVE) == "buona" and archivio.FILE_ENV.stat().st_mode & 0o777 == 0o600
+    assert archivio.leggi_segreto(senza_fili.CHIAVE) == "buona"
+    if os.name == "posix":  # Windows non ha questi permessi: lì il file eredita quelli della cartella personale
+        assert archivio.FILE_ENV.stat().st_mode & 0o777 == 0o600
     collegato.delete("/api/coach/orologio/chiave")
     assert (archivio.leggi_chiave(), archivio.leggi_segreto(senza_fili.CHIAVE)) == ("garmin-2", None)
 

@@ -32,13 +32,13 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m pip install -r requirements.txt pytest pytest-xdist
       - name: Traduzioni mancanti
         run: python strumenti/testi.py
         env:
           PYTHONUTF8: "1"
       - name: Prove
-        run: python -m pytest -q test
+        run: python -m pytest -q -n auto test
       - name: L'app si accende con i dati finti
         shell: bash
         run: |
