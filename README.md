@@ -41,6 +41,14 @@ Ogni indice ha nell'app la sua formula, i dati usati e i limiti. Se un dato manc
 3. Fai doppio clic su `Avvia.command`. Se macOS lo blocca, vai in Impostazioni di Sistema, Privacy e sicurezza, e consenti l'apertura.
 4. La prima volta servono alcuni minuti. Poi l'app si apre nel browser, su `http://127.0.0.1:8765`.
 
+### Un'icona per aprirla con un clic
+
+Facoltativa, dopo il primo avvio. Apri il Terminale, scrivi `bash ` con uno spazio in fondo, trascina nella finestra il file `strumenti/crea_app.sh` e premi Invio.
+
+- In Applicazioni, dentro la tua cartella utente, compare **I miei allenamenti**. Si apre con un doppio clic, senza la finestra del Terminale, e si può tenere nel Dock.
+- Per spegnerla: clic destro sull'icona nel Dock, poi Esci. Chiudere solo la pagina del browser non la spegne.
+- Se sposti la cartella dell'app, ripeti il comando.
+
 Al primo avvio l'app segue la lingua del browser: italiano, altrimenti inglese. Si cambia in fondo a ogni pagina.
 
 Su Linux e Windows non è stata provata. Con Python installato, dalla cartella dell'app:

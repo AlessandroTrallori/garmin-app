@@ -41,6 +41,14 @@ Every index comes with its formula, the data it uses and its limits. When a valu
 3. Double-click `Avvia.command`. If macOS blocks it, open System Settings, Privacy & Security, and allow it.
 4. The first start takes a few minutes. The app then opens in your browser at `http://127.0.0.1:8765`.
 
+### An icon to open it with one click
+
+Optional, after the first start. Open Terminal, type `bash ` with a space at the end, drag the file `strumenti/crea_app.sh` into the window and press Enter.
+
+- **I miei allenamenti** ("My workouts") appears in the Applications folder inside your home folder. Double-click it to open the app without a Terminal window. You can keep it in the Dock.
+- To turn it off, right-click its Dock icon and choose Quit. Closing the browser page alone does not turn it off.
+- If you move the app folder, run the command again.
+
 On first start the app follows your browser language: Italian if that is your browser language, English otherwise. You can switch at the bottom of any page.
 
 It has not been tested on Linux or Windows. With Python installed, from the app folder:
