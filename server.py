@@ -52,7 +52,7 @@ for modulo in (api_coach, api_efficienza, api_esplora, api_muscoli, api_previsio
     SPIEGAZIONI.update(modulo.SPIEGAZIONI)
 
 
-TESTI_PAGINA = ("I miei allenamenti", "Vai al contenuto", "Oggi", "Pagine", "Aggiorna", "Pagine della sezione")
+TESTI_PAGINA = ("Vai al contenuto", "Oggi", "Pagine", "Aggiorna", "Pagine della sezione")
 
 
 @app.before_request

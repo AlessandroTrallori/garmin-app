@@ -522,7 +522,7 @@ def gpx(codice: int):
     nome = escape(p["titolo"] + (tr(" (verso opposto)") if rovescio else ""))
     righe = "\n".join(f'      <trkpt lat="{lat}" lon="{lng}">' + (f"<ele>{q}</ele>" if q is not None else "") + "</trkpt>" for (lng, lat), q in punti)
     testo = f"""<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="I miei allenamenti" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Oltrepasso" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>{nome}</name><copyright author="OpenStreetMap contributors"><license>https://www.openstreetmap.org/copyright</license></copyright></metadata>
   <trk><name>{nome}</name><desc>{escape(p["descrizione"])}</desc>
     <trkseg>

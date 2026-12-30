@@ -1,11 +1,11 @@
 #!/bin/bash
-# Crea l'icona "I miei allenamenti" in Applicazioni (quella dell'utente). Uso: bash strumenti/crea_app.sh [cartella]
+# Crea l'icona "Oltrepasso" in Applicazioni (quella dell'utente). Uso: bash strumenti/crea_app.sh [cartella]
 set -e
 cd "$(dirname "$0")/.."
 CARTELLA="$(pwd -P)"
 DOVE="${1:-$HOME/Applications}"
-APP="$DOVE/I miei allenamenti.app"
-ID="locale.imieiallenamenti"
+APP="$DOVE/Oltrepasso.app"
+ID="locale.oltrepasso"
 PB=/usr/libexec/PlistBuddy
 
 if [ -e "$APP" ] && [ "$($PB -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist" 2>/dev/null)" != "$ID" ]; then
@@ -23,7 +23,7 @@ osacompile -s -o "$NUOVA" "$LAVORO/icona.applescript"
 P="$NUOVA/Contents/Info.plist"
 metti() { $PB -c "Delete :$1" "$P" 2>/dev/null || true; $PB -c "Add :$1 $2 $3" "$P"; }
 metti CFBundleIdentifier string "$ID"
-metti CFBundleName string "I miei allenamenti"
+metti CFBundleName string "Oltrepasso"
 metti CFBundleIconFile string icona
 metti NSAppSleepDisabled bool true
 # Le versioni recenti di macOS preferirebbero l'icona generica degli script.

@@ -189,7 +189,7 @@ function salitaTra(q, a, b) { // conta solo i saliscendi oltre 2 m, per non somm
 
 async function dettaglio(el, id, segnale) {
   const a = await api(`attivita/${encodeURIComponent(id)}`, { segnale });
-  document.title = tr`${a.nome ?? SPORT[a.sport]} · I miei allenamenti`;
+  document.title = tr`${a.nome ?? SPORT[a.sport]} · Oltrepasso`;
   const colore = coloreSport(a.sport), F = a.flussi ?? {}, t = F.t ?? [];
   const conTraccia = t.length > 2, gps = conTraccia && (F.lat?.filter((v) => v != null).length ?? 0) > 2;
   const dist = conTraccia && F.dist?.some((v) => v > 0) ? riempi(F.dist) : null;

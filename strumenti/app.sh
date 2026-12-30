@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usato dall'icona "I miei allenamenti": app.sh apri | spegni
+# Usato dall'icona "Oltrepasso": app.sh apri | spegni
 cd "$(dirname "$0")/.." || exit 1
 CARTELLA="$(pwd -P)"
 PORTA="${PORTA:-8765}"

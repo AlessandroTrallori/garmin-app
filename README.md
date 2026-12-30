@@ -1,6 +1,8 @@
-# I miei allenamenti
+# Oltrepasso
 
 **Italiano** · [English](README.en.md)
+
+*Oltre*, *passo*: andare più in là, il passo di corsa e il passo di montagna.
 
 Un'app personale e gratuita per guardare i propri allenamenti e il proprio recupero, partendo dai dati di Garmin Connect. Gira sul tuo computer, per una persona sola: niente abbonamenti, niente account da creare, niente funzioni social. È in italiano e in inglese.
 
@@ -45,7 +47,7 @@ Ogni indice ha nell'app la sua formula, i dati usati e i limiti. Se un dato manc
 
 Facoltativa, dopo il primo avvio. Apri il Terminale, scrivi `bash ` con uno spazio in fondo, trascina nella finestra il file `strumenti/crea_app.sh` e premi Invio.
 
-- In Applicazioni, dentro la tua cartella utente, compare **I miei allenamenti**. Si apre con un doppio clic, senza la finestra del Terminale, e si può tenere nel Dock.
+- In Applicazioni, dentro la tua cartella utente, compare **Oltrepasso**. Si apre con un doppio clic, senza la finestra del Terminale, e si può tenere nel Dock.
 - Per spegnerla: clic destro sull'icona nel Dock, poi Esci. Chiudere solo la pagina del browser non la spegne.
 - Se sposti la cartella dell'app, ripeti il comando.
 

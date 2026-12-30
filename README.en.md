@@ -1,6 +1,8 @@
-# I miei allenamenti ("My workouts")
+# Oltrepasso
 
 [Italiano](README.md) · **English**
+
+In Italian, *oltre* means beyond and *passo* means both pace and mountain pass.
 
 A free, personal app to explore your own training and recovery, using your Garmin Connect data. It runs on your computer, for one person: no subscription, no account to create, no social features.
 
@@ -45,7 +47,7 @@ Every index comes with its formula, the data it uses and its limits. When a valu
 
 Optional, after the first start. Open Terminal, type `bash ` with a space at the end, drag the file `strumenti/crea_app.sh` into the window and press Enter.
 
-- **I miei allenamenti** ("My workouts") appears in the Applications folder inside your home folder. Double-click it to open the app without a Terminal window. You can keep it in the Dock.
+- **Oltrepasso** appears in the Applications folder inside your home folder. Double-click it to open the app without a Terminal window. You can keep it in the Dock.
 - To turn it off, right-click its Dock icon and choose Quit. Closing the browser page alone does not turn it off.
 - If you move the app folder, run the command again.
 

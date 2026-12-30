@@ -383,7 +383,7 @@ async function dettaglio(el, id, segnale) {
   }
   const colore = coloreSport(s.sport), fitti = infittisci(s.linea, s.distanza_m), pulizie = [larghezzaPiena(el)];
   el.style.setProperty("--colore", colore);
-  document.title = tr`${s.nome} · I miei allenamenti`;
+  document.title = tr`${s.nome} · Oltrepasso`;
 
   const nome = h("div.nome"), tela = h("div.tela"), palco = h("div.palco", tela, h("div.velo"));
   const primato = h("div.primato"), cifre = h("div.cifre"), corpo = h("div.corpo"), stato = h("p.tenue.piccolo", { role: "status", hidden: true });
@@ -399,7 +399,7 @@ async function dettaglio(el, id, segnale) {
         e.preventDefault();
         try {
           s.nome = (await api(`segmenti/${s.id}`, { metodo: "PATCH", dati: { nome: campo.value } })).nome;
-          document.title = tr`${s.nome} · I miei allenamenti`;
+          document.title = tr`${s.nome} · Oltrepasso`;
           annulla();
         } catch (errore) { avviso(errore.message); campo.focus(); }
       },

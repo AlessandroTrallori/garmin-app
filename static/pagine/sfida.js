@@ -129,7 +129,7 @@ function arena(el, { d, avversari, segnale }) {
     d = nuovi; avversari = altri ?? avversari;
     s = prepara(d); nomi = nomina(d.a, d.b); colori = { a: coloreSport(d.a.sport), b: accento };
     el.style.setProperty("--a", colori.a); el.style.setProperty("--b", colori.b);
-    document.title = tr`${nomi[0].breve} contro ${nomi[1].breve} · I miei allenamenti`;
+    document.title = tr`${nomi[0].breve} contro ${nomi[1].breve} · Oltrepasso`;
     const conFc = s.A.conFc || s.B.conFc;
     fianchi.forEach((x, i) => { x.nome.textContent = nomi[i].breve; x.titolo.textContent = [d.a, d.b][i].nome; x.nomeRitmo.textContent = aPasso(d.a.sport) ? tr("Passo") : tr("Velocità"); x.voceFc.hidden = !conFc; });
     disegnaStriscia(); T = 0; azzera();

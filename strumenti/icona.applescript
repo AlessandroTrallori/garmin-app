@@ -10,7 +10,7 @@ on apri()
 		comando("apri")
 	on error messaggio
 		activate
-		display dialog messaggio with title "I miei allenamenti" buttons {"OK"} default button 1 with icon caution
+		display dialog messaggio with title "Oltrepasso" buttons {"OK"} default button 1 with icon caution
 	end try
 end apri
 

@@ -48,7 +48,7 @@ async function mostra() {
   try {
     const [pagina] = await Promise.all([import(`./pagine/${nome}.js`), stilePagina(nome)]);
     if (mio.signal.aborted) return;
-    document.title = tr`${pagina.titolo} · I miei allenamenti`;
+    document.title = tr`${pagina.titolo} · Oltrepasso`;
     main.replaceChildren(el);
     const fine = await pagina.monta(el, { params, segnale: mio.signal });
     if (mio.signal.aborted) fine?.(); else pulizia = fine;
