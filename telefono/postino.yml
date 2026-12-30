@@ -17,12 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-        with: { path: spazio }
+      - uses: actions/checkout@v7
+        with: { path: spazio, ref: main }  # la versione più nuova, anche se il giro ha aspettato
       # Sempre lo stesso codice già controllato: cambia solo cambiando questa riga.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: AlessandroTrallori/garmin-app, ref: __COMMIT__, path: app, persist-credentials: false }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install --quiet garmin-connect-personal-api-python==1.1.0 garmin-fit-sdk==21.225.0 cryptography==51.0.1
       - run: python app/telefono/postino.py spazio
