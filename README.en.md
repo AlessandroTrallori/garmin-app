@@ -117,7 +117,7 @@ All help is welcome, even if you do not write code: report a bug, improve a tran
 - **Where to start:** the [tasks suited to newcomers](https://github.com/AlessandroTrallori/garmin-app/labels/good%20first%20issue).
 - **How it works:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Anyone can change the `aperta` (open) version: if the tests pass, the change goes in by itself. The `main` version, the one to download, stays stable, and earlier versions are in [Tags](https://github.com/AlessandroTrallori/garmin-app/tags).
+Anyone can change the `aperta` (open) version: if the tests pass, the change goes in by itself. The `main` version, the one to download, stays stable, and earlier versions are in the [branches named `versione-`](https://github.com/AlessandroTrallori/garmin-app/branches/all?query=versione).
 
 You do not need a Garmin watch: the app can be tried with made-up data.
 

@@ -37,7 +37,7 @@ Non c'è niente da compilare: dopo aver cambiato una pagina basta ricaricare il 
 
 > Il codice in `aperta` potrebbe non averlo letto nessuno. Provalo con i dati finti, non con la tua chiave Garmin.
 
-Non si perde niente: ogni modifica si può annullare dalla [cronologia](https://github.com/AlessandroTrallori/garmin-app/commits/aperta), e le versioni salvate restano in [Tags](https://github.com/AlessandroTrallori/garmin-app/tags).
+Non si perde niente: ogni modifica si può annullare dalla [cronologia](https://github.com/AlessandroTrallori/garmin-app/commits/aperta), e le versioni salvate restano nei [rami che iniziano con `versione-`](https://github.com/AlessandroTrallori/garmin-app/branches/all?query=versione).
 
 ## Fare una modifica
 

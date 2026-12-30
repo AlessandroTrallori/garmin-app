@@ -37,7 +37,7 @@ There is nothing to build: after changing a page, reload the browser. After chan
 
 > Nobody has necessarily read the code in `aperta`. Try it with the made-up data, not with your Garmin key.
 
-Nothing is lost: every change can be undone from the [history](https://github.com/AlessandroTrallori/garmin-app/commits/aperta), and the saved versions stay in [Tags](https://github.com/AlessandroTrallori/garmin-app/tags).
+Nothing is lost: every change can be undone from the [history](https://github.com/AlessandroTrallori/garmin-app/commits/aperta), and the saved versions stay in the [branches named `versione-`](https://github.com/AlessandroTrallori/garmin-app/branches/all?query=versione).
 
 ## Make a change
 
