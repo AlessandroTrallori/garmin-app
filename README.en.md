@@ -94,7 +94,7 @@ The app can also live on your phone: the same code runs inside the page, opens f
 
 1. Create a private repository called `oltrepasso-dati` containing `.github/workflows/postino.yml`, copied from [telefono/postino.yml](telefono/postino.yml). Replace `__COMMIT__` with the commit of this project you want to use.
 2. In that repository, under *Settings › Secrets and variables › Actions*, add `CHIAVE_GARMIN` with your key.
-3. Open the app page in Safari, *Share › Add to Home Screen*, and follow the steps shown on first launch.
+3. Open [the app page](https://alessandrotrallori.github.io/garmin-app/) in Safari, *Share › Add to Home Screen*, and follow the steps shown on first launch.
 
 Good to know: your Garmin key is stored among that repository's secrets, and for a few minutes GitHub's computers see your data unencrypted while they download and encrypt it. The diary and plan on the phone are not merged with those on the computer. Sending workouts to the watch works from the computer only.
 

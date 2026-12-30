@@ -94,7 +94,7 @@ L'app può vivere anche sul telefono: lo stesso codice gira dentro la pagina, si
 
 1. Crea un repository privato chiamato `oltrepasso-dati`, con dentro `.github/workflows/postino.yml` preso da [telefono/postino.yml](telefono/postino.yml). Al posto di `__COMMIT__` metti il numero del commit di questo progetto che vuoi usare.
 2. In quel repository, *Settings › Secrets and variables › Actions*, aggiungi `CHIAVE_GARMIN` con la tua chiave.
-3. Apri la pagina dell'app con Safari, *Condividi › Aggiungi a schermata Home*, e segui i passi che vedi al primo avvio.
+3. Apri con Safari [la pagina dell'app](https://alessandrotrallori.github.io/garmin-app/), *Condividi › Aggiungi a schermata Home*, e segui i passi che vedi al primo avvio.
 
 Da sapere: la chiave Garmin sta tra i segreti di quel repository, e per qualche minuto i computer di GitHub vedono i dati in chiaro, mentre li scaricano e li cifrano. Diario e piano del telefono non si uniscono a quelli del computer. L'invio degli allenamenti all'orologio si fa solo dal computer.
 
