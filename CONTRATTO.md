@@ -18,7 +18,7 @@ Commenti pochi e utili.
 | `strumenti/demo.py` | dati FINTI, solo per le prove |
 | `test/` | pytest |
 
-Prova con dati finti: `GARMIN_APP_DATI=/tmp/demo python strumenti/demo.py` e poi
+Prova con dati finti: `python strumenti/prova.py` (cartella temporanea, porta 8766). Per scegliere cartella e porta: `GARMIN_APP_DATI=/tmp/demo python strumenti/demo.py` e poi
 `GARMIN_APP_DATI=/tmp/demo PORTA=85xx python server.py` (ognuno usi una propria copia di /tmp/demo e una propria porta).
 
 ## Database (vedi `archivio.SCHEMA`)

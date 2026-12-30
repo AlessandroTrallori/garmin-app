@@ -103,14 +103,21 @@ The app only contacts:
 
 ## Try it without Garmin
 
-With made-up data, in a separate folder:
+With made-up data, in a separate folder, with one command:
 
 ```
-GARMIN_APP_DATI=/tmp/demo .venv/bin/python strumenti/demo.py
-GARMIN_APP_DATI=/tmp/demo .venv/bin/python server.py --apri
+.venv/bin/python strumenti/prova.py     (Windows: .venv\Scripts\python strumenti\prova.py)
 ```
 
-If you want to change the code, its structure and rules are described in [CONTRATTO.md](CONTRATTO.md) (in Italian). Tests: `python -m pip install pytest`, then `python -m pytest test`.
+## Contributing
+
+All help is welcome, even if you do not write code: report a bug, improve a translation, try the app on Windows, on Linux or with your own watch.
+
+- **Bugs and ideas:** [open an issue](https://github.com/AlessandroTrallori/garmin-app/issues/new/choose), in English or Italian.
+- **Where to start:** the [tasks suited to newcomers](https://github.com/AlessandroTrallori/garmin-app/labels/good%20first%20issue).
+- **How it works:** see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+You do not need a Garmin watch: the app can be tried with made-up data.
 
 ## License
 

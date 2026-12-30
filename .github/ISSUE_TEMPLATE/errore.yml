@@ -1,0 +1,55 @@
+name: Errore / Bug
+description: Qualcosa non funziona. / Something does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Italiano o inglese, come preferisci. / Italian or English, as you prefer.
+
+        **Questa pagina è pubblica.** Non incollare la chiave Garmin, il file `.env`, i file in `dati/`, né immagini che mostrano dove abiti o i tuoi dati di salute.
+        **This page is public.** Do not paste your Garmin key, the `.env` file, anything from `dati/`, or pictures showing where you live or your health data.
+  - type: textarea
+    id: successo
+    attributes:
+      label: Che cosa succede? / What happens?
+      description: E che cosa ti aspettavi? / And what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: passi
+    attributes:
+      label: Come si ripete? / How can it be reproduced?
+      placeholder: |
+        1. Apro… / I open…
+        2. Premo… / I press…
+    validations:
+      required: true
+  - type: dropdown
+    id: finti
+    attributes:
+      label: Succede anche con i dati finti? / Does it also happen with the made-up data?
+      description: "`python strumenti/prova.py`"
+      options:
+        - Non ho provato / Not tried
+        - Sì / Yes
+        - "No"
+    validations:
+      required: true
+  - type: input
+    id: sistema
+    attributes:
+      label: Computer, browser, Python
+      placeholder: macOS 26, Safari, Python 3.13
+    validations:
+      required: true
+  - type: input
+    id: orologio
+    attributes:
+      label: Orologio, se c'entra / Watch, if relevant
+  - type: textarea
+    id: messaggio
+    attributes:
+      label: Messaggio d'errore / Error message
+      description: Dalla finestra del Terminale. Rileggilo prima di incollarlo. / From the Terminal window. Read it through before pasting.
+      render: text

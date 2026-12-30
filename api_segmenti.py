@@ -176,8 +176,8 @@ def _salva(nuove: list[tuple], vecchie: list[tuple]) -> None:
     with archivio.database() as db:
         # Il segmento può essere stato eliminato durante la ricerca: niente righe orfane.
         db.executemany(
-            """INSERT INTO passaggi(segmento_id, attivita_id, firma, dati) SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM segmenti WHERE id = ?1)
-               ON CONFLICT(segmento_id, attivita_id) DO UPDATE SET firma = excluded.firma, dati = excluded.dati""", nuove)
+            """INSERT INTO passaggi(segmento_id, attivita_id, firma, dati) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM segmenti WHERE id = ?)
+               ON CONFLICT(segmento_id, attivita_id) DO UPDATE SET firma = excluded.firma, dati = excluded.dati""", [(*riga, riga[0]) for riga in nuove])
         db.executemany("DELETE FROM passaggi WHERE segmento_id = ? AND attivita_id = ?", vecchie)
 
 

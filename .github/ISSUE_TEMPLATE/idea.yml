@@ -1,0 +1,22 @@
+name: Idea / Feature request
+description: Qualcosa da aggiungere o migliorare. / Something to add or improve.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: bisogno
+    attributes:
+      label: Che cosa vorresti riuscire a fare? / What would you like to be able to do?
+      description: Italiano o inglese. Questa pagina è pubblica. / Italian or English. This page is public.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Come lo immagini? / How do you picture it?
+  - type: checkboxes
+    id: aiuto
+    attributes:
+      label: Vuoi aiutare? / Would you like to help?
+      options:
+        - label: Posso provare a farlo. / I can try to build it.
+        - label: Posso provarlo quando è pronto. / I can test it when it is ready.

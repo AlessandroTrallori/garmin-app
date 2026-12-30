@@ -103,14 +103,21 @@ L'app contatta solo:
 
 ## Provarla senza Garmin
 
-Con dati finti, in una cartella separata:
+Con dati finti, in una cartella separata, con un solo comando:
 
 ```
-GARMIN_APP_DATI=/tmp/demo .venv/bin/python strumenti/demo.py
-GARMIN_APP_DATI=/tmp/demo .venv/bin/python server.py --apri
+.venv/bin/python strumenti/prova.py     (Windows: .venv\Scripts\python strumenti\prova.py)
 ```
 
-Per chi vuole modificare il codice: struttura e regole sono in [CONTRATTO.md](CONTRATTO.md). Prove: `python -m pip install pytest`, poi `python -m pytest test`.
+## Contribuire
+
+Ogni aiuto è benvenuto, anche senza saper programmare: segnalare un errore, migliorare una traduzione, provare l'app su Windows, Linux o con il proprio orologio.
+
+- **Errori e idee:** [apri una segnalazione](https://github.com/AlessandroTrallori/garmin-app/issues/new/choose), in italiano o in inglese.
+- **Da dove cominciare:** i [compiti adatti a chi inizia](https://github.com/AlessandroTrallori/garmin-app/labels/good%20first%20issue).
+- **Come si fa:** la guida è in [CONTRIBUTING.it.md](CONTRIBUTING.it.md).
+
+Non serve un orologio Garmin: l'app si prova con dati finti.
 
 ## Licenza
 
