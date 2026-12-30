@@ -38,7 +38,7 @@ jobs:
         env:
           PYTHONUTF8: "1"
       - name: Prove
-        run: python -m pytest -q -n auto test
+        run: python -m pytest -q -n ${{ runner.os == 'Windows' && '0' || 'auto' }} test  # su Windows in fila: in parallelo le prove con un tempo massimo non ce la fanno
       - name: L'app si accende con i dati finti
         shell: bash
         run: |
