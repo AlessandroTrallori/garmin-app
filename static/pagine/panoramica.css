@@ -58,25 +58,6 @@
 .p-panoramica .fatti { display: grid; grid-template-columns: repeat(2, auto); gap: 18px 28px; margin-top: 14px; }
 .p-panoramica .fatti .numero { font-size: 27px; white-space: nowrap; }
 
-.p-panoramica .costanza { display: grid; gap: 18px; min-width: 0; }
-.p-panoramica .testa { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
-.p-panoramica .testa b { color: var(--testo); font-weight: 660; }
-.p-panoramica .anno { display: grid; grid-template-columns: repeat(var(--settimane, 53), minmax(0, 1fr)); grid-template-rows: 20px; gap: clamp(2px, .28vw, 4px); min-width: 0; }
-.p-panoramica .anno > a, .p-panoramica .anno > i { aspect-ratio: 1; border-radius: 22%; background: var(--piano); display: block; }
-.p-panoramica .anno > a:hover { outline: 2px solid var(--testo); outline-offset: 1px; }
-.p-panoramica .mese { grid-row: 1; font-size: 12px; line-height: 16px; color: var(--testo-2); white-space: nowrap; }
-.p-panoramica .costanza .l0 { background: var(--piano); }
-.p-panoramica .costanza .l1 { background: color-mix(in srgb, var(--accento) 24%, var(--piano)); }
-.p-panoramica .costanza .l2 { background: color-mix(in srgb, var(--accento) 46%, var(--piano)); }
-.p-panoramica .costanza .l3 { background: color-mix(in srgb, var(--accento) 72%, var(--piano)); }
-.p-panoramica .costanza .l4 { background: var(--accento); }
-.p-panoramica .lettura { font-size: 13px; min-height: 40px; }
-.p-panoramica .lettura b { color: var(--testo); font-weight: 600; }
-.p-panoramica .scaletta { display: inline-flex; align-items: center; gap: 4px; }
-.p-panoramica .scaletta i { width: 12px; height: 12px; border-radius: 3px; }
-.p-panoramica .scaletta i:first-of-type { margin-left: 4px; }
-.p-panoramica .scaletta i:last-of-type { margin-right: 4px; }
-
 .p-panoramica .coppia { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
 .p-panoramica .coppia > :only-child { grid-column: 1 / -1; max-width: 760px; }
 .p-panoramica .traguardi, .p-panoramica .notte { display: grid; gap: 18px; justify-items: stretch; }
@@ -116,3 +97,4 @@
   .p-panoramica .disegno svg { max-height: 280px; }
   .p-panoramica .indici { gap: 18px 16px; }
 }
+.p-panoramica .prossima { font-size: 17px; }

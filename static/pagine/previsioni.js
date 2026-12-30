@@ -49,7 +49,9 @@ export async function monta(el, { params, segnale }) {
     disegna();
     el.querySelector(fuoco)?.focus({ preventScroll: true });
   }
-  el.append(cima, tutteEl, gare(dati, ricarica), passaggiEl, evoluzioneEl, origine(dati), prova(dati.prova, dati.distanze));
+  el.append(cima, tutteEl, gare(dati, ricarica), passaggiEl,
+    h("div.altro", approfondisci(tr("Come è cambiata nel tempo"), tr("La previsione, settimana dopo settimana"), evoluzioneEl), origine(dati),
+      approfondisci(tr("Come renderla più precisa"), tr("Un test da fare di corsa"), prova(dati.prova, dati.distanze))));
   disegna();
 }
 

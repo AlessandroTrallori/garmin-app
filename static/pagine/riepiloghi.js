@@ -1,7 +1,7 @@
 import { LOCALE, tr } from "../lingua.js";
 import {
   api, asseX, asseY, ASSENTE, baseGrafico, coloreSport, comeData, conUnita, data, durata, etichettaSport, grafico, h,
-  isoGiorno, km, movimentoRidotto, numero, perche, scelte, SPORT, token, vuoto,
+  isoGiorno, km, movimentoRidotto, numero, perche, rimando, scelte, SPORT, token, vuoto,
 } from "../comune.js";
 
 export const titolo = tr("Riepiloghi");
@@ -64,7 +64,7 @@ export async function monta(el, { params, segnale }) {
       scelte(Object.entries(METRICHE).map(([k, m]) => [k, m.nome]), scelta.metrica, cambia("metrica"), tr("Metrica")),
       presenti.length > 1 && scelte([["", tr("Tutti gli sport")], ...presenti.map((s) => [s, SPORT[s]])], scelta.sport, cambia("sport"), tr("Sport"))),
     corpo,
-    h("a.poster", { href: "#/anno" }, h("b", tr("Fai il poster del tuo anno")), h("span.tenue", tr("Tutti i percorsi su un foglio, da stampare o salvare come immagine."))));
+    rimando(tr("Fai il poster del tuo anno"), tr("Tutti i percorsi su un foglio, da stampare o salvare come immagine."), "#/anno"));
 
   let giro = 0;
   async function aggiorna() {

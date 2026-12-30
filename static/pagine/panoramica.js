@@ -37,8 +37,7 @@ export async function monta(el, { segnale }) {
     h("section.apertura", cielo.el, h("div.ora", coach ? decisione(coach) : h("h1.titolo", tr("I tuoi allenamenti")), settimana(attivita, riepilogo)), cielo.legenda),
     h("div.corpo",
       h("section.oggi", statoForma(forma, !!coach), ultima(attivita[0])),
-      h("section.coppia", traguardi(elenco?.obiettivi), notte(recupero)),
-      costanza(attivita)),
+      h("section.coppia", traguardi(elenco?.obiettivi), notte(recupero))),
   );
   const fine = cielo.collega(segnale);
   inArrivo.then((r) => { if (!segnale.aborted) { cielo.riempi(r?.tracce ?? []); disegnoFine(el, attivita[0], r?.tracce); } });
@@ -424,7 +423,7 @@ function raggiera(attivita) {
 // --- Oggi ------------------------------------------------------------------
 
 /** La prima cosa che si legge: che cosa fare oggi, un motivo e, se c'è, il profilo della seduta. Il resto sta nella pagina del coach. */
-function decisione({ oggi: o, segnali, zone, conoscenza }) {
+function decisione({ oggi: o, segnali, zone, conoscenza, stato, sedute, a_mano: aMano }) {
   const oggi = data(isoGiorno(new Date()), { weekday: "long", day: "numeric", month: "long" }), quando = h("p.tenue", oggi[0].toUpperCase() + oggi.slice(1));
   if (["da_fare", "in_corso"].includes(conoscenza?.stato)) {
     const ripresa = conoscenza.stato === "in_corso";
@@ -440,7 +439,24 @@ function decisione({ oggi: o, segnali, zone, conoscenza }) {
     o.perche[0] && h("p", o.perche[0]),
     strada,
     avvisi.length > 0 && !o.fatto && h("p.tenue", tr`Da tenere d'occhio: ${unito(avvisi[0].testo)}${avvisi.length > 1 ? (avvisi.length > 2 ? tr`. E altri ${avvisi.length - 1} segnali nel coach` : tr(". E un altro segnale nel coach")) : ""}.`),
+    (!s || o.fatto) && !stato?.fermo && prossima(sedute, aMano),
     h("a.bottone.primario", { href: "#/coach" }, s && !o.fatto ? tr("Apri la seduta") : tr("Vedi il piano")));
+}
+
+/** Nei giorni senza seduta: quando tocca di nuovo e per quanto. Se questa settimana non resta nulla si guarda il resto del piano. */
+function prossima(sedute, aMano) {
+  const oggi = isoGiorno(new Date()), posto = h("p.prossima", { hidden: true });
+  const mostra = (elenco) => {
+    const s = elenco.filter((x) => x.data > oggi && !x.svolta_id).sort((a, b) => a.data.localeCompare(b.data))[0];
+    if (!s) return false;
+    const tra = Math.round((comeData(s.data) - comeData(oggi)) / GIORNO), quanto = s.durata_s ? durata(s.durata_s) : s.distanza_m ? km(s.distanza_m, 0) : null;
+    const quando = data(s.data, tra < 7 ? { weekday: "long" } : { weekday: "long", day: "numeric", month: "long" });
+    posto.replaceChildren(h("span.tenue", tra === 1 ? tr("Prossima seduta, domani: ") : tr`Prossima seduta, ${quando}: `), h("b", unito(s.titolo)), quanto ? `, ${quanto}` : "");
+    posto.hidden = false;
+    return true;
+  };
+  if (!mostra([...sedute, ...aMano])) api("coach/piano").then((p) => mostra(p.settimane.flatMap((x) => x.sedute))).catch(() => {});
+  return posto;
 }
 
 function statoForma(forma, conCoach) {
@@ -493,82 +509,6 @@ function relativo(iso) {
   if (giorni === 1) return tr`ieri${alle}`;
   if (giorni < 7) return data(iso, { weekday: "long" }) + alle;
   return data(iso, { day: "numeric", month: "long", ...(giorni > 300 ? { year: "numeric" } : {}) });
-}
-
-// --- Costanza --------------------------------------------------------------
-
-function costanza(attivita) {
-  const giorni = new Map();
-  for (const a of attivita) {
-    const g = a.inizio.slice(0, 10), v = giorni.get(g) ?? { durata: 0, carico: null, lista: [] };
-    v.durata += a.durata_s ?? 0;
-    if (a.carico != null) v.carico = (v.carico ?? 0) + a.carico;
-    v.lista.push(a);
-    giorni.set(g, v);
-  }
-  const oggi = comeData(isoGiorno(new Date())), lunedi = new Date(oggi);
-  lunedi.setDate(oggi.getDate() - ((oggi.getDay() + 6) % 7));
-  // Intensità sulla durata: c'è sempre, mentre il carico richiede la frequenza cardiaca.
-  const anno = isoGiorno(new Date(oggi - 364 * GIORNO));
-  const attivi = [...giorni].filter(([g]) => g >= anno);
-  const durate = attivi.map(([, v]) => v.durata).sort((a, b) => a - b);
-  const soglia = (q) => durate[Math.floor((durate.length - 1) * q)] ?? 0;
-  const limiti = [soglia(0.25), soglia(0.5), soglia(0.8)];
-  const livello = (s) => 1 + limiti.filter((l) => s > l).length;
-
-  let fila = 0;
-  for (const s = new Date(lunedi), prima = attivita.at(-1).inizio.slice(0, 10); ; s.setDate(s.getDate() - 7)) {
-    const c = [...Array(7)].some((_, i) => { const d = new Date(s); d.setDate(s.getDate() + i); return giorni.has(isoGiorno(d)); });
-    if (c) fila++; else if (+s !== +lunedi) break; // la settimana in corso può essere ancora vuota
-    if (isoGiorno(s) < prima) break;
-  }
-
-  const griglia = h("div.anno", { role: "group", "aria-label": tr("Giorni di allenamento") });
-  const lettura = h("p.lettura.tenue");
-  const riposo = () => lettura.replaceChildren(h("span.scaletta", tr("Meno"), [0, 1, 2, 3, 4].map((l) => h("i", { class: `l${l}` })), tr("Più tempo")));
-  const mostra = (g) => {
-    const v = giorni.get(g);
-    lettura.replaceChildren(h("b", data(g, { weekday: "long", day: "numeric", month: "long" })), " ",
-      v ? `${v.lista.map((a) => a.nome || SPORT[a.sport]).join(", ")}, ${durata(v.durata)}${v.carico != null ? tr`, carico ${numero(v.carico)}` : ""}` : tr("riposo"));
-  };
-  riposo();
-  griglia.addEventListener("pointerover", (e) => e.target.dataset.g && mostra(e.target.dataset.g));
-  griglia.addEventListener("focusin", (e) => e.target.dataset.g && mostra(e.target.dataset.g));
-  griglia.addEventListener("pointerleave", riposo);
-
-  const titolino = h("h2");
-  const riempi = () => {
-    const passo = griglia.clientWidth < 700 ? 16 : 0;
-    const settimane = passo ? Math.min(53, Math.floor((griglia.clientWidth + 3) / passo)) : 53;
-    if (settimane === +griglia.dataset.n || settimane < 1) return;
-    griglia.dataset.n = settimane;
-    titolino.textContent = settimane >= 52 ? tr("Un anno di allenamenti") : tr`Le ultime ${settimane} settimane`;
-    griglia.style.setProperty("--settimane", settimane);
-    const celle = [];
-    let mesePrima = -1;
-    for (let s = 0; s < settimane; s++) {
-      const d = new Date(lunedi); d.setDate(lunedi.getDate() - 7 * (settimane - 1 - s));
-      const ultimoGiorno = new Date(d); ultimoGiorno.setDate(d.getDate() + 6);
-      if (ultimoGiorno.getMonth() !== mesePrima) {
-        if ((s > 0 || ultimoGiorno.getDate() < 15) && s < settimane - 1) celle.push(h("span.mese", { style: { gridColumn: `${s + 1} / span 4` } }, ultimoGiorno.toLocaleDateString(LOCALE, { month: "short" })));
-        mesePrima = ultimoGiorno.getMonth();
-      }
-      for (let i = 0; i < 7; i++, d.setDate(d.getDate() + 1)) {
-        if (d > oggi) break;
-        const g = isoGiorno(d), v = giorni.get(g), posto = { gridColumn: String(s + 1), gridRow: String(i + 2) };
-        celle.push(v
-          ? h("a", { class: `l${livello(v.durata)}`, href: `#/attivita/${v.lista[0].id}`, "data-g": g, style: posto, "aria-label": `${data(g)}: ${durata(v.durata)}` })
-          : h("i", { "data-g": g, style: posto }));
-      }
-    }
-    griglia.replaceChildren(...celle);
-  };
-  const osservatore = new ResizeObserver(() => (griglia.isConnected ? riempi() : osservatore.disconnect()));
-  osservatore.observe(griglia);
-
-  return h("section.costanza",
-    h("div.testa", titolino, h("p.tenue", h("b", numero(attivi.length)), tr(" giorni attivi negli ultimi 365"), fila > 1 && [", ", h("b", numero(fila)), tr(" settimane di fila con almeno un'uscita")], ".")),
-    griglia, lettura);
 }
 
 // --- Obiettivi e notte -----------------------------------------------------

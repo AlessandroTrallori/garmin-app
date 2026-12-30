@@ -495,7 +495,7 @@ def osserva(p: Periodo, risposte: dict) -> tuple[dict[str, dict], list[dict], li
             no("forza", tr("Forza circa due volte a settimana: come consigliano le linee guida."))
         else:
             si("forza", (2 - tot) / 2, ((tr("{} sedute", round(4 * fatte)) if fatte > 0.25 else tr("Una seduta")) + tr(" di forza in tutto nelle ultime 4 settimane, contro le 8 consigliate.") if fatte else tr("Nessuna seduta di forza registrata nelle ultime 4 settimane."))
-               + (tr(" Più quella che fai senza registrarla.") if dichiarata == "1" else "" if dichiarata else tr(" Se la fai senza registrarla, dimmelo in Abitudini.")), base=tot)
+               + (tr(" Più quella che fai senza registrarla.") if dichiarata == "1" else "" if dichiarata else tr(" Se la fai senza registrarla, dimmelo in «Le tue abitudini in numeri».")), base=tot)
 
     notti, reg = p.ultimi("sonno_s", 28), regolarita(p)
     if len(notti) < MINIMO:
@@ -531,13 +531,13 @@ def osserva(p: Periodo, risposte: dict) -> tuple[dict[str, dict], list[dict], li
         si("sera", 0.3 + 0.1 * len(sere), tr("In {} sere delle ultime 4 settimane una seduta impegnativa è finita a meno di un'ora dal sonno.", len(sere)))
 
     if (c := risposte.get("sedere")) is None:
-        boh("pause", tr("Ore a sedere: Garmin non le fornisce. Puoi dirmelo tu in Abitudini."))
+        boh("pause", tr("Ore a sedere: Garmin non le fornisce. Puoi dirmelo tu in «Le tue abitudini in numeri»."))
     elif c == "poche":
         no("pause", tr("Meno di 6 ore a sedere al giorno, per quanto mi hai detto."))
     else:
         si("pause", (0.8 if c == "tante" else 0.4) + (0.1 if "passi" in serve else 0), tr("Mi hai detto che passi {} ore al giorno a sedere.", tr('più di 8') if c == 'tante' else tr('da 6 a 8')), "riferito")
     if (c := risposte.get("luce")) is None:
-        boh("luce", tr("Luce naturale: l'orologio non la misura. Puoi dirmelo tu in Abitudini."))
+        boh("luce", tr("Luce naturale: l'orologio non la misura. Puoi dirmelo tu in «Le tue abitudini in numeri»."))
     elif c == "tanta":
         no("luce", tr("Più di un'ora al giorno alla luce naturale, per quanto mi hai detto."))
     else:

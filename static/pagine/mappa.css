@@ -74,3 +74,5 @@
   .p-mappa .fonti-riga { right: 14px; }
   .p-mappa .andamento { height: 150px; }
 }
+.p-mappa .segmenti { display: grid; gap: 2px; padding: 10px 0; border-block: 1px solid var(--linea); text-decoration: none; }
+.p-mappa .segmenti:hover b { text-decoration: underline; text-underline-offset: 4px; }

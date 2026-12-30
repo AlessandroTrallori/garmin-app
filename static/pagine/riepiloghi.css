@@ -82,6 +82,3 @@
   .p-riepiloghi .composizione :is(th, td) { padding-inline: 6px; font-size: 13px; }
   .p-riepiloghi .uscite a { grid-template-columns: 10px 52px 1fr auto; gap: 8px; }
 }
-.p-riepiloghi .poster { display: grid; gap: 4px; margin-top: 40px; padding: 20px 0; border-top: 1px solid var(--linea); text-decoration: none; }
-.p-riepiloghi .poster b { font-size: 21px; font-weight: 680; font-stretch: 110%; }
-.p-riepiloghi .poster:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }

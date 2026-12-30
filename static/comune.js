@@ -42,7 +42,7 @@ export async function api(percorso, { metodo = "GET", dati, segnale } = {}) {
     });
   } catch (errore) {
     if (errore.name === "AbortError") throw errore;
-    throw new Error(tr("L'app è spenta. Riaprila con Avvia.command e ricarica la pagina."));
+    throw new Error(tr("L'app è spenta. Riaprila e ricarica questa pagina."));
   }
   const corpo = await risposta.json().catch(() => ({}));
   if (!risposta.ok) throw new Error(corpo.errore ?? tr("Qualcosa è andato storto."));
@@ -130,6 +130,9 @@ export function perche(chiave) {
 /** Ciò che serve solo a chi vuole approfondire: un titolo e una riga che dice che cosa c'è dentro, il resto si apre. */
 export const approfondisci = (titolo, sotto, ...dentro) =>
   h("details.approfondisci", h("summary", h("span.titolo-a", titolo), sotto && h("span.tenue", sotto)), h("div.dentro-a", dentro));
+
+/** Porta a una pagina di approfondimento che non sta nel menu. */
+export const rimando = (titolo, sotto, href) => h("a.rimando", { href }, h("b", titolo), h("span.tenue", sotto));
 
 /** Riquadro con un numero: misura("Distanza", "42,1", {unita, nota, spiega}) */
 export const misura = (etichetta, valore, { unita, nota, spiega } = {}) =>

@@ -152,7 +152,7 @@ Tabelle `salute_azioni` e `salute_diario`, create da `api_salute`. Nel profilo: 
 - `POST /salute/azioni {chiave}`; `PATCH /salute/azioni/<id>` con `{chiudi:true}`, `{giorni:[0..6]}` o `{gradino:-1|1}` (chiude e apre un'azione nuova, per non mescolare i confronti); `DELETE /salute/azioni/<id>`
 - `PUT /salute/diario {azione, giorno, fatto: true|false|null}`; `PUT /salute/risposte {chiave: scelta|null}`; `PUT /salute/dati {esclusi:[gruppi]}`; `DELETE /salute/tutto` (solo ciò che è scritto in questa sezione)
 
-## Riordino (28 dicembre 2026)
+## Riordino (28 dicembre 2026; sottomenu poi ridotti, vedi «Semplificazione»)
 - Menu a sei voci in `app.js`: Oggi, Coach (piano, calendario), Attività, Progressi (riepiloghi, record, forma, previsioni, efficienza), Corpo e salute (in breve, muscoli, sonno e recupero, abitudini), Mappa (percorsi, esplora, segmenti). Una voce del sottomenu può contenere la scheda (`salute/abitudini`). Il poster `#/anno` si apre da Riepiloghi. Nessun vecchio indirizzo smette di funzionare.
 - Un dato ha una casa sola. Sonno, HRV, battito e stress hanno i grafici in Sonno e recupero: altrove al massimo una riga con il rimando.
 - Ogni pagina risponde prima a «che cosa faccio adesso», poi mostra i numeri. Spiegazioni, tabelle e provenienza dei dati stanno in `approfondisci(titolo, sotto, ...)` (`comune.js`), chiuse.
@@ -165,6 +165,13 @@ Tabelle `salute_azioni` e `salute_diario`, create da `api_salute`. Nel profilo: 
 - Una cosa per volta: o una seduta in più, o sedute più lunghe verso il tempo dichiarato (`minuti`), più piano di corsa. Dopo settimane quasi vuote la prima è tutta facile.
 - Possono accorciare una seduta solo: scarico, ripresa, gara, tetto di ore, dolore, segnali del giorno. Il motivo si legge in `perche` o in `partenza`.
 - `test/test_programma.py` guarda dodici settimane di persone diverse: va fatto passare a ogni cambio del motore.
+
+## Semplificazione (30/12/2026)
+- Il menu tiene solo ciò che si apre spesso. Le pagine di approfondimento si aprono da quella che completano, con `rimando()` (`comune.js`): Previsioni da Record, Efficienza da Forma, Abitudini da In breve, Segmenti da I tuoi percorsi, poster da Riepiloghi. `FUORI_MENU` in `app.js` dice quale voce resta accesa. I vecchi indirizzi valgono ancora.
+- Tolti: la griglia dell'anno da Oggi (le stesse uscite sono in Attività, Calendario e Riepiloghi), il miglio dai record (`analisi.NON_MOSTRATE`: resta nei calcoli delle previsioni), il secondo tasto Sfida nella scheda di un'attività.
+- Oggi, nei giorni senza seduta, dice quando è la prossima.
+- L'app si aggiorna da sola quando ci si torna e l'ultimo scaricamento ha più di tre ore (al massimo un tentativo l'ora, in silenzio, salvo una chiave da rifare). Non ridisegna una pagina dove si sta scrivendo o scegliendo.
+- Senza chiave né dati il menu è nascosto: ogni pagina sarebbe vuota.
 
 ## Due lingue (28/12/2026)
 - Italiano e inglese. Si cambia in fondo a ogni pagina (`POST /api/lingua {lingua: "it"|"en"}`, poi la pagina si ricarica); la scelta sta nel profilo, chiave `lingua`. Alla prima apertura: italiano dove ci sono già attività, altrimenti la lingua del browser.

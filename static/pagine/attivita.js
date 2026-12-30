@@ -550,7 +550,7 @@ function graficoUscite(dove, uscite, attuale, { tipo, valore, scrivi, inverso, c
   g.on("click", ({ dataIndex }) => { location.hash = `#/attivita/${uscite[dataIndex].id}`; });
 }
 
-async function stessoPercorso(scheda, a, segnale, avversario) {
+async function stessoPercorso(scheda, a, segnale) {
   let trovato;
   try { trovato = (await api("percorsi", { segnale })).percorsi.find((p) => p.id === a.percorso.id); } catch (errore) { if (!segnale.aborted) avviso(errore.message); return; }
   const uscite = trovato?.uscite.filter((u) => u.tempo_s > 0).sort((x, y) => (x.data < y.data ? -1 : 1)) ?? [];
@@ -563,7 +563,6 @@ async function stessoPercorso(scheda, a, segnale, avversario) {
     h("div.classifica", [...new Set([...veloci.slice(0, 5), questa])].filter(Boolean).map((u) => h("a", { href: `#/attivita/${u.id}`, "aria-current": u === questa ? "true" : null }, h("span.tenue", `${veloci.indexOf(u) + 1}ª`), h("strong", tempo(u.tempo_s)), h("span.tenue", data(u.data)), h("span.tenue", questa && u !== questa ? `${u.tempo_s < questa.tempo_s ? "−" : "+"}${tempo(Math.abs(u.tempo_s - questa.tempo_s))}` : tr("questa")))))),
     h("p.tenue.piccolo", tr("Tempo totale di ogni uscita, più veloce in alto. Premi un punto per aprirla.")));
   scheda.hidden = false;
-  avversario.then((x) => { if (x && !segnale.aborted) scheda.querySelector("header").append(tastoSfida(a, x)); });
   graficoUscite(dove, uscite, a.id, { tipo: "line", valore: (u) => u.tempo_s, scrivi: tempo, inverso: true, colore: coloreSport(a.sport) });
 }
 

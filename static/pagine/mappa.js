@@ -52,7 +52,7 @@ export async function monta(el, { segnale }) {
     h("div.testa", h("h1", tr("Mappa")), maniglia), sommario,
     h("div.filtri", sport.length > 1 ? scelte([["", tr("Tutti")], ...sport.map((s) => [s, SPORT[s]])], "", (s) => cambia({ sport: s }), tr("Sport")) : "",
       h("select.campo", { "aria-label": tr("Periodo"), onchange: (e) => cambia({ periodo: e.target.value }) }, [["", tr("Da sempre")], ["90", tr("Ultimi 90 giorni")], ["365", tr("Ultimi 12 mesi")], ...anni.map((a) => [`a${a}`, tr`Anno ${a}`])].map(([v, t]) => h("option", { value: v }, t)))),
-    inCalcolo > 0 && h("p.tenue.piccolo", tr`Sto ancora leggendo ${numero(inCalcolo)} tracce: riapri la pagina tra poco per vederle tutte.`), scheda, lista, h("p.tenue.nota", NOTA_MAPPA));
+    inCalcolo > 0 && h("p.tenue.piccolo", tr`Sto ancora leggendo ${numero(inCalcolo)} tracce: riapri la pagina tra poco per vederle tutte.`), h("a.segmenti", { href: "#/segmenti" }, h("b", tr("Segmenti")), h("span.tenue", tr("I tuoi tempi su una salita o un tratto che ripeti"))), scheda, lista, h("p.tenue.nota", NOTA_MAPPA));
   el.append(tela, pannello, h("div.linea-tempo", gioca, cursore, etichettaTempo), h("div.fonti-riga", fonti()));
 
   const nelFiltro = (t) => (!filtro.sport || t.sport === filtro.sport) && (!filtro.periodo || (filtro.periodo[0] === "a" ? t.data.startsWith(filtro.periodo.slice(1)) : t.g > ultimo - +filtro.periodo));

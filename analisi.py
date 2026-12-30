@@ -48,6 +48,7 @@ SENZA_RECORD = {
 }
 
 MEZZA, MARATONA, MIGLIO = 21097.5, 42195, 1609.344
+NON_MOSTRATE = {MIGLIO}  # serve alle previsioni, ma chi corre in chilometri non lo cerca
 # (distanza, etichetta, tempo sotto il quale il dato è impossibile: circa il record del mondo)
 DISTANZE = {
     "corsa": [(400, "400 m", 43), (1000, "1 km", 131), (MIGLIO, "1 miglio", 222), (5000, "5 km", 755),

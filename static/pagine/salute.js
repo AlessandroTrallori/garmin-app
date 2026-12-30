@@ -1,5 +1,5 @@
 // Salute: dalle misure alle abitudini, dalle abitudini a poche azioni concrete, con le fonti accanto.
-import { api, approfondisci, asseX, asseY, avviso, baseGrafico, coloreSport, comeData, data, durata, grafico, h, numero, perche, scelte, SPORT, token, vuoto } from "../comune.js";
+import { api, approfondisci, asseX, asseY, avviso, baseGrafico, coloreSport, comeData, data, durata, grafico, h, numero, perche, rimando, scelte, SPORT, token, vuoto } from "../comune.js";
 import { attendiCalcoli } from "./forma.js";
 import { LOCALE, minuscola, tr } from "../lingua.js";
 
@@ -64,7 +64,7 @@ const nonMedico = () => h("p.tenue.piccolo.limiti-medici", tr("Questa sezione no
 
 function panoramica(d, { fai }) {
   const { principali, altre } = d.opportunita, corso = d.piano.length;
-  const prima = corso < d.massimo_azioni && principali.find((o) => !o.sospesa), righe = [...d.piano, ...d.concluse].filter((a) => a.risultato.giudizio !== "presto" || a.stato !== "attiva");
+  const prima = corso < d.massimo_azioni && principali.find((o) => !o.sospesa), righe = d.piano.filter((a) => a.risultato.giudizio !== "presto");
   const testa = d.guida.fermo ? tr("Adesso conta fermarsi.") : corso ? tr("Continua con quello che hai scelto.") : prima ? prima.titolo : tr("Le tue abitudini reggono bene.");
   return [
     d.attenzioni.length > 0 && attenzioni(d.attenzioni),
@@ -81,8 +81,11 @@ function panoramica(d, { fai }) {
       h("p.tenue", tr("In ordine di priorità. Scegline una o due: la segui qui e fra qualche settimana vedi se funziona. "), perche("salute_priorita")),
       h("ol.elenco", principali.map((o, i) => h("li", voceOpportunita(o, d, fai, i === 0 && !corso))))),
     righe.length > 0 && h("section.gruppo", h("h2", tr("Sta funzionando? "), perche("salute_risultato")), h("div.risultati", righe.map((a) => rigaRisultato(a, d, fai)))),
-    d.imparato.length > 0 && h("section.gruppo", h("h2", tr("Cosa ho imparato su di te")), h("ul", d.imparato.map((x) => h("li", segno(x.segno === "bene" ? "bene" : "ignoto"), h("span", h("b", x.titolo), ". ", x.testo))))),
+    h("div.altro", (d.concluse.length > 0 || d.imparato.length > 0) && approfondisci(tr("Che cosa hai già provato"), tr("Le azioni chiuse e che cosa hanno insegnato"),
+      d.concluse.length > 0 && h("div.risultati", d.concluse.map((a) => rigaRisultato(a, d, fai))),
+      d.imparato.length > 0 && h("section.gruppo", h("h2", tr("Cosa ho imparato su di te")), h("ul", d.imparato.map((x) => h("li", segno(x.segno === "bene" ? "bene" : "ignoto"), h("span", h("b", x.titolo), ". ", x.testo)))))),
     altre.length > 0 && approfondisci(tr("Possono aspettare"), tr`${altre.length === 1 ? tr("Un'idea") : tr`${altre.length} idee`} con meno peso`, h("div.elenco", altre.map((o) => voceOpportunita(o, d, fai, false)))),
+      rimando(tr("Le tue abitudini in numeri"), tr("Passi, minuti attivi, orari del sonno e cinque domande facoltative"), "#/salute/abitudini")),
     nonMedico(), piede(""),
   ];
 }
@@ -131,8 +134,8 @@ function abitudini(d, { fai }) {
     d.minuti && linee(d.minuti),
     d.giornata.sonno && regolarita(d.giornata.sonno),
     d.settimana_tipo.length > 0 && h("section", h("h2", tr("La tua settimana tipo")), h("p.tenue", tr("Media di ogni giorno nelle ultime 8 settimane.")), h("div.ritmi", d.settimana_tipo.map(ritmo))),
-    scoperte(d),
     domande(d, fai),
+    scoperte(d),
     piede("abitudini"),
   ];
 }
@@ -192,7 +195,7 @@ function scoperte(d) {
   return [
     altre.length > 0 && h("section.gruppo", h("h2", tr("Cosa emerge dai tuoi dati")), altre.map(voce)),
     giorno.length > 0 && h("section.gruppo", h("h2", tr("Fuori dal solito, adesso")), giorno.map(voce)),
-    h("section.gruppo", h("h2", tr("Che cosa va insieme a che cosa "), perche("salute_relazioni")), legami.length ? legami.map(voce) : h("p.tenue", d.relazioni_provate ? tr`Ho controllato ${d.relazioni_provate} possibili relazioni tra allenamento, passi, sonno, stress, HRV e battito. Nessuna supera il rumore dei tuoi giorni: preferisco dirtelo che mostrarti un caso.` : tr("Servono almeno 35 giorni in cui due misure siano presenti insieme."))),
+    approfondisci(tr("Che cosa va insieme a che cosa"), tr("Relazioni deboli tra le tue misure, da leggere con cautela"), h("section.gruppo", h("p.tenue", tr("Come le cerco "), perche("salute_relazioni")), legami.length ? legami.map(voce) : h("p.tenue", d.relazioni_provate ? tr`Ho controllato ${d.relazioni_provate} possibili relazioni tra allenamento, passi, sonno, stress, HRV e battito. Nessuna supera il rumore dei tuoi giorni: preferisco dirtelo che mostrarti un caso.` : tr("Servono almeno 35 giorni in cui due misure siano presenti insieme.")))),
   ];
 }
 

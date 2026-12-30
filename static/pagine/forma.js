@@ -1,7 +1,7 @@
 // Forma: base, fatica, equilibrio, carico e distribuzione nelle zone.
 import { LOCALE, minuscola, tr } from "../lingua.js";
 import {
-  approfondisci, api, ASSENTE, asseX, asseY, baseGrafico, comeData, data, durata, grafico, h, isoGiorno, misura, numero, perche,
+  approfondisci, api, ASSENTE, asseX, asseY, baseGrafico, comeData, data, durata, grafico, h, isoGiorno, misura, numero, perche, rimando,
   scelte, token, vuoto,
 } from "../comune.js";
 
@@ -60,13 +60,14 @@ export async function monta(el, { segnale }) {
     h("div.comandi", scelte(PERIODI, periodo, (p) => { periodo = p; disegna(); caricaZone(); }, tr("Periodo"))),
     corpo,
     zone,
-    approfondisci(tr("Come leggere l'equilibrio"), tr("Le cinque fasce, da riposo lungo a carico molto alto"), h("section.fasce",
+    h("div.altro", approfondisci(tr("Come leggere l'equilibrio"), tr("Le cinque fasce, da riposo lungo a carico molto alto"), h("section.fasce",
       h("ol", FASCE.map(([da, a, nome, testo], i) => h("li", { class: i === f ? "qui" : null },
         h("b", nome), h("span.intervallo", i === 0 ? tr`oltre ${segno(da)}` : i === FASCE.length - 1 ? tr`sotto ${segno(a)}` : tr`da ${segno(da)} a ${segno(a)}`), h("span.tenue", testo), i === f && h("span.oggi-qui", tr("Tu, oggi"))))))),
     approfondisci(tr("Su cosa si basano questi numeri"), null, h("section.base-dati",
       h("p.tenue", cop.con_carico === cop.totali ? tr`Il carico è calcolato per tutte le ${numero(cop.totali)} attività` : tr`Il carico è calcolato per ${numero(cop.con_carico)} attività su ${numero(cop.totali)}`,
         cop.con_carico < cop.totali ? tr(": alle altre manca la frequenza cardiaca, quindi base e fatica possono risultare più basse del vero. ") : ". ", perche("carico")),
       h("p.tenue", soglia?.fc ? [tr`Soglia usata: `, h("b", tr`${numero(soglia.fc)} bpm`), soglia.origine ? `, ${dentroFrase(soglia.origine)}. ` : ". "] : tr("La tua soglia non è nota. "), perche("soglia")))),
+      rimando(tr("Efficienza"), tr("Se a parità di battito vai più veloce di prima"), "#/efficienza")),
   );
   disegna();
   caricaZone();

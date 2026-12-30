@@ -93,7 +93,7 @@
 .p-previsioni .bandiera.a-destra span { translate: none; left: auto; right: -2px; }
 .p-previsioni .bandiera.a-sinistra span { translate: none; left: -2px; }
 .p-previsioni .passate { margin-top: 18px; padding: 0 12px; }
-.p-previsioni summary { cursor: pointer; color: var(--testo-2); }
+.p-previsioni details:not(.approfondisci) > summary { cursor: pointer; color: var(--testo-2); }
 .p-previsioni .passate li { display: grid; grid-template-columns: 1fr auto auto; gap: 20px; align-items: center; padding: 8px 0; border-top: 1px solid var(--piano-2); }
 .p-previsioni .passate ul { margin-top: 10px; }
 

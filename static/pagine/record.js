@@ -1,7 +1,7 @@
 import { tr } from "../lingua.js";
 import {
-  api, asseX, asseY, ASSENTE, baseGrafico, coloreSport, comeData, data, durata, etichettaSport, grafico, h, isoGiorno, km,
-  miniatura, numero, perche, ritmoTesto, SPORT, tempo, token, vuoto,
+  api, approfondisci, asseX, asseY, ASSENTE, baseGrafico, coloreSport, comeData, data, durata, etichettaSport, grafico, h, isoGiorno, km,
+  miniatura, numero, perche, rimando, ritmoTesto, SPORT, tempo, token, vuoto,
 } from "../comune.js";
 
 export const titolo = tr("Record");
@@ -63,8 +63,8 @@ async function disegna(el, { segnale }) {
   for (const [sport, nome] of [["corsa", tr("Corsa")], ["bici", tr("Bici")]]) {
     if (dati[sport].length) el.append(distanze(sport, nome, dati[sport], inizio, per, sport === "corsa" && inGara(previste.distanze)));
   }
-  if (curve.length) el.append(potenza(curve, per));
   if (dati.primati.length) el.append(primati(dati.primati, per));
+  el.append(h("div.altro", curve.length > 0 && potenza(curve, per), rimando(tr("Previsioni di gara"), tr("Che tempo faresti oggi, i passaggi al chilometro e le tue gare"), "#/previsioni")));
   return dati.in_calcolo;
 }
 
@@ -173,11 +173,11 @@ function potenza(curve, per) {
       h("dl.watt", chiavi.map((k) => punti.find((p) => p.durata_s === k)).filter(Boolean).map((p) => h("div",
         h("dt", nomeDurata(p.durata_s)), h("dd", h("a", { href: `#/attivita/${p.attivita_id}` }, `${numero(p.potenza_w)} W`))))));
   });
-  return h("section", h("header", h("h2", tr("La potenza che sai tenere")), perche("curva_potenza")),
+  return approfondisci(tr("La potenza che sai tenere"), tr("I watt più alti, da cinque secondi in su"), h("section",
     h("p.tenue.spiega", curve.length > 1
       ? tr("La media più alta mai tenuta per ogni durata. I watt della corsa e della bici si misurano in modo diverso: non confrontarli fra loro.")
-      : tr`La media più alta mai tenuta per ogni durata, solo ${curve[0][0] === "bici" ? tr("in bici") : tr("di corsa")}. I watt della corsa e della bici si misurano in modo diverso e non sono confrontabili.`),
-    h("div.curve", riquadri));
+      : tr`La media più alta mai tenuta per ogni durata, solo ${curve[0][0] === "bici" ? tr("in bici") : tr("di corsa")}. I watt della corsa e della bici si misurano in modo diverso e non sono confrontabili.`, " ", perche("curva_potenza")),
+    h("div.curve", riquadri)));
 }
 
 // --- Primati -------------------------------------------------------------------------------

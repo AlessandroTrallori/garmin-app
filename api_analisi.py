@@ -505,6 +505,8 @@ def tabella_record(s: Storico, sport: str) -> list[dict]:
     def crea():
         tabella = []
         for distanza, etichetta, _ in analisi.DISTANZE[sport]:
+            if distanza in analisi.NON_MOSTRATE:
+                continue
             tempi = _tempi(s, sport).get(str(distanza))
             if not tempi:
                 continue
@@ -520,6 +522,8 @@ def tabella_record(s: Storico, sport: str) -> list[dict]:
 def _migliori(s: Storico, r: dict) -> list[dict]:
     c, elenco = s.calcoli.get(r["id"]), []
     for distanza, etichetta, _ in analisi.DISTANZE.get(r["sport"], ()):
+        if distanza in analisi.NON_MOSTRATE:
+            continue
         tempo = c["migliori"].get(str(distanza)) if c else None
         if tempo is not None:
             posizione = 1 + sum(x[0] < tempo for x in _tempi(s, r["sport"]).get(str(distanza), ()))
