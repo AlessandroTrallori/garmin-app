@@ -153,13 +153,15 @@ document.addEventListener("visibilitychange", aggiornaDaSola);
 window.addEventListener("focus", aggiornaDaSola);
 
 // La lingua vale per tutta l'app, coach compreso: si salva e la pagina si ricarica nello stesso punto.
-for (const b of document.querySelectorAll(".lingue button")) {
+for (const b of document.querySelectorAll(".lingue button[lang]")) {
   b.setAttribute("aria-pressed", String(b.lang === LINGUA));
   b.addEventListener("click", async () => {
     if (b.lang === LINGUA) return;
     try { await api("lingua", { metodo: "POST", dati: { lingua: b.lang } }); location.reload(); } catch (errore) { avviso(errore.message); }
   });
 }
+
+document.querySelector(".apri-copie").addEventListener("click", async () => (await import("./copie.js")).apriCopie());
 
 try {
   await aggiornaStato();

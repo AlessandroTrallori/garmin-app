@@ -50,6 +50,8 @@ def _limiti(b: dict, s: dict, zone: list | None) -> tuple[int, int] | None:
     """Battiti minimo e massimo del passo; None = nessun limite sull'orologio, resta lo sforzo scritto."""
     if s["sport"] == "nuoto" or b["testo"] in SENZA_LIMITI or b["zona"] is None:
         return None
+    if s.get("formato") in ("prova", "test_soglia"):  # sforzo massimo: il battito è ciò che si misura: un limite lo falserebbe
+        return None
     if b["zona"] >= 3 and s.get("zona"):
         if s.get("formato") in BREVI:
             return None

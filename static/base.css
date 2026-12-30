@@ -206,3 +206,31 @@ dialog dd { margin: 0; white-space: pre-line; }
   .sottomenu { gap: 15px; }
   .sottomenu a { font-size: 14px; }
 }
+
+/* Verdetto e soglia: in cima all'attività e nel coach. */
+.lingue .apri-copie { margin-left: auto; }
+.verdetto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; border-left: 4px solid var(--testo-3); }
+.verdetto[data-esito="riuscita"] { border-color: var(--bene); }
+.verdetto[data-esito="troppo_forte"], .verdetto[data-esito="troppo_piano"], .verdetto[data-esito="incompleta"] { border-color: var(--attenzione); }
+.scheda.verdetto > header { margin: 0; justify-content: flex-start; }
+.scheda.verdetto > header > :last-child:not(:first-child) { margin-left: 0; }
+.verdetto .frase { font-size: 18px; }
+.verdetto details { margin-top: 6px; }
+.verdetto summary, .copie summary { cursor: pointer; padding: 6px 0; color: var(--testo-2); }
+.verdetto > *, .verdetto details > * { min-width: 0; }
+.scorre { overflow-x: auto; }
+.previsto { margin-top: 10px; font-variant-numeric: tabular-nums; }
+.previsto tbody th { font: inherit; }
+.previsto th, .previsto td { padding: 8px 14px 8px 0; text-align: left; font-weight: 400; border-top: 1px solid var(--linea); white-space: nowrap; }
+.previsto thead th { border: 0; color: var(--testo-2); font-size: 13px; }
+.previsto .sopra, .previsto .sotto { color: var(--attenzione); }
+.esito-test { display: grid; gap: 8px; justify-items: start; padding: 14px 16px; border-radius: var(--raggio); background: var(--piano-2); }
+.la-soglia { display: grid; gap: 16px; margin-top: 40px; }
+.la-soglia h2 { font-size: 24px; }
+.voce-soglia { display: grid; gap: 8px; }
+.voce-soglia .azioni, .copie .azioni { display: flex; flex-wrap: wrap; gap: 10px; }
+.copie { display: grid; gap: 14px; margin: 16px 0 22px; }
+.copie .voce-campo { display: grid; gap: 6px; }
+.elenco-copie { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; max-height: 240px; overflow: auto; }
+.elenco-copie li { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linea); }
+.elenco-copie li > span:first-child { flex: 1 1 180px; }

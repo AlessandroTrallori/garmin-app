@@ -10,6 +10,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent.parent), str(Path(__file__).
 import api_analisi
 import api_coach
 import api_previsioni
+import api_verdetto
 import archivio
 
 
@@ -25,7 +26,7 @@ def cliente(tmp_path, monkeypatch):
     archivio.prepara()
     archivio.salva_profilo("zone_fc", ZONE)
     app = Flask(__name__)
-    for m in (api_analisi, api_coach, api_previsioni):
+    for m in (api_analisi, api_coach, api_previsioni, api_verdetto):
         app.register_blueprint(m.api, url_prefix="/api")
     app.register_error_handler(archivio.ErroreApp, lambda e: (jsonify(errore=str(e)), 400))
     return app.test_client()

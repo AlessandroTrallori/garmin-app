@@ -195,3 +195,14 @@ Tabelle `salute_azioni` e `salute_diario`, create da `api_salute`. Nel profilo: 
 - Il nome del file è diverso a ogni invio: alcuni orologi scartano in silenzio un nome già visto.
 - `GET /coach/orologio/cavo` → `{orologio: nome|null}`; `POST /coach/orologio/cavo {settimana, chiavi}` → `{mandate}`. `GET /coach/orologio/file?settimana=&chiave=…` scarica il `.fit`, o uno zip se sono più di uno.
 - `test/test_orologio.py` rilegge i file con il decoder di Garmin e prova MTP con un orologio finto. Con un orologio vero il passaggio MTP non è ancora stato provato.
+
+## Verdetto, soglia misurata, copia di sicurezza (30/12/2026)
+
+- `verdetto.py` (puro): `giudica(seduta, attività, flussi, giri, isto, zone)` → `esito` (riuscita, troppo_forte, troppo_piano, incompleta, ignoto), una frase, le parti. I tratti si riconoscono solo dai giri; se non combaciano l'esito è `ignoto`, mai una supposizione. Nei tratti sotto i 5 minuti un battito basso non si giudica.
+- La seduta con cui si confronta: calendario, poi quella mandata all'orologio (profilo `coach_inviate`), poi la proposta del giorno riconosciuta dal coach (fissata in `coach_confronti` al primo confronto, solo entro 7 giorni e a conoscenza completata).
+- Effetto sul piano: `da_ripetere` toglie al `gradino` un passo per ogni seduta intensa non retta nelle ultime 4 settimane, al massimo due. Può solo frenare, mai aumentare. Vale solo dalle settimane dopo; la frase sta in `perche`.
+- API: `GET /verdetto/<id>` → `{verdetto: null | {...}}`. In cima all'attività e in una riga su Oggi.
+- Test della soglia: seduta `formato: "test_soglia"`, 30 minuti forti; la soglia è la FC media degli ultimi 20. Si mette in calendario solo se `_ostacolo` è vuoto (salute, dolore, livello, uscite recenti, durata) e in un `giorno_adatto`. Il valore si usa solo dopo conferma: profilo `soglie_misurate {sport: {fc, data, attivita_id}}`, con precedenza su Garmin per quello sport; le zone restano di Garmin. `GET/POST/DELETE /coach/soglia`, `POST /coach/soglia/test {sport}`.
+- I formati `prova` e `test_soglia` non hanno limiti di battito sull'orologio.
+- `copie.py`: una copia al giorno (zip con `garmin.db` ed `esplora.db`, mai `.env`), 7 giornaliere e una al mese per 12 mesi; tocca solo file con il proprio nome. La cartella scelta sta in `dati/copie.json`, fuori dal database. Il ripristino controlla la copia e salva prima lo stato di adesso. Si apre dal fondo della pagina, non dal menu. `GET/POST /copie`, `PUT /copie/luogo`, `GET /copie/<nome>`, `POST /copie/ripristina`.
+- `riempi` in `static/comune.js`: come `replaceChildren`, ma salta i valori mancanti.

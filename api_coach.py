@@ -14,6 +14,7 @@ from flask import Blueprint, Response, abort, jsonify, request
 import analisi
 import api_analisi
 import api_previsioni
+import api_verdetto
 import archivio
 import atleta as conoscenza
 import coach
@@ -102,7 +103,7 @@ def _dati(db: sqlite3.Connection, s: api_analisi.Storico) -> dict:
     return {
         "atleta": noto, "diario": diario, "sento": sento, "regole": regole, "speciali": _profilo(db, SPECIALI) or {}, "cambi": _profilo(db, CAMBI) or {},
         "oggi": a, "attivita": attivita, "ha_storico": bool(attivita), "salute": s.salute, "tsb": tsb, "giorni_storico": giorni_storico, "soglie": s.soglie, "velocita": velocita,
-        "piani": piani, "istantanee": istantanee,
+        "piani": piani, "istantanee": istantanee, "verdetti": api_verdetto.recenti(db, s, attivita, piani, istantanee, a) if noto else [],
         "gare": _gare(db), "preferenze": {**salvate, "dedotte": False} if isinstance(salvate, dict) else dedotte,
     }
 
@@ -598,7 +599,10 @@ def manda_all_orologio():
     da = max(d["oggi"], date.fromisoformat(p["settimana"]["inizio"]))
     soglie = {k: (v or {}).get("fc") for k, v in d["soglie"].items()}
     # Una seduta già svolta oggi resta: è nel piano, anche se non è più da mandare.
-    return jsonify(senza_fili.manda(scelte, {x["chiave"] for x in p["sedute"]}, p["zone"], soglie, da, date.fromisoformat(p["settimana"]["fine"])))
+    nel_piano, fine = {x["chiave"] for x in p["sedute"]}, date.fromisoformat(p["settimana"]["fine"])
+    esito = senza_fili.manda(scelte, nel_piano, p["zone"], soglie, da, fine)
+    api_verdetto.ricorda_inviate(scelte, nel_piano, da, fine)
+    return jsonify(esito)
 
 
 @api.put("/coach/orologio/chiave")
@@ -620,9 +624,11 @@ def guarda_cavo():
 @api.post("/coach/orologio/cavo")
 def manda_con_il_cavo():
     c = _corpo()
-    file = _file(c.get("settimana"), c.get("chiavi"))
-    orologio.copia(file)
-    return jsonify(mandate=len(file))
+    pronte, p, d = _da_mandare(c.get("settimana"))
+    scelte = _scelte(c.get("chiavi"), pronte)
+    orologio.copia({orologio.nome_file(x): orologio.file_fit(x, p["zone"].get(x["sport"])) for x in scelte})
+    api_verdetto.ricorda_inviate(scelte, {x["chiave"] for x in p["sedute"]}, max(d["oggi"], date.fromisoformat(p["settimana"]["inizio"])), date.fromisoformat(p["settimana"]["fine"]))
+    return jsonify(mandate=len(scelte))
 
 
 @api.get("/coach/orologio/file")

@@ -427,8 +427,9 @@ def stimata(soglia: dict) -> bool:
 
 
 def soglie(zone_fc: object, impostazioni: object, fc_max_viste: list[float], fc_riposo_viste: list[float],
-           soglia_attivita: float | None = None) -> dict[str, dict]:
-    """Per ogni sport: riposo, massima, soglia, zone e da dove arrivano."""
+           soglia_attivita: float | None = None, misurate: object = None) -> dict[str, dict]:
+    """Per ogni sport: riposo, massima, soglia, zone e da dove arrivano. `misurate` = {sport: {"fc", "data"}} dai test."""
+    misurate = misurate if isinstance(misurate, dict) else {}
     elenco = [z for z in zone_fc if isinstance(z, dict)] if isinstance(zone_fc, list) else []
     per_nome = {z.get("sport") or "DEFAULT": z for z in reversed(elenco)}
     base = per_nome.get("DEFAULT", {})
@@ -460,6 +461,9 @@ def soglie(zone_fc: object, impostazioni: object, fc_max_viste: list[float], fc_
             origine = tr("stima: riposo + 85% della riserva ({})", origine_max)
         elif fc is None and massima:
             fc, origine = round(0.89 * massima), tr("stima: 89% della massima ({})", origine_max)
+        provata = misurate.get(sport) if isinstance(misurate.get(sport), dict) else {}
+        if (x := numero(provata.get("fc"))) and 90 <= x <= 220 and (riposo is None or x > riposo) and (massima is None or x < massima):
+            fc, origine = round(x), tr("misurata con il tuo test del {}", "/".join(str(provata.get("data", ""))[:10].split("-")[::-1]))
         if fc is not None and riposo is None:
             origine += tr("; FC a riposo assente, carico calcolato con il metodo semplice")
         valida = fc is not None and (riposo is None or riposo < fc) and (massima is None or riposo is None or riposo < massima)

@@ -89,7 +89,8 @@
 .p-panoramica .inizio i { width: 10px; height: 10px; border-radius: 50%; margin-bottom: 56px; background: var(--testo); box-shadow: 0 0 24px 6px var(--corsa), 0 0 90px 34px color-mix(in srgb, var(--corsa) 45%, transparent), 0 0 170px 80px color-mix(in srgb, var(--bici) 25%, transparent); }
 
 @media (max-width: 899px) {
-  .p-panoramica .apertura { height: auto; min-height: 720px; display: grid; align-items: end; padding: 372px var(--spazio) 70px; }
+  .p-panoramica .apertura { height: auto; min-height: 720px; display: grid; align-items: start; padding: 32px var(--spazio) 440px; }
+  .p-panoramica .cielo { top: auto; height: 430px; }
   .p-panoramica .ora { position: relative; left: 0; top: 0; transform: none; max-width: none; }
   .p-panoramica .didascalia { left: var(--spazio); right: var(--spazio); bottom: 14px; justify-content: space-between; }
   .p-panoramica .oggi, .p-panoramica .coppia { grid-template-columns: minmax(0, 1fr); }
@@ -98,3 +99,6 @@
   .p-panoramica .indici { gap: 18px 16px; }
 }
 .p-panoramica .prossima { font-size: 17px; }
+.p-panoramica .esito::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--testo-3); }
+.p-panoramica .esito[data-esito="riuscita"]::before { background: var(--bene); }
+.p-panoramica .esito:is([data-esito="troppo_forte"], [data-esito="troppo_piano"], [data-esito="incompleta"])::before { background: var(--attenzione); }

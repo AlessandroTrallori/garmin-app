@@ -172,12 +172,12 @@ def _leggi_storico(db: sqlite3.Connection) -> Storico:
                 if valore is not None:
                     salute[giorno].setdefault(campo, valore)
 
-    profilo = {r[0]: json.loads(r[1]) for r in db.execute("SELECT chiave, dati FROM profilo WHERE chiave IN ('zone_fc', 'impostazioni')")}
+    profilo = {r[0]: json.loads(r[1]) for r in db.execute("SELECT chiave, dati FROM profilo WHERE chiave IN ('zone_fc', 'impostazioni', 'soglie_misurate')")}
     basi.sort(key=lambda r: (r["inizio"] or "", r["id"]), reverse=True)
     soglie = analisi.soglie(
         profilo.get("zone_fc"), profilo.get("impostazioni"), [r["fc_max"] for r in basi if r["fc_max"]],
         [v["fc_riposo"] for v in list(salute.values())[-60:] if v.get("fc_riposo")],
-        next((r["_soglia"] for r in basi if r["_soglia"]), None),
+        next((r["_soglia"] for r in basi if r["_soglia"]), None), profilo.get("soglie_misurate"),
     )
     attivita = []
     for r in basi:

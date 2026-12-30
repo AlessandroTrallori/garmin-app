@@ -18,6 +18,9 @@ Un'app personale e gratuita per guardare i propri allenamenti e il proprio recup
 
 - **Oggi e Coach:** che cosa fare oggi e un piano settimanale che parte da ciò che fai davvero.
 - **Dal coach all'orologio:** le sedute diventano allenamenti guidati sul tuo Garmin, senza cavo.
+- **Com'è andata:** dopo ogni seduta prevista l'app la confronta con quella fatta, tratto per tratto, e il piano ne tiene conto.
+- **La tua soglia:** un test guidato di 30 minuti la misura, al posto di una stima.
+- **Copia di sicurezza:** una al giorno, da sola, con il ritorno a una copia precedente.
 - **Attività:** elenco con filtri, mappa, grafici, parziali e confronto tra due uscite.
 - **Progressi:** riepiloghi, record, zone di battito, carico (CTL, ATL, TSB), previsioni di gara, efficienza.
 - **Corpo e salute:** sonno, HRV, battito a riposo, abitudini, stima dei muscoli più usati.

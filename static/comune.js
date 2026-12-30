@@ -154,6 +154,8 @@ export function scelte(voci, attiva, alCambio, etichetta) {
   return el;
 }
 
+/** Come replaceChildren, ma salta ciò che manca e apre gli elenchi. */
+export const riempi = (el, ...figli) => el.replaceChildren(...figli.flat(2).filter((x) => x != null && x !== false));
 export const vuoto = (titolo, testo, ...azioni) => h("div.vuoto", h("h2", titolo), h("p", testo), azioni);
 
 /** Miniatura SVG di un percorso (campo `miniatura` dell'API). */

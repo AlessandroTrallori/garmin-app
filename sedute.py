@@ -244,14 +244,14 @@ def _tempo(blocchi: list, testo: str) -> int:
 
 
 def _intensita(s: dict, passi: dict) -> list[dict]:
-    da, a = RPE[s["tipo"]]
-    voci = [{"nome": tr("Sforzo"), "valore": tr("{}–{} su 10", da, a), "nota": PARLARE[s["tipo"]]}]
+    da, a = (8, 9) if s.get("formato") == "test_soglia" else RPE[s["tipo"]]
+    voci = [{"nome": tr("Sforzo"), "valore": tr("{}–{} su 10", da, a), "nota": tr("al massimo una parola per volta") if s.get("formato") == "test_soglia" else PARLARE[s["tipo"]]}]
     z = s.get("zona")
     if z:
         fc = tr("{}–{} bpm", z['fc_da'], z['fc_a']) if z.get("fc_a") else tr("da {} bpm", z['fc_da'])
         voci.append({"nome": tr("Battito"), "valore": fc, "nota": tr("nei tratti brevi sale in ritardo: vale lo sforzo") if s.get("formato") in ("brevi", "salite", "vasche") else tr("zona {}", z['da']) if z["da"] == z["a"] else tr("zone {}–{}", z['da'], z['a'])})
     p = (passi or {}).get(s["sport"], {}).get("facile" if s["tipo"] in ("lungo", "recupero") else s["tipo"])
-    if p and s.get("formato") not in ("salite", "salite_lunghe"):
+    if p and s.get("formato") not in ("salite", "salite_lunghe", "test_soglia"):
         voci.append({"nome": tr("Velocità") if s["sport"] == "bici" else tr("Passo"), "valore": p["testo"], "nota": p["nota"]})
     return voci
 
@@ -336,6 +336,8 @@ def scheda(s: dict, atleta: dict | None = None, passi: dict | None = None, turno
         "facile": (tr("basta anche metà: conta esserci"), tr("se è troppo facile va bene così, è il suo scopo")),
         "recupero": (tr("riposa e basta"), tr("non aumentare")),
     }[tipo]
+    if formato == "test_soglia":
+        esito["piu_facile"], esito["piu_difficile"] = tr("fermati e rifallo un altro giorno: un test a metà non vale"), tr("accelera solo negli ultimi 5 minuti")
     if tipo in ("facile", "recupero") and atleta.get("mobilita", True) and atleta:
         i = turno % 2
         esito["dopo"] = {"titolo": tr("Mobilità, circa 8 minuti"), "voci": [f"{tr(n)}: {tr(c)}" for n, c in MOBILITA[i::2] + MOBILITA[1 - i:1 - i + 1]], "prova": _prova("mobilita")}
@@ -350,6 +352,8 @@ def _centrale(s: dict, formato: str, sport: str) -> tuple[list, str | None]:
     pause = [b["durata_s"] for b in s["struttura"] if b["testo"] == "recupero piano"]
     pausa = minuti(min(pause)) if pause else None
     recupero = {"corsa": tr("corsetta lentissima o cammino"), "bici": tr("pedalata leggera"), "nuoto": tr("a bordo vasca o molto sciolto")}.get(sport, "molto piano")
+    if formato == "test_soglia":
+        return [tr("{} da soli, al ritmo più alto che riesci a tenere uguale fino in fondo", minuti(lavoro)), tr("i primi 10 minuti un filo sotto, poi tieni: contano gli ultimi 20")], tr("Nessuno: è un tratto unico.")
     if formato == "prova":
         return [tr("{} al ritmo più alto che riesci a tenere uguale fino in fondo", minuti(lavoro)), tr("i primi 5 minuti sembrano facili: è giusto così; il resto si decide a metà")], tr("Nessuno: è un tratto unico.")
     if formato == "continuo":
@@ -384,7 +388,9 @@ def _consigli(s: dict, formato: str, atleta: dict, durata: int) -> list[str]:
     duro = tipo in ("soglia", "ripetute", "ritmo_gara")
     if tipo == "facile":
         voci.append(tr("Se non riesci a parlare a frasi intere, rallenta: è l'errore più comune.") if sport != "nuoto" else tr("Meglio poche vasche pulite che tante scomposte."))
-    if formato == "prova":
+    if formato == "test_soglia":
+        voci += [tr("Scegli un percorso piano e senza incroci; con la fascia toracica il risultato è più preciso."), tr("Arrivaci riposando il giorno prima. Se qualcosa fa male o ti gira la testa, fermati: il test si rifà.")]
+    elif formato == "prova":
         voci.append(tr("Rifalla sempre nello stesso posto e nelle stesse condizioni: conta il confronto con la volta prima, non il numero di oggi.") + (tr(" Le stime della pagina Previsioni si aggiornano da sole.") if sport == "corsa" else ""))
     elif duro:
         voci.append(tr("Oggi conta la qualità: se le gambe non rispondono già nel riscaldamento, trasformala in un'uscita facile."))

@@ -15,6 +15,7 @@ from waitress import serve
 from werkzeug.exceptions import HTTPException
 
 import api_coach
+import api_copie
 import api_efficienza
 import api_esplora
 import api_muscoli
@@ -22,7 +23,9 @@ import api_previsioni
 import api_salute
 import api_segmenti
 import api_sfida
+import api_verdetto
 import archivio
+import copie
 import lingua
 import sincronizza
 from analisi import SPIEGAZIONI
@@ -47,12 +50,12 @@ app.json = Risposte(app)
 app.json.ensure_ascii = False
 app.json.sort_keys = False
 app.register_blueprint(api_analisi, url_prefix="/api")
-for modulo in (api_coach, api_efficienza, api_esplora, api_muscoli, api_previsioni, api_salute, api_segmenti, api_sfida):
+for modulo in (api_coach, api_copie, api_efficienza, api_esplora, api_muscoli, api_previsioni, api_salute, api_segmenti, api_sfida, api_verdetto):
     app.register_blueprint(modulo.api, url_prefix="/api")
     SPIEGAZIONI.update(modulo.SPIEGAZIONI)
 
 
-TESTI_PAGINA = ("Vai al contenuto", "Oggi", "Pagine", "Aggiorna", "Pagine della sezione")
+TESTI_PAGINA = ("Vai al contenuto", "Oggi", "Pagine", "Aggiorna", "Pagine della sezione", "Copia di sicurezza")
 
 
 @app.before_request
@@ -179,6 +182,7 @@ def main() -> None:
     lingua.prepara()
     if archivio.leggi_chiave() and archivio.leggi_profilo("demo") is not True:
         sincronizza.avvia()
+    copie.avvia()
     if apri:
         threading.Timer(1, webbrowser.open, [INDIRIZZO]).start()
     print(tr("App accesa: {}", INDIRIZZO))

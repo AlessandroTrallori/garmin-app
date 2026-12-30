@@ -5,6 +5,7 @@ import {
 } from "../comune.js";
 import { racconta } from "./diario.js";
 import { NOTA_MAPPA, comandiMappa, distanza, fonti, guida, indiceDi, percorsoLuminoso, rampa, svolta } from "../mappe.js";
+import { verdetto } from "./verdetto.js";
 import { LOCALE, tr } from "../lingua.js";
 
 export const titolo = tr("Attività");
@@ -261,6 +262,10 @@ async function dettaglio(el, id, segnale) {
   if (!conTraccia) corpo.append(h("p.avviso-traccia", a.distanza_m
     ? tr("Di questa attività ci sono solo i totali: la traccia non è ancora stata scaricata, oppure Garmin non ce l'ha. Premi Aggiorna in alto per riprovare.")
     : tr("Di questa attività Garmin ha registrato solo i totali.")));
+
+  const esito = h("section.scheda.verdetto", { hidden: true });
+  corpo.append(esito);
+  verdetto(esito, a, segnale);
 
   if (serie.length) {
     pannello = grafici({ a, serie, t, dist, F, segnale, legami, gps });

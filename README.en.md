@@ -20,6 +20,9 @@ The app is available in English and Italian.
 
 - **Today and Coach:** what to do today, and a weekly plan based on what you actually do.
 - **From coach to watch:** sessions become guided workouts on your Garmin, no cable needed.
+- **How it went:** after each planned session the app compares it with what you did, interval by interval, and the plan takes it into account.
+- **Your threshold:** a guided 30-minute test measures it, instead of an estimate.
+- **Backup:** one a day, on its own, with a way back to an earlier copy.
 - **Activities:** filters, map, charts, splits, and a head-to-head between two activities.
 - **Progress:** summaries, records, heart rate zones, training load (CTL, ATL, TSB), race predictions, efficiency.
 - **Body and health:** sleep, HRV, resting heart rate, habits, and an estimate of your most used muscles.

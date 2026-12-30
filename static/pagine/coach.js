@@ -3,6 +3,7 @@ import { api, approfondisci, avviso, coloreSport, comeData, data, h, isoGiorno, 
 import { conoscenza } from "./conoscenza.js";
 import { campiDolore, finestra, racconta, scala } from "./diario.js";
 import { attendiCalcoli } from "./forma.js";
+import { soglia } from "./verdetto.js";
 import { DISFA, minuscola, tr } from "../lingua.js";
 
 export const titolo = tr("Coach");
@@ -88,10 +89,10 @@ export async function monta(el, { params, segnale }) {
   let dati, richiesta = /^\d{4}-\d{2}-\d{2}$/.test(params[0] ?? "") ? params[0] : "", giro = 0;
   const aperte = new Set();
   const colloquio = h("div", { hidden: true }), dialogo = h("section.dialogo"), strada = h("section.strada");
-  const decisione = h("section.decisione"), settimana = h("section.settimana", { "aria-live": "off" }), ragioni = h("section.ragioni"), gara = h("div.gara"), scelteTue = h("div.scelte-tue");
+  const decisione = h("section.decisione"), settimana = h("section.settimana", { "aria-live": "off" }), ragioni = h("section.ragioni"), gara = h("div.gara"), scelteTue = h("div.scelte-tue"), riquadroSoglia = h("section.la-soglia");
   const pianoIntero = h("section.piano-intero");
   const perchePiano = approfondisci(tr("Perché questo piano"), tr("La strada verso l'obiettivo, il volume e che cosa sta cambiando"), strada, ragioni);
-  const regola = approfondisci(tr("Regola il piano"), tr("Giorni, sport, durata, obiettivo e gare"), h("section.coppia", scelteTue, gara));
+  const regola = approfondisci(tr("Regola il piano"), tr("Giorni, sport, durata, obiettivo, gare e soglia"), h("section.coppia", scelteTue, gara), riquadroSoglia);
   const parti = [decisione, settimana, pianoIntero, dialogo, h("div.altro", regola, perchePiano)];
   el.append(colloquio, ...parti,
     h("p.tenue.piccolo.avvertenza", tr("Il coach applica regole generali ai tuoi dati: non è un parere medico. In caso di dolore o malessere, fermati e senti un medico.")));
@@ -121,7 +122,7 @@ export async function monta(el, { params, segnale }) {
     if (["da_fare", "in_corso"].includes(dati.conoscenza.stato)) return parla();
     const corrente = dati.settimana.inizio === isoGiorno(lunedi(new Date()));
     history.replaceState(null, "", corrente ? "#/coach" : `#/coach/${dati.settimana.inizio}`);
-    disegnaDecisione(); disegnaSettimana(); disegnaPiano(); disegnaDialogo(); disegnaStrada(); disegnaRagioni(); disegnaGara(); disegnaPreferenze();
+    disegnaDecisione(); disegnaSettimana(); disegnaPiano(); disegnaDialogo(); disegnaStrada(); disegnaRagioni(); disegnaGara(); disegnaPreferenze(); soglia(riquadroSoglia, () => carica(), segnale);
     if (fuoco) el.querySelector(fuoco)?.focus({ preventScroll: true });
   }
 

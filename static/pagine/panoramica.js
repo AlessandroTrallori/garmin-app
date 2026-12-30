@@ -494,12 +494,20 @@ function ultima(a) {
       h("p.nome", a.nome || SPORT[a.sport]),
       etichettaSport(a.sport),
       a.record && h("p.primato", tr("Con un nuovo record")),
+      comAndata(a),
       h("div.fatti",
         a.distanza_m != null && misura(tr("Distanza"), numero(a.distanza_m / 1000, 2), { unita: tr("km") }),
         misura(tr("Tempo"), durata(a.durata_s)),
         a.velocita_ms && a.distanza_m != null && misura(a.sport === "bici" ? tr("Velocità") : tr("Passo"), r.valore, { unita: r.unita }),
         a.fc_media != null && misura(tr("Battito medio"), numero(a.fc_media), { unita: tr("bpm") }),
         a.dislivello_m ? misura(tr("Salita"), numero(a.dislivello_m), { unita: "m" }) : null)));
+}
+
+/** Una riga con l'esito, solo se c'era una seduta da confrontare. */
+function comAndata(a) {
+  const riga = h("p.esito", { hidden: true });
+  api(`verdetto/${a.id}`).then(({ verdetto: v }) => { if (v) { riga.dataset.esito = v.esito; riga.append(h("b", v.titolo), `. ${v.frase}`); riga.hidden = false; } }).catch(() => {});
+  return riga;
 }
 
 function relativo(iso) {

@@ -17,6 +17,7 @@ from statistics import mean, median, stdev
 import analisi
 import programma
 import sedute as libreria
+import verdetto
 from lingua import minuscola, tr, virgola
 
 RESISTENZA = ("corsa", "bici", "nuoto", "cammino")
@@ -65,6 +66,10 @@ def tempo(secondi: float) -> str:
 
 def _migliaia(metri: float) -> str:
     return virgola(f"{metri / 1000:.1f}".rstrip("0").rstrip("."))
+
+
+def data_breve(x: date) -> str:
+    return f"{x.day}/{x.month}"
 
 
 def _elenco(voci: list[str]) -> str:
@@ -241,6 +246,10 @@ def crea(giorno: date, sport: str, tipo: str, durata: int, contesto: dict, lavor
     zona = zona_di(tipo, s, gara)
     centro = testa = formato = None
     if tipo in DURE:
+        # Una seduta non retta si ripete: il gradino resta indietro, mai avanti.
+        gradino = contesto.get("gradino")
+        if gradino is not None and (indietro := contesto.get("ripeti", {}).get(tipo)):
+            gradino = max(0, gradino - indietro["passi"])
         if sport in contesto.get("niente_dure", ()):
             return None
         chiave, scelte = f"{giorno.isoformat()}.{tipo}", libreria.formati(tipo, sport, contesto.get("luoghi") or [])
@@ -249,8 +258,8 @@ def crea(giorno: date, sport: str, tipo: str, durata: int, contesto: dict, lavor
             if voluto and voluto not in scelte and voluto != "prova":  # niente salite vicino a casa, o un altro sport
                 voluto = "brevi" if voluto == "salite" and "brevi" in scelte else None
             formato = voluto if voluto and not cambi else scelte[((scelte.index(voluto) if voluto in scelte else contesto["variante"] if not contesto.get("forme") else 0) + cambi) % len(scelte)]
-        altro = libreria.struttura(tipo, sport, formato, durata, lavoro_max, _zona_blocco(tipo, zona, gara), contesto.get("gradino")) if formato not in (None, "intervalli") else None
-        esito = None if altro else struttura_dura(tipo, durata, lavoro_max, zona, gara, contesto.get("gradino"))
+        altro = libreria.struttura(tipo, sport, formato, durata, lavoro_max, _zona_blocco(tipo, zona, gara), gradino) if formato not in (None, "intervalli") else None
+        esito = None if altro else struttura_dura(tipo, durata, lavoro_max, zona, gara, gradino)
         if altro:
             struttura, titolo, centro, testa, formato = altro["blocchi"], altro["titolo"], altro["centro"], altro["testa"], altro["formato"]
         elif esito is None:
@@ -277,6 +286,24 @@ def crea(giorno: date, sport: str, tipo: str, durata: int, contesto: dict, lavor
         "sensazione": sensazione, "dettaglio": riassunto(struttura, centro), "formato": formato, "testa": testa, "carico_previsto": carico_stimato(struttura, zona, s),
         "facoltativa": tipo == "forza", "stato": "proposta", "pianificato_id": None, "svolta_id": None,
     }
+
+
+def test_soglia(giorno: date, sport: str, s: dict | None, massimo: int) -> dict:
+    """Trenta minuti al ritmo più alto che si tiene costante: la soglia è il battito medio degli ultimi venti."""
+    inizio, fine = (15 * MIN, 10 * MIN) if massimo >= 55 * MIN else (10 * MIN, 5 * MIN)
+    struttura = [{"testo": "riscaldamento", "durata_s": inizio, "zona": 2}, {"testo": "test, forte e costante", "durata_s": 30 * MIN, "zona": 4}, {"testo": "defaticamento", "durata_s": fine, "zona": 1}]
+    return {
+        "chiave": f"{giorno.isoformat()}.soglia", "data": giorno.isoformat(), "sport": sport, "tipo": "soglia", "titolo": tr("Test della soglia"),
+        "durata_s": inizio + 30 * MIN + fine, "distanza_m": None, "zona": None, "struttura": struttura, "perche": tr("Misura il battito che riesci a reggere a lungo: da lì il coach regola le sedute sostenute e il carico."),
+        "sensazione": tr("8–9 su 10: forte ma regolare, il massimo solo nel finale"), "dettaglio": riassunto(struttura, tr("30 min forti e costanti")), "formato": "test_soglia", "testa": tr("Oggi si misura la soglia"),
+        "carico_previsto": carico_stimato(struttura, None, s), "facoltativa": False, "stato": "proposta", "pianificato_id": None, "svolta_id": None,
+    }
+
+
+def pesante(p: dict, d: dict) -> bool:
+    """Un allenamento in calendario che chiede recupero, scritto dal coach o a mano."""
+    vista = d["istantanee"].get(p["id"])
+    return vista["tipo"] in DURE or vista["tipo"] == "lungo" if vista else any(_tipo_a_mano(p))
 
 
 PERCHE = {
@@ -600,7 +627,7 @@ def _contesto(d: dict, lunedi: date, gara: dict | None) -> dict:
         if min(regole["volte"] or 7, len(d["preferenze"]["giorni"])) <= 2 and (d.get("atleta") or {}).get("obiettivo"):
             c["quota"] = QUOTA_DURA_POCHE  # con una o due sedute a settimana il recupero è già lungo
     if prog := _programma(d, lunedi):
-        c |= {"gradino": prog["gradino"], "forme": {t: f for t, f in reversed(prog["focus"])}}
+        c |= {"gradino": prog["gradino"], "forme": {t: f for t, f in reversed(prog["focus"])}, "ripeti": verdetto.da_ripetere(d.get("verdetti") or [], lunedi)}
     return c
 
 
@@ -1450,6 +1477,11 @@ def settimana(d: dict, lunedi: date) -> dict:
     saltate = sum(s["stato"] == "saltata" for s in fisse)
     if saltate:
         perche.append(tr("{}: il tempo perso non si somma ai giorni dopo.", tr('Una seduta saltata resta saltata') if saltate == 1 else tr('Le sedute saltate restano saltate')))
+
+    for tipo, x in contesto.get("ripeti", {}).items():
+        if any(s["tipo"] == tipo for s in proposte):
+            perche.append(tr("«{}» del {} è andata più forte del previsto: la prossima seduta di quel tipo non aumenta, si consolida.", x["ultimo"]["titolo"], data_breve(x["ultimo"]["giorno"])) if x["ultimo"]["esito"] == "troppo_forte"
+                          else tr("«{}» del {} non è stata completata: la prossima seduta di quel tipo non aumenta, si consolida.", x["ultimo"]["titolo"], data_breve(x["ultimo"]["giorno"])))
 
     sedute = sorted([*fisse, *riconosciute, *proposte], key=lambda s: (s["data"], s["tipo"] == "forza"))
     return {"p0": p0, "inizio": lunedi, "fine": fine, "sedute": sedute, "fatte": fatte, "svolte": svolte, "piani": piani, "perche": perche, "contesto": contesto, "sospesi": (d.get("regole") or REGOLE_VUOTE)["sospesi"],
